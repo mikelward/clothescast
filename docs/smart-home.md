@@ -41,7 +41,9 @@ yourself; no developer-operated service ever sees the payload.
    card-plus-announcement MP4 (when published) land on
    `<prefix>/<period>/image`, `<prefix>/<period>/audio`, and
    `<prefix>/<period>/video` respectively (where `<period>` is `day` or
-   `night`). A `<prefix>/<period>/has_events` flag (`true`/`false`) reports
+   `night`). The MP4 lasts at least two minutes: the outfit card stays on
+   screen after the announcement, so a display can play the one clip and
+   let it end on its own. A `<prefix>/<period>/has_events` flag (`true`/`false`) reports
    whether that window has a located calendar event — handy when *Notify only
    on event nights* keeps the phone quiet, so an automation can tell a
    deliberately-silent evening from an outage. **Each scheduled run publishes
@@ -483,10 +485,9 @@ actions:
       media_content_type: video/mp4
 ```
 
-> **The card disappears when the clip ends.** A Cast receiver returns to
-> its idle / photo screen once the MP4 finishes, so the card stays up
-> only for the length of the announcement. Keeping it up longer is a
-> known follow-up (a configurable post-speech hold baked into the clip).
+> **The card stays up for two minutes.** The MP4 holds the outfit card
+> after the announcement until the clip is at least two minutes long, then
+> the Cast receiver returns to its idle / photo screen.
 
 ## Home Assistant — TTS audio clip on the audio topic
 

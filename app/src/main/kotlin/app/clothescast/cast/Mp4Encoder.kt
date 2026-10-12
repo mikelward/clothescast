@@ -35,19 +35,29 @@ object Mp4Encoder {
     private const val VIDEO_BITRATE = 400_000
     private const val AUDIO_BITRATE = 64_000
     private const val VIDEO_FPS = 1
+
+    /**
+     * Seconds between key frames. The clip is one still image held for up to
+     * minutes, so after the first key frame the rest can be near-empty P-frames;
+     * a 1 s interval at 1 fps made every frame a key frame, several MB for a
+     * two-minute clip. A key frame every 30 s keeps a seek or a late join cheap.
+     */
+    private const val KEY_FRAME_INTERVAL_S = 30
     private const val MAX_DIMENSION = 1280
     private const val DEQUEUE_TIMEOUT_US = 10_000L
 
     /**
      * Returns MP4 bytes muxing [png] as the video track and [wav]'s PCM
-     * as the audio track.
+     * as the audio track. With [minDurationUs] the still frame is held
+     * past the end of the speech until the clip lasts at least that long;
+     * only the near-free video track is extended, the audio isn't padded.
      *
      * @throws IllegalArgumentException if [png] doesn't decode or [wav]
      *   isn't a recognisable RIFF/WAVE PCM clip.
      * @throws IllegalStateException if the platform encoder rejects the
      *   inputs (e.g. unsupported dimensions for the H.264 encoder).
      */
-    fun encode(png: ByteArray, wav: ByteArray): ByteArray {
+    fun encode(png: ByteArray, wav: ByteArray, minDurationUs: Long = 0L): ByteArray {
         val source = BitmapFactory.decodeByteArray(png, 0, png.size)
             ?: throw IllegalArgumentException("Failed to decode PNG (${png.size} bytes)")
         val wavInfo = WavInfo.parse(wav)
@@ -56,7 +66,7 @@ object Mp4Encoder {
 
         val output = File.createTempFile("cast-insight", ".mp4")
         try {
-            muxToFile(frame, wavInfo, output)
+            muxToFile(frame, wavInfo, minDurationUs, output)
             return output.readBytes()
         } finally {
             output.delete()
@@ -78,11 +88,15 @@ object Mp4Encoder {
         return source.scale(targetW, targetH)
     }
 
-    private fun muxToFile(frame: Bitmap, wav: WavInfo, output: File) {
+    /** Frames of the still image needed to cover the audio and [minDurationUs]. */
+    internal fun videoFrameCount(audioDurationUs: Long, minDurationUs: Long): Int =
+        max(1, ceil(max(audioDurationUs, minDurationUs) / 1_000_000.0 * VIDEO_FPS).toInt())
+
+    private fun muxToFile(frame: Bitmap, wav: WavInfo, minDurationUs: Long, output: File) {
         val width = frame.width
         val height = frame.height
         val durationUs = wav.durationUs()
-        val frameCount = max(1, ceil(durationUs / 1_000_000.0 * VIDEO_FPS).toInt())
+        val frameCount = videoFrameCount(durationUs, minDurationUs)
         val frameDurationUs = 1_000_000L / VIDEO_FPS
         val argb = IntArray(width * height)
         frame.getPixels(argb, 0, width, 0, 0, width, height)
@@ -279,7 +293,7 @@ object Mp4Encoder {
             )
             setInteger(MediaFormat.KEY_BIT_RATE, VIDEO_BITRATE)
             setInteger(MediaFormat.KEY_FRAME_RATE, VIDEO_FPS)
-            setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
+            setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, KEY_FRAME_INTERVAL_S)
         }
         val codec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
         codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)

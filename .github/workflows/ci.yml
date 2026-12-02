@@ -11,16 +11,10 @@ name: ci
 # tip; and no job that runs the pull request's code holds a secret, a write
 # token, or an environment. The PR comments those jobs used to post come from
 # `report-*` jobs that read only their artifacts.
-#
-# TEMPORARY: `pull_request` and the check-run `lanes` job stay for one more
-# step. A pull request's run comes from its own copy of this file under
-# `pull_request` and from main's under `pull_request_target`, so the pull
-# request adding pull_request_target is checked only by the old path. A
-# follow-up drops them once this is on main.
 on:
-  # Don't trigger on pushes to feature branches — pull_request covers those.
-  # Without this, every commit on a PR branch fires CI twice (once for `push`
-  # to the branch, once for `pull_request`), and the two runs race on the
+  # Don't trigger on pushes to feature branches — pull_request_target covers
+  # those. Without this, every commit on a PR branch fires CI twice (once for
+  # `push` to the branch, once for the pull request), and the two runs race on the
   # shared Gradle cache so one frequently fails while the other passes.
   #
   # paths: skip CI when a push/PR only touches top-level dotfiles or
@@ -55,7 +49,7 @@ on:
     # deletion (where the payload's `after` is all zeros but GITHUB_SHA is
     # main's tip), a comparison that is not `ahead`, or a file list at the
     # API's 300-file page cap. Every refusal takes the code lane.
-  # No paths filter on pull_request, deliberately: the main ruleset requires
+  # No paths filter on pull_request_target, deliberately: the main ruleset requires
   # the `gate` check, and a required check that never reports blocks the PR
   # forever — which is exactly what a path-filtered-out workflow produces.
   # Housekeeping-only PRs (now including markdown-only ones, which used to
@@ -63,11 +57,9 @@ on:
   # `lanes` verify the skip was justified (.github/lanes.conf has the rule;
   # the engine is mikelward/lanes).
   pull_request_target:
-    types: [opened, synchronize, reopened, edited]
-  pull_request:
     # `edited` is load-bearing, not tidiness: a retarget changes what the
     # diff is measured against while the head — and any `gate`/`lanes`
-    # check run already minted on it — stays exactly where it was, so a
+    # status already posted on it — stays exactly where it was, so a
     # base change has to start a fresh run or the old verdict simply
     # stands. Title and body edits re-run too, deliberately — GitHub
     # counts a SKIPPED required check as satisfied, so skipping on a
@@ -79,7 +71,7 @@ on:
   #
   # `commit-snapshots` used to be the second, dispatching CI onto the head it
   # had just pushed because a GITHUB_TOKEN push starts no workflow run. It
-  # pushes with a PAT instead, which retriggers the whole `pull_request`
+  # pushes with a PAT instead, which retriggers the whole pull request
   # round naturally — and had to, because a dispatch reaches only this
   # workflow while the required set is {zizmor, lanes, codex}, so `zizmor`
   # never reported on a regenerated commit and #1166 sat unmergeable on it.
@@ -134,9 +126,7 @@ concurrency:
   # (only a push, or a dispatch aimed at main, is a "main run") and is
   # correct under both triggers, so the migration can't reopen this by
   # omission. typelauncher, already migrated, carries this exact shape.
-  # The event name is in the PR arm while both PR triggers exist, so a pull
-  # request's two runs, one per trigger, never cancel each other.
-  group: ci-${{ (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && format('main-{0}', github.sha) || format('{0}-{1}', github.event_name, github.event.pull_request.number || github.ref) }}
+  group: ci-${{ (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && format('main-{0}', github.sha) || github.event.pull_request.number || github.ref }}
   # Redundant given the per-commit group above (a group of one has nothing to
   # cancel), kept because it states the intent the group is enforcing. An
   # `edited` run never cancels: GitHub may start it after the run for a push
@@ -155,7 +145,10 @@ jobs:
   # `statuses: write`: the write goes out on the App's installation token.
   init:
     name: Initialize lanes status
-    if: github.event_name == 'push' || github.event_name == 'pull_request_target'
+    # Every event here runs on main (pull_request_target's ref is main),
+    # except a dispatch aimed elsewhere, which the `lanes` environment would
+    # refuse.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: lanes
@@ -491,7 +484,7 @@ jobs:
     needs: unit-tests
     if: >-
       ${{ !cancelled() && needs.unit-tests.result != 'skipped' &&
-      (github.event_name == 'pull_request' || github.event_name == 'pull_request_target') }}
+      github.event_name == 'pull_request_target' }}
     permissions:
       pull-requests: write
     steps:
@@ -644,10 +637,8 @@ jobs:
     # committing against a failing run.
     if: >-
       needs.unit-tests.result == 'success' &&
-      (github.event_name == 'pull_request' || github.event_name == 'pull_request_target') &&
+      github.event_name == 'pull_request_target' &&
       github.event.pull_request.head.repo.full_name == github.repository
-    # Either PR trigger while both exist; the hub tells a lost race from a
-    # no-op by expected-head-sha, so the two runs' commits can't clobber.
     permissions:
       contents: write
       pull-requests: write
@@ -675,7 +666,7 @@ jobs:
     # lanes, codex} — `zizmor` lives in its own file, never reported on a
     # snapshot commit, and held PR #1166 unmergeable on a check that could
     # never arrive. A fine-grained PAT pushes as an ordinary authenticated
-    # push, which fires the normal `pull_request` round over every workflow.
+    # push, which fires the normal pull request round over every workflow.
     # Contents: read and write is all it needs: the hub uses this token for
     # the push alone and `github.token` for the comment. The corresponding
     # zizmor finding (secrets-inherit) is excused inline on that one line,
@@ -695,7 +686,7 @@ jobs:
     if: >-
       needs.unit-tests.result == 'success' &&
       needs.commit-snapshots.result == 'success' &&
-      (github.event_name == 'pull_request' || github.event_name == 'pull_request_target') &&
+      github.event_name == 'pull_request_target' &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
@@ -1041,7 +1032,7 @@ jobs:
     needs: android-build
     if: >-
       ${{ !cancelled() && needs.android-build.result != 'skipped' &&
-      (github.event_name == 'pull_request' || github.event_name == 'pull_request_target') }}
+      github.event_name == 'pull_request_target' }}
     permissions:
       pull-requests: write
     steps:
@@ -1970,11 +1961,14 @@ jobs:
           whatsNewDirectory: ${{ runner.temp }}/whatsnew
 
 
-  # The verdict on the one check the main ruleset requires: green only when
-  # every heavy job succeeded, or when they were skipped and
-  # the skip is INDEPENDENTLY verified as justified: the diff re-derived as
-  # housekeeping-only and every commit subject carrying a housekeeping
-  # prefix. Any other combination is an explicit red, never a silent pass.
+  # Publishes the verdict as the App's `lanes` status, the one check the main
+  # ruleset requires: green only when every heavy job succeeded, or when they
+  # were skipped and the skip is INDEPENDENTLY verified as justified: the diff
+  # re-derived as housekeeping-only and every commit subject carrying a
+  # housekeeping prefix. Any other combination is an explicit red, never a
+  # silent pass. The ruleset requires that status, never this job's own check
+  # run, which under pull_request_target reports on main.
+  # `!cancelled()`: a superseded run should not post a verdict.
   #
   # commit-snapshots is conditionally skipped for reasons that are never a
   # problem (fork PRs, push-to-main, unit-tests already failed), and there
@@ -1985,50 +1979,13 @@ jobs:
   # other outcome is invisible to the gate, matching the old behavior where
   # this was a plain step inside unit-tests and only ITS failure (not the
   # step being skipped) could fail the job the gate actually watches.
-  #
-  # This job is the old check run, for `pull_request` and dispatched runs
-  # only; under pull_request_target and on main, `finalize` below publishes
-  # `lanes` instead, from the same results. (The `gate` duplicate it once
-  # kept during mikelward/lanes's rename is gone: the ruleset requires
-  # `lanes`.)
-  lanes:
-    name: lanes
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    needs: [classify, unit-tests, android-build, functions-build, commit-snapshots]
-    if: always() && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')
-    permissions:
-      contents: read
-      pull-requests: read
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-      - uses: mikelward/lanes@main
-        with:
-          mode: gate
-          pr: ${{ github.event.pull_request.number || inputs.pr }}
-          classify-result: ${{ needs.classify.result }}
-          # Only read on a dispatched run, and harmless on a pull_request
-          # one, which takes the same commit from its own event payload.
-          base-sha: ${{ needs.classify.outputs.base_sha }}
-          results: >-
-            unit=${{ needs.unit-tests.result }}
-            android=${{ needs.android-build.result }}
-            functions=${{ needs.functions-build.result }}
-            ${{ needs.commit-snapshots.result == 'failure' && 'commit-snapshots=failure' || '' }}
-
-  # Publishes the verdict as the App's `lanes` status: green only when every
-  # job the lane called for passed, and a docs-lane skip is re-derived here
-  # before it counts. The ruleset requires that status, never this job's own
-  # check run, which under pull_request_target reports on main.
-  # `!cancelled()`: a superseded run should not post a verdict.
   finalize:
     name: Publish the lanes status
     runs-on: ubuntu-latest
     timeout-minutes: 5
     needs: [init, classify, unit-tests, android-build, functions-build, commit-snapshots]
-    if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'pull_request_target') }}
+    # Main only, as `init`.
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
     environment: lanes
     permissions:
       contents: read
@@ -2049,8 +2006,8 @@ jobs:
           pr: ${{ github.event.pull_request.number || inputs.pr }}
           classify-result: ${{ needs.classify.result }}
           base-sha: ${{ needs.classify.outputs.base_sha }}
-          # As the `lanes` job above, whose comment says why only a
-          # commit-snapshots failure counts.
+          # The comment above says why only a commit-snapshots failure
+          # counts.
           results: >-
             unit=${{ needs.unit-tests.result }}
             android=${{ needs.android-build.result }}

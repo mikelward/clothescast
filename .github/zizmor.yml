@@ -56,6 +56,12 @@ rules:
       # from it. See check-consumer.yml in mikelward/codex-review for the
       # full reasoning.
       - codex-review-check.yml
+      # ci.yml: pull_request_target so a pull request cannot rewrite the
+      # jobs behind its own required `lanes` status. Every job that reads
+      # the pull request checks out its merge ref or head explicitly, and
+      # none that runs its code holds a secret, a write token, or an
+      # environment -- see the comment at the top of ci.yml.
+      - ci.yml
   # `secrets-inherit` is deliberately NOT configured here. The three callers
   # that pass `secrets: inherit` on purpose -- the weekly batches in
   # gradle-update.yml and npm-update.yml, and the snapshot commit-back in

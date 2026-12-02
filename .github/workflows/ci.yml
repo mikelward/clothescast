@@ -1,5 +1,22 @@
 name: ci
 
+# Trusted publishing, per mikelward/lanes's README ("Trusted publishing"), as
+# typelauncher, snoozemo and stopdash do: the required `lanes` status is
+# posted by the lanes App from the `lanes` environment (restricted to main),
+# not by this workflow's own check run, so a pull request cannot forge it.
+# pull_request_target loads the job definitions from main, so a pull request
+# editing this file cannot rewrite them into a pass. Two rules keep that safe:
+# every job that reads the pull request checks out its merge ref (or, for the
+# snapshot render, its head) explicitly, since the default here is main's
+# tip; and no job that runs the pull request's code holds a secret, a write
+# token, or an environment. The PR comments those jobs used to post come from
+# `report-*` jobs that read only their artifacts.
+#
+# TEMPORARY: `pull_request` and the check-run `lanes` job stay for one more
+# step. A pull request's run comes from its own copy of this file under
+# `pull_request` and from main's under `pull_request_target`, so the pull
+# request adding pull_request_target is checked only by the old path. A
+# follow-up drops them once this is on main.
 on:
   # Don't trigger on pushes to feature branches — pull_request covers those.
   # Without this, every commit on a PR branch fires CI twice (once for `push`
@@ -45,6 +62,8 @@ on:
   # run full CI) skip the heavy jobs via `classify` instead, and `gate`/
   # `lanes` verify the skip was justified (.github/lanes.conf has the rule;
   # the engine is mikelward/lanes).
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited]
   pull_request:
     # `edited` is load-bearing, not tidiness: a retarget changes what the
     # diff is measured against while the head — and any `gate`/`lanes`
@@ -115,10 +134,14 @@ concurrency:
   # (only a push, or a dispatch aimed at main, is a "main run") and is
   # correct under both triggers, so the migration can't reopen this by
   # omission. typelauncher, already migrated, carries this exact shape.
-  group: ci-${{ (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && format('main-{0}', github.sha) || github.event.pull_request.number || github.ref }}
+  # The event name is in the PR arm while both PR triggers exist, so a pull
+  # request's two runs, one per trigger, never cancel each other.
+  group: ci-${{ (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && format('main-{0}', github.sha) || format('{0}-{1}', github.event_name, github.event.pull_request.number || github.ref) }}
   # Redundant given the per-commit group above (a group of one has nothing to
-  # cancel), kept because it states the intent the group is enforcing.
-  cancel-in-progress: ${{ !(github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) }}
+  # cancel), kept because it states the intent the group is enforcing. An
+  # `edited` run never cancels: GitHub may start it after the run for a push
+  # that followed the edit, and it would cancel the only run on the new head.
+  cancel-in-progress: ${{ !(github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && github.event.action != 'edited' }}
 
 # Explicitly empty, not omitted: every job below declares its own downscoped
 # block, so this grants nothing itself — it exists so a future job that
@@ -127,6 +150,23 @@ concurrency:
 permissions: {}
 
 jobs:
+  # Posts a pending `lanes` status, as the lanes App, before anything else
+  # runs. No checkout: it reads nothing from the pull request. No
+  # `statuses: write`: the write goes out on the App's installation token.
+  init:
+    name: Initialize lanes status
+    if: github.event_name == 'push' || github.event_name == 'pull_request_target'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: lanes
+    permissions: {}
+    steps:
+      - uses: mikelward/lanes@main
+        with:
+          mode: init
+          app-id: ${{ secrets.LANES_APP_ID }}
+          app-private-key: ${{ secrets.LANES_APP_PRIVATE_KEY }}
+
   # Decides whether the heavy jobs may skip: true only when every changed
   # file in the PR is housekeeping (see .github/lanes.conf for the rule;
   # the engine is mikelward/lanes). Pushes to main and PR-less rescue
@@ -146,6 +186,12 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
+          # The merge ref, not pull_request_target's default (main's tip):
+          # .github/lanes.conf is read from this checkout.
+          ref: ${{ (github.event.pull_request.number || inputs.pr) && format('refs/pull/{0}/merge', github.event.pull_request.number || inputs.pr) || '' }}
+          # A fork's merge ref is refused under pull_request_target without
+          # this. Safe: no job that runs it holds a secret or a write token.
+          allow-unsafe-pr-checkout: true
           persist-credentials: false
       - uses: mikelward/lanes@main
         id: lane
@@ -158,11 +204,12 @@ jobs:
     runs-on: ubuntu-latest
     needs: classify
     if: needs.classify.outputs.docs_only != 'true'
+    # Read-only: this job runs the pull request's Gradle code, which could
+    # read a write token from the runner or plant a step that uses it, so its
+    # PR comments come from `report-unit-tests`, and the commit from
+    # `commit-snapshots` (mikelward/ci-commit-artifact).
     permissions:
-      # pull-requests: write for the JVM-test-failure comment steps below.
-      # Nothing here pushes or dispatches any more — the commit-snapshots job
-      # (a separate job, calling mikelward/ci-commit-artifact) owns that now.
-      pull-requests: write
+      contents: read
     steps:
       - uses: actions/checkout@v5
         with:
@@ -170,7 +217,14 @@ jobs:
           # `git rev-list --count HEAD`. Shallow clones return 1 every time,
           # so every build would collide on versionCode 1.
           fetch-depth: 0
-          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+          # Same-repo PRs render on the head *branch*, so recorded drift is
+          # measured against the PNGs committed on the branch
+          # `commit-snapshots` pushes back to. A fork PR takes the merge ref:
+          # under pull_request_target an empty ref would test main instead.
+          ref: ${{ (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref) || (github.event.pull_request.number && format('refs/pull/{0}/merge', github.event.pull_request.number)) || github.ref }}
+          # A fork's merge ref is refused under pull_request_target without
+          # this. Safe: no job that runs it holds a secret or a write token.
+          allow-unsafe-pr-checkout: true
           persist-credentials: false
 
       - name: Test the release-publishing script
@@ -281,7 +335,10 @@ jobs:
         # google-services.json is text, so pasting it raw works too and is
         # one fewer step at setup time. Either shape is accepted.
         env:
-          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          # Never under pull_request_target, where this job runs the pull
+          # request's code: the build skips the Firebase plugins, as a fork
+          # PR's always has.
+          GOOGLE_SERVICES_JSON: ${{ github.event_name != 'pull_request_target' && secrets.GOOGLE_SERVICES_JSON || '' }}
         run: |
           if [ -z "$GOOGLE_SERVICES_JSON" ]; then
             echo "No GOOGLE_SERVICES_JSON secret available; build will skip Firebase plugins."
@@ -340,97 +397,6 @@ jobs:
         with:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-${{ runner.os }}-${{ steps.robolectric.outputs.version }}
-
-      - name: Clear prior CI comments for this job
-        # Runs on both pass and fail. A green run on a fix commit removes the
-        # earlier failure comment, so the PR conversation doesn't accumulate
-        # stale stack traces every time someone pushes a typo and then fixes it.
-        # Skipped on cancellation so a manually-cancelled run doesn't wipe the
-        # comment from a still-real failure.
-        #
-        # continue-on-error: tidying the conversation must never decide the
-        # job's outcome — a stale comment left behind is a cosmetic annoyance,
-        # a red run on passing tests is not. The catch below still names the
-        # reason, so "the old comment is still there" is never unexplained.
-        continue-on-error: true
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-        uses: actions/github-script@v8
-        with:
-          script: |
-            const marker = '<!-- ci-jvm-tests -->';
-            try {
-              // paginate, not per_page: 100 — past 100 comments on a PR the
-              // marker falls off page one and stale failure comments survive
-              // every later run.
-              const comments = await github.paginate(github.rest.issues.listComments, {
-                ...context.repo,
-                issue_number: context.issue.number,
-                per_page: 100,
-              });
-              for (const c of comments) {
-                if (c.user.type === 'Bot' && c.body && c.body.includes(marker)) {
-                  await github.rest.issues.deleteComment({
-                    ...context.repo,
-                    comment_id: c.id,
-                  });
-                }
-              }
-            } catch (e) {
-              core.warning(`Could not clear prior JVM-test comments (${e.message}); an earlier failure comment may still be on the PR.`);
-            }
-
-      - name: Post tail of gradle log on failure
-        if: failure() && github.event_name == 'pull_request'
-        uses: actions/github-script@v8
-        with:
-          script: |
-            const fs = require('fs');
-            const marker = '<!-- ci-jvm-tests -->';
-            // GitHub rejects comment bodies over 65536 characters, and 300
-            // lines of `--info` output can clear that on its own. An
-            // over-long body doesn't truncate, it 422s — losing the whole
-            // comment, which AGENTS.md reads as "the failure happened before
-            // the tests ran" and points the next reader at the wrong stage.
-            // So budget the body: keep the matched error lines, give the log
-            // tail whatever is left, and say the artifact has the rest.
-            const LIMIT = 60000;
-            const trimmed = '\n\n_Trimmed — the full log is in the `test-reports` artifact._';
-            let body = `${marker} JVM unit tests failed before gradle started.`;
-            try {
-              const lines = fs.readFileSync('/tmp/jvm-tests.log', 'utf8').split('\n');
-              const errorLines = lines.filter(l =>
-                /^(e:|w:| {2}error:|FAILURE:|\* What went wrong:|Caused by:|Compilation error)/.test(l)
-              ).slice(0, 80).join('\n') || '(none matched)';
-              const head = `${marker} JVM unit tests failed.\n\n` +
-                '### Likely error lines\n```\n' + errorLines + '\n```\n' +
-                '### Last 300 lines\n```\n';
-              // Keep the *end* of the tail: the last frames of a stack trace
-              // beat its first, and gradle's "What went wrong" comes late.
-              let tail = lines.slice(-300).join('\n');
-              const budget = LIMIT - head.length - '\n```'.length - trimmed.length;
-              const overflowed = tail.length > budget;
-              if (overflowed) tail = tail.slice(-Math.max(budget, 0));
-              body = head + tail + '\n```' + (overflowed ? trimmed : '');
-              // Backstop for the case the head alone overflows (80 very long
-              // error lines). Slicing from the front keeps the marker, which
-              // the clear-prior-comments step needs to find this later.
-              const suffix = '\n```' + trimmed;
-              if (body.length > LIMIT) body = body.slice(0, LIMIT - suffix.length) + suffix;
-            } catch (e) {
-              body = `${marker} JVM unit tests failed before gradle started: ${e.message}`;
-            }
-            try {
-              await github.rest.issues.createComment({
-                ...context.repo,
-                issue_number: context.issue.number,
-                body,
-              });
-            } catch (e) {
-              // Warn rather than rethrow: the job is already red from the real
-              // failure, and replacing that annotation with an API error helps
-              // nobody. A warning still says why no comment appeared.
-              core.warning(`Could not post the failing-test comment (${e.message}); the log is in the job output above and in the test-reports artifact.`);
-            }
 
       - name: Upload test reports
         if: always()
@@ -512,6 +478,137 @@ jobs:
           path: app/snapshots/
           retention-days: 14
 
+  # Posts `unit-tests`'s PR comments: clears an earlier failure comment, and on a
+  # failure posts the tail of its Gradle log. Holds the PR write token
+  # `unit-tests` must not, and runs no pull request code: it reads only the
+  # artifact `unit-tests` uploaded. `!cancelled()` is load-bearing: without a
+  # status function GitHub ANDs `success()` onto the `if:`, and the job would
+  # never run when `unit-tests` fails.
+  report-unit-tests:
+    name: Report JVM unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: unit-tests
+    if: >-
+      ${{ !cancelled() && needs.unit-tests.result != 'skipped' &&
+      (github.event_name == 'pull_request' || github.event_name == 'pull_request_target') }}
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Download the Gradle log
+        id: download
+        # A failure before the upload leaves no artifact; the comment step
+        # then says Gradle never started, as it did when it ran in `unit-tests`.
+        continue-on-error: true
+        uses: actions/download-artifact@v7
+        with:
+          name: test-reports
+          path: ${{ runner.temp }}/test-reports
+
+      - name: Put the log where the comment step reads it
+        if: steps.download.outcome == 'success'
+        env:
+          ARTIFACT_DIR: ${{ runner.temp }}/test-reports
+        run: |
+          log=$(find "$ARTIFACT_DIR" -name jvm-tests.log -print -quit)
+          if [ -n "$log" ]; then
+            cp "$log" /tmp/jvm-tests.log
+          else
+            echo "No jvm-tests.log in the test-reports artifact; the comment will say Gradle never started."
+          fi
+
+      - name: Clear prior CI comments for this job
+        # Runs on both pass and fail. A green run on a fix commit removes the
+        # earlier failure comment, so the PR conversation doesn't accumulate
+        # stale stack traces every time someone pushes a typo and then fixes it.
+        # Skipped on cancellation so a manually-cancelled run doesn't wipe the
+        # comment from a still-real failure.
+        #
+        # continue-on-error: tidying the conversation must never decide the
+        # job's outcome — a stale comment left behind is a cosmetic annoyance,
+        # a red run on passing tests is not. The catch below still names the
+        # reason, so "the old comment is still there" is never unexplained.
+        continue-on-error: true
+        if: ${{ !cancelled() }}
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const marker = '<!-- ci-jvm-tests -->';
+            try {
+              // paginate, not per_page: 100 — past 100 comments on a PR the
+              // marker falls off page one and stale failure comments survive
+              // every later run.
+              const comments = await github.paginate(github.rest.issues.listComments, {
+                ...context.repo,
+                issue_number: context.issue.number,
+                per_page: 100,
+              });
+              for (const c of comments) {
+                if (c.user.type === 'Bot' && c.body && c.body.includes(marker)) {
+                  await github.rest.issues.deleteComment({
+                    ...context.repo,
+                    comment_id: c.id,
+                  });
+                }
+              }
+            } catch (e) {
+              core.warning(`Could not clear prior JVM-test comments (${e.message}); an earlier failure comment may still be on the PR.`);
+            }
+
+      - name: Post tail of gradle log on failure
+        if: ${{ !cancelled() && needs.unit-tests.result == 'failure' }}
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- ci-jvm-tests -->';
+            // GitHub rejects comment bodies over 65536 characters, and 300
+            // lines of `--info` output can clear that on its own. An
+            // over-long body doesn't truncate, it 422s — losing the whole
+            // comment, which AGENTS.md reads as "the failure happened before
+            // the tests ran" and points the next reader at the wrong stage.
+            // So budget the body: keep the matched error lines, give the log
+            // tail whatever is left, and say the artifact has the rest.
+            const LIMIT = 60000;
+            const trimmed = '\n\n_Trimmed — the full log is in the `test-reports` artifact._';
+            let body = `${marker} JVM unit tests failed before gradle started.`;
+            try {
+              const lines = fs.readFileSync('/tmp/jvm-tests.log', 'utf8').split('\n');
+              const errorLines = lines.filter(l =>
+                /^(e:|w:| {2}error:|FAILURE:|\* What went wrong:|Caused by:|Compilation error)/.test(l)
+              ).slice(0, 80).join('\n') || '(none matched)';
+              const head = `${marker} JVM unit tests failed.\n\n` +
+                '### Likely error lines\n```\n' + errorLines + '\n```\n' +
+                '### Last 300 lines\n```\n';
+              // Keep the *end* of the tail: the last frames of a stack trace
+              // beat its first, and gradle's "What went wrong" comes late.
+              let tail = lines.slice(-300).join('\n');
+              const budget = LIMIT - head.length - '\n```'.length - trimmed.length;
+              const overflowed = tail.length > budget;
+              if (overflowed) tail = tail.slice(-Math.max(budget, 0));
+              body = head + tail + '\n```' + (overflowed ? trimmed : '');
+              // Backstop for the case the head alone overflows (80 very long
+              // error lines). Slicing from the front keeps the marker, which
+              // the clear-prior-comments step needs to find this later.
+              const suffix = '\n```' + trimmed;
+              if (body.length > LIMIT) body = body.slice(0, LIMIT - suffix.length) + suffix;
+            } catch (e) {
+              body = `${marker} JVM unit tests failed before gradle started: ${e.message}`;
+            }
+            try {
+              await github.rest.issues.createComment({
+                ...context.repo,
+                issue_number: context.issue.number,
+                body,
+              });
+            } catch (e) {
+              // Warn rather than rethrow: the job is already red from the real
+              // failure, and replacing that annotation with an API error helps
+              // nobody. A warning still says why no comment appeared.
+              core.warning(`Could not post the failing-test comment (${e.message}); the log is in the job output above and in the test-reports artifact.`);
+            }
+
+
   # Everything below pushes to the repo or posts as the bot, so it runs in
   # its own job(s) rather than as more steps in unit-tests. unit-tests
   # already runs Gradle against PR-controlled dependency and build code by
@@ -547,8 +644,10 @@ jobs:
     # committing against a failing run.
     if: >-
       needs.unit-tests.result == 'success' &&
-      github.event_name == 'pull_request' &&
+      (github.event_name == 'pull_request' || github.event_name == 'pull_request_target') &&
       github.event.pull_request.head.repo.full_name == github.repository
+    # Either PR trigger while both exist; the hub tells a lost race from a
+    # no-op by expected-head-sha, so the two runs' commits can't clobber.
     permissions:
       contents: write
       pull-requests: write
@@ -596,7 +695,7 @@ jobs:
     if: >-
       needs.unit-tests.result == 'success' &&
       needs.commit-snapshots.result == 'success' &&
-      github.event_name == 'pull_request' &&
+      (github.event_name == 'pull_request' || github.event_name == 'pull_request_target') &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
@@ -616,6 +715,10 @@ jobs:
           # rendered, with nothing to say so if the replacement run then
           # fails or is cancelled.
           ref: ${{ needs.commit-snapshots.outputs.commit-sha }}
+          # Refused under pull_request_target when it is the PR's head
+          # without this. Safe: this job runs nothing from the checkout, only
+          # git diff over it.
+          allow-unsafe-pr-checkout: true
           persist-credentials: false
 
       - name: Post snapshot image diffs as a PR comment
@@ -756,10 +859,21 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
+          # The merge ref, explicitly: under pull_request_target the default
+          # is main's tip.
+          ref: ${{ (github.event.pull_request.number || inputs.pr) && format('refs/pull/{0}/merge', github.event.pull_request.number || inputs.pr) || '' }}
+          # A fork's merge ref is refused under pull_request_target without
+          # this. Safe: no job that runs it holds a secret or a write token.
+          allow-unsafe-pr-checkout: true
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version-file: functions/package.json
+          # No cache, explicitly: setup-node turns one on by itself when the
+          # checked-out package.json names a packageManager, and under
+          # pull_request_target that is the pull request's file, writing into
+          # main's cache scope.
+          package-manager-cache: false
       - name: Install
         working-directory: functions
         run: npm ci
@@ -774,9 +888,10 @@ jobs:
     name: Android release check
     runs-on: ubuntu-latest
     needs: classify
+    # Read-only, as unit-tests: its PR comments come from
+    # `report-android-build`.
     permissions:
       contents: read
-      pull-requests: write
     # workflow_dispatch can be invoked against any ref by any user with
     # `actions: write`; a manual dispatch against a feature branch that
     # ships a malicious `ci.yml` modification would otherwise have job
@@ -798,10 +913,14 @@ jobs:
         with:
           # See unit-tests job above — versionCode comes from rev-list --count.
           fetch-depth: 0
-          # A dispatch that names a PR builds that PR's merge ref, not the
-          # bare branch — otherwise a dispatch could green the gate without
-          # compiling the PR-merged tree.
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.pr != '' && format('refs/pull/{0}/merge', inputs.pr) || '' }}
+          # The PR's merge ref, explicitly: under pull_request_target the
+          # default is main's tip. A dispatch that names a PR builds that PR's
+          # merge ref too, not the bare branch — otherwise a dispatch could
+          # green the gate without compiling the PR-merged tree.
+          ref: ${{ (github.event.pull_request.number || inputs.pr) && format('refs/pull/{0}/merge', github.event.pull_request.number || inputs.pr) || '' }}
+          # A fork's merge ref is refused under pull_request_target without
+          # this. Safe: no job that runs it holds a secret or a write token.
+          allow-unsafe-pr-checkout: true
           persist-credentials: false
 
       - name: Set up JDK 21
@@ -836,7 +955,10 @@ jobs:
         # auto-detect. Decoding both here and there keeps the Firebase
         # plugin state consistent across jobs.
         env:
-          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          # Never under pull_request_target, where this job runs the pull
+          # request's code: the build skips the Firebase plugins, as a fork
+          # PR's always has.
+          GOOGLE_SERVICES_JSON: ${{ github.event_name != 'pull_request_target' && secrets.GOOGLE_SERVICES_JSON || '' }}
         run: |
           if [ -z "$GOOGLE_SERVICES_JSON" ]; then
             echo "No GOOGLE_SERVICES_JSON secret available; APK will be built without Firebase config."
@@ -895,12 +1017,62 @@ jobs:
           set -o pipefail
           ./gradlew :app:assembleRelease --stacktrace --info 2>&1 | tee /tmp/android-build.log
 
+      - name: Upload build log
+        # Not `always()`: the gradle step is skipped on main, so the log file
+        # does not exist there and upload-artifact would warn about a path
+        # nothing wrote.
+        if: always() && steps.gradle.outcome != 'skipped'
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-build-log
+          path: /tmp/android-build.log
+          retention-days: 14
+
+  # Posts `android-build`'s PR comments: clears an earlier failure comment, and on a
+  # failure posts the tail of its Gradle log. Holds the PR write token
+  # `android-build` must not, and runs no pull request code: it reads only the
+  # artifact `android-build` uploaded. `!cancelled()` is load-bearing: without a
+  # status function GitHub ANDs `success()` onto the `if:`, and the job would
+  # never run when `android-build` fails.
+  report-android-build:
+    name: Report Android release check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: android-build
+    if: >-
+      ${{ !cancelled() && needs.android-build.result != 'skipped' &&
+      (github.event_name == 'pull_request' || github.event_name == 'pull_request_target') }}
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Download the Gradle log
+        id: download
+        # A failure before the upload leaves no artifact; the comment step
+        # then says Gradle never started, as it did when it ran in `android-build`.
+        continue-on-error: true
+        uses: actions/download-artifact@v7
+        with:
+          name: android-build-log
+          path: ${{ runner.temp }}/android-build-log
+
+      - name: Put the log where the comment step reads it
+        if: steps.download.outcome == 'success'
+        env:
+          ARTIFACT_DIR: ${{ runner.temp }}/android-build-log
+        run: |
+          log=$(find "$ARTIFACT_DIR" -name android-build.log -print -quit)
+          if [ -n "$log" ]; then
+            cp "$log" /tmp/android-build.log
+          else
+            echo "No android-build.log in the android-build-log artifact; the comment will say Gradle never started."
+          fi
+
       - name: Clear prior CI comments for this job
         # Same rationale as the JVM job — drops stale failure comments on a
         # clean re-run so the PR doesn't accumulate. Same continue-on-error
         # and pagination reasoning too.
         continue-on-error: true
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        if: ${{ !cancelled() }}
         uses: actions/github-script@v8
         with:
           script: |
@@ -924,7 +1096,7 @@ jobs:
             }
 
       - name: Post tail of gradle log on failure
-        if: failure() && github.event_name == 'pull_request'
+        if: ${{ !cancelled() && needs.android-build.result == 'failure' }}
         uses: actions/github-script@v8
         with:
           script: |
@@ -963,16 +1135,6 @@ jobs:
               core.warning(`Could not post the failing-build comment (${e.message}); the log is in the job output above and in the android-build-log artifact.`);
             }
 
-      - name: Upload build log
-        # Not `always()`: the gradle step is skipped on main, so the log file
-        # does not exist there and upload-artifact would warn about a path
-        # nothing wrote.
-        if: always() && steps.gradle.outcome != 'skipped'
-        uses: actions/upload-artifact@v7
-        with:
-          name: android-build-log
-          path: /tmp/android-build.log
-          retention-days: 14
 
   release-build:
     name: Build the release AAB
@@ -1146,7 +1308,9 @@ jobs:
           UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
           UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
           UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
-        run: |
+        # A main-only job (`if:` above); the value is a fixed path under
+        # RUNNER_TEMP, not anything a pull request supplies.
+        run: |  # zizmor: ignore[github-env]
           missing=""
           [ -z "$UPLOAD_KEYSTORE_PASSWORD" ] && missing="$missing UPLOAD_KEYSTORE_PASSWORD"
           [ -z "$UPLOAD_KEY_ALIAS" ]         && missing="$missing UPLOAD_KEY_ALIAS"
@@ -1806,8 +1970,8 @@ jobs:
           whatsNewDirectory: ${{ runner.temp }}/whatsnew
 
 
-  # The one check the main ruleset requires. Always runs, always reports —
-  # green only when every heavy job succeeded, or when they were skipped and
+  # The verdict on the one check the main ruleset requires: green only when
+  # every heavy job succeeded, or when they were skipped and
   # the skip is INDEPENDENTLY verified as justified: the diff re-derived as
   # housekeeping-only and every commit subject carrying a housekeeping
   # prefix. Any other combination is an explicit red, never a silent pass.
@@ -1822,18 +1986,17 @@ jobs:
   # this was a plain step inside unit-tests and only ITS failure (not the
   # step being skipped) could fail the job the gate actually watches.
   #
-  # TEMPORARY, alongside `lanes` below: mikelward/lanes renamed its
-  # consumer-facing check from `gate` to `lanes`, and the ruleset here still
-  # requires `gate`. Per that repo's staged-rename procedure (README
-  # "Renaming an existing consumer's check"), this duplicate keeps `gate`
-  # reporting until the ruleset is flipped to require `lanes` instead — then
-  # this job is deleted.
-  gate:
-    name: gate
+  # This job is the old check run, for `pull_request` and dispatched runs
+  # only; under pull_request_target and on main, `finalize` below publishes
+  # `lanes` instead, from the same results. (The `gate` duplicate it once
+  # kept during mikelward/lanes's rename is gone: the ruleset requires
+  # `lanes`.)
+  lanes:
+    name: lanes
     runs-on: ubuntu-latest
     timeout-minutes: 5
     needs: [classify, unit-tests, android-build, functions-build, commit-snapshots]
-    if: always()
+    if: always() && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')
     permissions:
       contents: read
       pull-requests: read
@@ -1855,32 +2018,43 @@ jobs:
             functions=${{ needs.functions-build.result }}
             ${{ needs.commit-snapshots.result == 'failure' && 'commit-snapshots=failure' || '' }}
 
-  # The renamed check (see `gate`'s comment above) — this is what the
-  # ruleset should require once it has reported at least once. Identical to
-  # `gate`; see that job's comment for why both exist for now.
-  lanes:
-    name: lanes
+  # Publishes the verdict as the App's `lanes` status: green only when every
+  # job the lane called for passed, and a docs-lane skip is re-derived here
+  # before it counts. The ruleset requires that status, never this job's own
+  # check run, which under pull_request_target reports on main.
+  # `!cancelled()`: a superseded run should not post a verdict.
+  finalize:
+    name: Publish the lanes status
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: [classify, unit-tests, android-build, functions-build, commit-snapshots]
-    if: always()
+    needs: [init, classify, unit-tests, android-build, functions-build, commit-snapshots]
+    if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'pull_request_target') }}
+    environment: lanes
     permissions:
       contents: read
       pull-requests: read
     steps:
       - uses: actions/checkout@v5
         with:
+          # Same as `classify`: the merge ref, so this reads the
+          # .github/lanes.conf `classify` read, not main's.
+          ref: ${{ (github.event.pull_request.number || inputs.pr) && format('refs/pull/{0}/merge', github.event.pull_request.number || inputs.pr) || '' }}
+          # A fork's merge ref is refused under pull_request_target without
+          # this. Safe: no job that runs it holds a secret or a write token.
+          allow-unsafe-pr-checkout: true
           persist-credentials: false
       - uses: mikelward/lanes@main
         with:
           mode: gate
           pr: ${{ github.event.pull_request.number || inputs.pr }}
           classify-result: ${{ needs.classify.result }}
-          # Only read on a dispatched run, and harmless on a pull_request
-          # one, which takes the same commit from its own event payload.
           base-sha: ${{ needs.classify.outputs.base_sha }}
+          # As the `lanes` job above, whose comment says why only a
+          # commit-snapshots failure counts.
           results: >-
             unit=${{ needs.unit-tests.result }}
             android=${{ needs.android-build.result }}
             functions=${{ needs.functions-build.result }}
             ${{ needs.commit-snapshots.result == 'failure' && 'commit-snapshots=failure' || '' }}
+          app-id: ${{ secrets.LANES_APP_ID }}
+          app-private-key: ${{ secrets.LANES_APP_PRIVATE_KEY }}

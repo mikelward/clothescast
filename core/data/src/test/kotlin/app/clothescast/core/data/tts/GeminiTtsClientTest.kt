@@ -330,9 +330,38 @@ class GeminiTtsClientTest {
 
             val body = checkNotNull(capturedBody)
             withClue(tag) {
-                styleOf(body) shouldBe GEMINI_TTS_STYLE_FORECASTER_EN
+                styleOf(body) shouldBe "${GEMINI_TTS_STYLE_FORECASTER_EN}\n\n$GEMINI_TTS_STATEMENT_INTONATION"
                 speechConfigOf(body)["languageCode"]!!.jsonPrimitive.content shouldBe tag
                 body.shouldNotContain("accent")
+            }
+        }
+    }
+
+    @Test
+    fun `every style and language asks for a falling end on short statements`() = runTest {
+        // A bare "Rain." read with a question's rise sounds unsure; the
+        // instruction has to reach every request, personas and non-English
+        // forecasters included, not only the English forecaster.
+        val locales = listOf(null, Locale.US, Locale.UK, Locale.GERMANY, Locale.forLanguageTag("ja"))
+        for (style in TtsStyle.entries) {
+            for (locale in locales) {
+                var capturedBody: String? = null
+                val client = GeminiTtsClient(
+                    httpClient = mockClient(SUCCESS_BODY) {
+                        capturedBody = (it.body as io.ktor.http.content.OutgoingContent.ByteArrayContent)
+                            .bytes()
+                            .toString(Charsets.UTF_8)
+                    },
+                    callPlanner = directPlanner("test-key"),
+                )
+
+                client.synthesize(text = "Rain.", locale = locale, style = style)
+
+                withClue("style=$style locale=$locale") {
+                    val body = checkNotNull(capturedBody)
+                    styleOf(body).shouldContain("end each one with a falling tone")
+                    onlyPart(body)["text"]!!.jsonPrimitive.content shouldBe "Rain."
+                }
             }
         }
     }
@@ -352,7 +381,7 @@ class GeminiTtsClientTest {
         client.synthesize(text = "hello", locale = Locale.US)
 
         val body = checkNotNull(capturedBody)
-        styleOf(body) shouldBe GEMINI_TTS_STYLE_FORECASTER_EN_US
+        styleOf(body) shouldBe "${GEMINI_TTS_STYLE_FORECASTER_EN_US}\n\n$GEMINI_TTS_STATEMENT_INTONATION"
         speechConfigOf(body)["languageCode"]!!.jsonPrimitive.content shouldBe "en-US"
     }
 

@@ -138,6 +138,16 @@ internal const val GEMINI_TTS_STYLE_FORECASTER_EN: String =
         "they like: natural and unhurried, clear, with quiet interest in the forecast. " +
         "No audio effects or background noise."
 
+/**
+ * Appended to every style. The briefing's clauses can be bare noun phrases
+ * ("Rain.", "Chance of drizzle.") and Gemini often reads those with a
+ * question's rise, which sounds unsure. Each sentence is a statement, so ask
+ * for a falling end on all of them, short ones included.
+ */
+internal const val GEMINI_TTS_STATEMENT_INTONATION: String =
+    "Every sentence is a confident statement, even a single word such as \"Rain.\": " +
+        "end each one with a falling tone, never rising like a question."
+
 internal const val GEMINI_TTS_STYLE_DIRECTIVE_WEATHER_FORECASTER: String =
     "Read the following weather forecast in the style of a weather report on a " +
         "national news service. Enunciate clearly and use a measured speed. " +
@@ -611,7 +621,7 @@ class GeminiTtsClient(
         // only a bare language hint ("Speak in British English.") so accent
         // words don't conflict with the persona.
         val languageCode = speechLanguageCodeFor(style, locale)
-        val deliveryStyle = englishForecasterStyleFor(style, locale) ?: run {
+        val baseStyle = englishForecasterStyleFor(style, locale) ?: run {
             val accent = if (style == TtsStyle.WEATHER_FORECASTER) {
                 locale?.let { geminiAccentDirectiveFor(it) }
             } else {
@@ -625,6 +635,7 @@ class GeminiTtsClient(
                 }
             }
         }
+        val deliveryStyle = "$baseStyle\n\n$GEMINI_TTS_STATEMENT_INTONATION"
 
         // Hand-rolled (not via core.data.diag.instrument) because Gemini doesn't use
         // Ktor's expectSuccess — a 4xx surfaces as a success HttpResponse with a JSON

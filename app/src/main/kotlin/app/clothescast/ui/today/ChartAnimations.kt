@@ -4,7 +4,7 @@ import androidx.compose.animation.core.AnimationSpec
 
 // Shared `CartesianChartHost` animation defaults for every forecast chart in
 // the app. The chart appears at its final shape the moment its card composes
-// ([CHART_ANIMATE_IN] = false) and every later data change — per-model spread
+// ([CHART_INITIAL_ANIMATION_SPEC] = null) and every later data change — per-model spread
 // toggle, °C/°F, feels-like, a live refresh — applies instantly
 // ([CHART_ANIMATION_SPEC] = null).
 //
@@ -14,5 +14,5 @@ import androidx.compose.animation.core.AnimationSpec
 // spread reveal read as a grow-in, not an uncertainty cue — and the toggles
 // it fired on are deliberate user actions (or rare background refreshes)
 // where instant is the right feel.
-internal const val CHART_ANIMATE_IN = false
+internal val CHART_INITIAL_ANIMATION_SPEC: AnimationSpec<Float>? = null
 internal val CHART_ANIMATION_SPEC: AnimationSpec<Float>? = null

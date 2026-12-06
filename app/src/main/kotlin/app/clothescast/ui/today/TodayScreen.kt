@@ -2892,7 +2892,7 @@ internal fun InsightCard(
                 InsightCardChevron(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                     contentDescription = stringResource(R.string.today_back_to_primary),
-                    onClick = { onChevronTap?.invoke() },
+                    onClick = { onChevronTap() },
                 )
             }
         },
@@ -2901,7 +2901,7 @@ internal fun InsightCard(
                 InsightCardChevron(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = stringResource(R.string.today_view_other_period),
-                    onClick = { rightChevronAction?.invoke() },
+                    onClick = { rightChevronAction() },
                 )
             }
         },
@@ -3786,7 +3786,7 @@ internal fun PrecipitationCard(
         precipitationKind(hourly) { it.precipitationProbabilityPct >= DRY_THRESHOLD_PCT }
     }
     val scrubController = LocalChartScrub.current
-    val subtitleText = if (isDry || peakIdx == null) {
+    val subtitleText = if (isDry) {
         // One phrase for every window: the page header, or the widget's time
         // axis, already says which window this is.
         stringResource(R.string.today_precipitation_dry)

@@ -2,6 +2,7 @@ package app.clothescast.widget
 
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.Test
  * change leaves the widget on "tap to open" after the refresh it kicked has
  * landed; a spurious build re-renders the charts for nothing.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 class WidgetRedrawTest {
     @Test
     fun `the first build is returned`() = runTest {

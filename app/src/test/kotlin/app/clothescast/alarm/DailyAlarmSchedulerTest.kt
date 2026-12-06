@@ -1,6 +1,7 @@
 package app.clothescast.alarm
 
 import android.app.AlarmManager
+import android.app.PendingIntent
 import android.content.Context
 import androidx.core.content.getSystemService
 import androidx.test.core.app.ApplicationProvider
@@ -14,6 +15,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowAlarmManager.ScheduledAlarm
 import java.time.Clock
 import java.time.DayOfWeek
 import java.time.Instant
@@ -72,9 +74,9 @@ class DailyAlarmSchedulerTest {
         DailyAlarmScheduler(context, clock).schedule(morning, ForecastPeriod.TODAY)
 
         val scheduled = shadowOf(alarmManager).scheduledAlarms.single()
-        scheduled.type shouldBe AlarmManager.RTC_WAKEUP
+        scheduled.getType() shouldBe AlarmManager.RTC_WAKEUP
         // Next 07:00 UTC strictly after 12:00 UTC on 2026-05-14 is 2026-05-15 07:00 UTC.
-        scheduled.triggerAtTime shouldBe Instant.parse("2026-05-15T07:00:00Z").toEpochMilli()
+        scheduled.getTriggerAtMs() shouldBe Instant.parse("2026-05-15T07:00:00Z").toEpochMilli()
     }
 
     @Test
@@ -82,7 +84,7 @@ class DailyAlarmSchedulerTest {
         DailyAlarmScheduler(context, clock).schedule(evening, ForecastPeriod.TONIGHT)
 
         val scheduled = shadowOf(alarmManager).scheduledAlarms.single()
-        val savedIntent = shadowOf(scheduled.operation).savedIntent
+        val savedIntent = shadowOf(scheduled.pendingIntent).savedIntent
         savedIntent.action shouldBe AlarmReceiver.ACTION_FIRE_TONIGHT
         savedIntent.getLongExtra(DailyAlarmScheduler.EXTRA_SCHEDULED_AT_MS, -1L) shouldBe
             Instant.parse("2026-05-14T19:00:00Z").toEpochMilli()
@@ -96,7 +98,7 @@ class DailyAlarmSchedulerTest {
 
         val alarms = shadowOf(alarmManager).scheduledAlarms
         alarms shouldHaveSize 2
-        val actions = alarms.map { shadowOf(it.operation).savedIntent.action }.toSet()
+        val actions = alarms.map { shadowOf(it.pendingIntent).savedIntent.action }.toSet()
         actions shouldBe setOf(AlarmReceiver.ACTION_FIRE, AlarmReceiver.ACTION_FIRE_TONIGHT)
     }
 
@@ -109,7 +111,7 @@ class DailyAlarmSchedulerTest {
         scheduler.cancel(ForecastPeriod.TONIGHT)
 
         val remaining = shadowOf(alarmManager).scheduledAlarms.single()
-        shadowOf(remaining.operation).savedIntent.action shouldBe AlarmReceiver.ACTION_FIRE
+        shadowOf(remaining.pendingIntent).savedIntent.action shouldBe AlarmReceiver.ACTION_FIRE
     }
 
     @Test
@@ -126,6 +128,11 @@ class DailyAlarmSchedulerTest {
         val scheduled = shadowOf(alarmManager).scheduledAlarms.single()
         // 12:00 UTC on 2026-05-14 is 22:00 Sydney (AEST = UTC+10 in May).
         // Next 07:00 Sydney after that is 2026-05-15 07:00 +10:00 → 2026-05-14 21:00 UTC.
-        scheduled.triggerAtTime shouldBe Instant.parse("2026-05-14T21:00:00Z").toEpochMilli()
+        scheduled.getTriggerAtMs() shouldBe Instant.parse("2026-05-14T21:00:00Z").toEpochMilli()
     }
 }
+
+// Robolectric 4.17 deprecates the public fields of ScheduledAlarm in favor of
+// getters, but offers no getter for the PendingIntent yet.
+@Suppress("DEPRECATION")
+private val ScheduledAlarm.pendingIntent: PendingIntent? get() = operation

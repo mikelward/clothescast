@@ -263,7 +263,9 @@ private fun CoverageList(coverage: AlertsCoverage, zone: ZoneId) {
     }
     val collator = Collator.getInstance(locale)
     coverage.countries
-        .map { Locale("", it).getDisplayCountry(locale) }
+        // `und-` plus the region names the country alone; an unrecognized code
+        // shows as itself rather than blank.
+        .map { code -> Locale.forLanguageTag("und-$code").getDisplayCountry(locale).ifEmpty { code } }
         .sortedWith(collator)
         .forEach { Text(text = it, style = MaterialTheme.typography.bodyMedium) }
     CoverageNote(stringResource(R.string.settings_alerts_countries_caveat))

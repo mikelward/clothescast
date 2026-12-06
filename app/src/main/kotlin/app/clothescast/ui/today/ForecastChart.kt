@@ -369,7 +369,7 @@ fun ForecastChart(
             // swallow horizontal drags. The scrub gesture lives on the parent Box.
             scrollState = rememberVicoScrollState(scrollEnabled = false),
             zoomState = rememberVicoZoomState(zoomEnabled = false, initialZoom = Zoom.Content),
-            animateIn = CHART_ANIMATE_IN,
+            initialAnimationSpec = CHART_INITIAL_ANIMATION_SPEC,
             animationSpec = CHART_ANIMATION_SPEC,
             modifier = Modifier.matchParentSize(),
         )

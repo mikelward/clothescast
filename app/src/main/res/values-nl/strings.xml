@@ -408,7 +408,7 @@ the displayed label localizes.
 
     <string name="insight_precip">%1$s.</string>
     <!-- Apostrophe before s-genitive in Dutch: "'s nachts" = at night. -->
-    <string name="insight_precip_overnight">\'s nachts</string>
+    <string name="insight_precip_overnight">" \'s nachts"</string>
 
     <string name="insight_condition_clear">Helder</string>
     <string name="insight_condition_partly_cloudy">Gedeeltelijk bewolkt</string>
@@ -422,10 +422,10 @@ the displayed label localizes.
 
     <string name="insight_extras">Neem %1$s mee vanavond.</string>
     <string name="insight_extras_at_night">Neem %1$s mee vanavond.</string>
-    <string name="insight_extras_with_rain">Neem %1$s mee vanavond, %3$s.</string>
-    <string name="insight_extras_with_rain_chance">Kans op %3$s — neem %1$s mee.</string>
-    <string name="insight_evening_rain">Vanavond %2$s.</string>
-    <string name="insight_evening_rain_chance">Vanavond kans op %2$s.</string>
+    <string name="insight_extras_with_rain">Neem %1$s mee vanavond, %3$s%2$s.</string>
+    <string name="insight_extras_with_rain_chance">Kans op %3$s%2$s — neem %1$s mee.</string>
+    <string name="insight_evening_rain">Vanavond %2$s%1$s.</string>
+    <string name="insight_evening_rain_chance">Vanavond kans op %2$s%1$s.</string>
     <string name="insight_precip_chance">Kans op %1$s.</string>
 
     <!-- "15 uur" — preposition "om" comes from surrounding templates. -->

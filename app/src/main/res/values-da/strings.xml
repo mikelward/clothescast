@@ -556,7 +556,7 @@ native names for all locales (e.g. "Tysk (Tyskland)", "Fransk (Frankrig)").
     <string name="insight_clothes_join_many">%1$s, %2$s og %3$s</string>
 
     <string name="insight_precip">%1$s.</string>
-    <string name="insight_precip_overnight">i nat</string>
+    <string name="insight_precip_overnight">" i nat"</string>
 
     <string name="insight_precip_chance">Risiko for %1$s.</string>
 
@@ -572,10 +572,10 @@ native names for all locales (e.g. "Tysk (Tyskland)", "Fransk (Frankrig)").
 
     <string name="insight_extras">Tag %1$s med i aften.</string>
     <string name="insight_extras_at_night">Tag %1$s med i aften.</string>
-    <string name="insight_extras_with_rain">Tag %1$s med i aften, %3$s.</string>
-    <string name="insight_extras_with_rain_chance">Risiko for %3$s — tag %1$s med.</string>
-    <string name="insight_evening_rain">I aften %2$s.</string>
-    <string name="insight_evening_rain_chance">I aften risiko for %2$s.</string>
+    <string name="insight_extras_with_rain">Tag %1$s med i aften, %3$s%2$s.</string>
+    <string name="insight_extras_with_rain_chance">Risiko for %3$s%2$s — tag %1$s med.</string>
+    <string name="insight_evening_rain">I aften %2$s%1$s.</string>
+    <string name="insight_evening_rain_chance">I aften risiko for %2$s%1$s.</string>
 
     <!-- "15" — "klokken" comes from surrounding templates. -->
     <string name="insight_time_hour">%1$d</string>

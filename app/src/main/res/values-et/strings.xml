@@ -505,7 +505,7 @@ Tone is informal "sina"-form throughout ("Pane … selga", "Võta … kaasa",
     <string name="insight_clothes_join_many">%1$s, %2$s ja %3$s</string>
     <string name="insight_precip">%1$s.</string>
     <string name="insight_precip_chance">Vihma võimalus: %1$s.</string>
-    <string name="insight_precip_overnight">öö jooksul</string>
+    <string name="insight_precip_overnight">" öö jooksul"</string>
 
     <string name="insight_condition_clear">Selge</string>
     <string name="insight_condition_partly_cloudy">Vahelduv pilvisus</string>
@@ -520,10 +520,10 @@ Tone is informal "sina"-form throughout ("Pane … selga", "Võta … kaasa",
     <string name="insight_extras">Võta %1$s täna õhtul kaasa.</string>
     <!-- No-prefix tonight form: band lead already established the night context. -->
     <string name="insight_extras_at_night">Võta %1$s kaasa.</string>
-    <string name="insight_extras_with_rain">Võta %1$s täna õhtul kaasa, %3$s.</string>
-    <string name="insight_extras_with_rain_chance">Täna õhtul %3$s võimalus, võta %1$s kaasa.</string>
-    <string name="insight_evening_rain">Täna õhtul %2$s.</string>
-    <string name="insight_evening_rain_chance">Täna õhtul %2$s võimalus.</string>
+    <string name="insight_extras_with_rain">Võta %1$s täna õhtul kaasa, %3$s%2$s.</string>
+    <string name="insight_extras_with_rain_chance">Täna õhtul %3$s võimalus%2$s, võta %1$s kaasa.</string>
+    <string name="insight_evening_rain">Täna õhtul %2$s%1$s.</string>
+    <string name="insight_evening_rain_chance">Täna õhtul %2$s võimalus%1$s.</string>
     <!-- Estonian time format uses "." separator: "kell 15.30". -->
     <string name="insight_time_hour">%1$d</string>
     <string name="insight_time_hour_minutes">%1$d.%2$02d</string>

@@ -97,7 +97,7 @@ The rest of the UI falls through to values/strings.xml (English).
     <string name="insight_condition_thunderstorm">พายุฝนฟ้าคะนอง</string>
     <string name="insight_condition_unknown">ไม่ทราบ</string>
     <string name="insight_extras">พก%1$sไปคืนนี้</string>
-    <string name="insight_extras_with_rain">พก%1$sไปคืนนี้, %3$s</string>
+    <string name="insight_extras_with_rain">พก%1$sไปคืนนี้, %3$s%2$s</string>
     <!-- "15 นาฬิกา" / "15 นาฬิกา 30 นาที" — preposition "เวลา" comes from surrounding templates. -->
     <string name="insight_time_hour">%1$d นาฬิกา</string>
     <string name="insight_time_hour_minutes">%1$d นาฬิกา %2$02d นาที</string>
@@ -105,9 +105,9 @@ The rest of the UI falls through to values/strings.xml (English).
     <!-- Missing insight strings -->
     <string name="insight_precip_chance">อาจมี%1$s</string>
     <string name="insight_extras_at_night">พก%1$sด้วย</string>
-    <string name="insight_extras_with_rain_chance">คืนนี้อาจมี%3$s พก%1$sด้วย</string>
-    <string name="insight_evening_rain">คืนนี้%2$s</string>
-    <string name="insight_evening_rain_chance">คืนนี้อาจมี%2$s</string>
+    <string name="insight_extras_with_rain_chance">คืนนี้อาจมี%3$s%2$s พก%1$sด้วย</string>
+    <string name="insight_evening_rain">คืนนี้%2$s%1$s</string>
+    <string name="insight_evening_rain_chance">คืนนี้อาจมี%2$s%1$s</string>
 
     <!-- Missing garment names -->
     <string name="garment_puffer">เสื้อขนเป็ด</string>

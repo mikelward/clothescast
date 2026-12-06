@@ -87,7 +87,7 @@ West Bengal vocabulary differences in a future PR.
     <string name="insight_clothes_join_two">%1$s এবং %2$s</string>
     <string name="insight_clothes_join_many">%1$s, %2$s এবং %3$s</string>
     <string name="insight_precip">%1$s।</string>
-    <string name="insight_precip_overnight">সারারাত</string>
+    <string name="insight_precip_overnight">"সারারাত "</string>
 
     <string name="insight_condition_clear">পরিষ্কার</string>
     <string name="insight_condition_partly_cloudy">আংশিক মেঘলা</string>
@@ -100,7 +100,7 @@ West Bengal vocabulary differences in a future PR.
     <string name="insight_condition_unknown">অজানা</string>
     <!-- "মিটিং (15)-এর জন্য কোট নিন।" -->
     <string name="insight_extras">আজ রাতে %1$s নিন।</string>
-    <string name="insight_extras_with_rain">আজ রাতে %1$s নিন, %3$s।</string>
+    <string name="insight_extras_with_rain">আজ রাতে %1$s নিন, %2$s%3$s।</string>
     <!-- "15" — suffix "-এ" comes from insight_precip_at_time wrapper. -->
     <string name="insight_time_hour">%1$d</string>
     <string name="insight_time_hour_minutes">%1$d:%2$02d</string>
@@ -111,9 +111,9 @@ West Bengal vocabulary differences in a future PR.
 
     <string name="insight_precip_chance">%1$s হওয়ার সম্ভাবনা।</string>
     <string name="insight_extras_at_night">%1$s নিন।</string>
-    <string name="insight_extras_with_rain_chance">আজ রাতে %1$s নিন, %3$s সম্ভাবনা।</string>
-    <string name="insight_evening_rain">আজ রাতে %2$s।</string>
-    <string name="insight_evening_rain_chance">আজ রাতে %2$s সম্ভাবনা।</string>
+    <string name="insight_extras_with_rain_chance">আজ রাতে %1$s নিন, %2$s%3$s সম্ভাবনা।</string>
+    <string name="insight_evening_rain">আজ রাতে %1$s%2$s।</string>
+    <string name="insight_evening_rain_chance">আজ রাতে %1$s%2$s সম্ভাবনা।</string>
 
     <!-- ============================================================
          Today screen

@@ -85,7 +85,7 @@ informal "ti"-form throughout, mirroring the Croatian / Serbian pass.
     <string name="insight_clothes_join_two">%1$s in %2$s</string>
     <string name="insight_clothes_join_many">%1$s, %2$s in %3$s</string>
     <string name="insight_precip">%1$s.</string>
-    <string name="insight_precip_overnight">čez noč</string>
+    <string name="insight_precip_overnight">" čez noč"</string>
 
     <string name="insight_condition_clear">Jasno</string>
     <string name="insight_condition_partly_cloudy">Delno oblačno</string>
@@ -97,7 +97,7 @@ informal "ti"-form throughout, mirroring the Croatian / Serbian pass.
     <string name="insight_condition_thunderstorm">Nevihta</string>
     <string name="insight_condition_unknown">Neznano</string>
     <string name="insight_extras">Vzemi %1$s s seboj nocoj.</string>
-    <string name="insight_extras_with_rain">Vzemi %1$s s seboj nocoj, %3$s.</string>
+    <string name="insight_extras_with_rain">Vzemi %1$s s seboj nocoj, %3$s%2$s.</string>
     <!-- Slovenian time format uses "." separator: "ob 15.30". -->
     <string name="insight_time_hour">%1$d</string>
     <string name="insight_time_hour_minutes">%1$d.%2$02d</string>
@@ -106,9 +106,9 @@ informal "ti"-form throughout, mirroring the Croatian / Serbian pass.
     <string name="insight_extras_at_night">Vzemi %1$s s seboj.</string>
     <!-- Hedged precipitation: "Možnost dežja" (chance of rain). -->
     <string name="insight_precip_chance">Možnost %1$s.</string>
-    <string name="insight_extras_with_rain_chance">Nocoj možnost %3$s, vzemi %1$s s seboj.</string>
-    <string name="insight_evening_rain">Nocoj %2$s.</string>
-    <string name="insight_evening_rain_chance">Nocoj možnost %2$s.</string>
+    <string name="insight_extras_with_rain_chance">Nocoj možnost %3$s%2$s, vzemi %1$s s seboj.</string>
+    <string name="insight_evening_rain">Nocoj %2$s%1$s.</string>
+    <string name="insight_evening_rain_chance">Nocoj možnost %2$s%1$s.</string>
 
     <!-- Device-incompatibility error screen. -->
     <string name="error_device_incompatible">ClothesCast ne more delovati na tej napravi — vaša različica Androida nima funkcije, ki jo zahteva vmesnik aplikacije (Configuration.fontWeightAdjustment, pričakovano na Androidu 12 in novejšem). Za posodobitev sistema se obrnite na proizvajalca naprave.</string>

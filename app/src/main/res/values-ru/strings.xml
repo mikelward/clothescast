@@ -616,7 +616,7 @@ only the displayed label localizes.
     <string name="insight_clothes_join_two">%1$s и %2$s</string>
     <string name="insight_clothes_join_many">%1$s, %2$s и %3$s</string>
     <string name="insight_precip">%1$s.</string>
-    <string name="insight_precip_overnight">ночью</string>
+    <string name="insight_precip_overnight">" ночью"</string>
 
     <string name="insight_precip_chance">Возможен %1$s.</string>
     <string name="insight_condition_clear">Ясно</string>
@@ -630,10 +630,10 @@ only the displayed label localizes.
     <string name="insight_condition_unknown">Неизвестно</string>
     <string name="insight_extras">Возьми %1$s сегодня вечером.</string>
     <string name="insight_extras_at_night">Возьми %1$s сегодня вечером.</string>
-    <string name="insight_extras_with_rain">Возьми %1$s сегодня вечером, %3$s.</string>
-    <string name="insight_extras_with_rain_chance">Возможен %3$s — возьми %1$s.</string>
-    <string name="insight_evening_rain">Сегодня вечером %2$s.</string>
-    <string name="insight_evening_rain_chance">Сегодня вечером возможен %2$s.</string>
+    <string name="insight_extras_with_rain">Возьми %1$s сегодня вечером, %3$s%2$s.</string>
+    <string name="insight_extras_with_rain_chance">Возможен %3$s%2$s — возьми %1$s.</string>
+    <string name="insight_evening_rain">Сегодня вечером %2$s%1$s.</string>
+    <string name="insight_evening_rain_chance">Сегодня вечером возможен %2$s%1$s.</string>
     <!-- "15" — preposition "в" comes from surrounding templates. -->
     <string name="insight_time_hour">%1$d</string>
     <string name="insight_time_hour_minutes">%1$d:%2$02d</string>

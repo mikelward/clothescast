@@ -363,7 +363,7 @@ displayed label localizes.
     <string name="insight_clothes_join_many">%1$s, %2$s ve %3$s</string>
 
     <string name="insight_precip">%1$s.</string>
-    <string name="insight_precip_overnight">gece boyunca</string>
+    <string name="insight_precip_overnight">" gece boyunca"</string>
 
     <string name="insight_condition_clear">Açık</string>
     <string name="insight_condition_partly_cloudy">Parçalı bulutlu</string>
@@ -377,11 +377,11 @@ displayed label localizes.
 
     <string name="insight_extras">Bu gece %1$s al.</string>
     <string name="insight_extras_at_night">Bu gece %1$s al.</string>
-    <string name="insight_extras_with_rain">Bu gece %1$s al, %3$s.</string>
-    <string name="insight_extras_with_rain_chance">Olası %3$s — %1$s al.</string>
+    <string name="insight_extras_with_rain">Bu gece %1$s al, %3$s%2$s.</string>
+    <string name="insight_extras_with_rain_chance">Olası %3$s%2$s — %1$s al.</string>
     <string name="insight_precip_chance">Olası %1$s.</string>
-    <string name="insight_evening_rain">Bu gece %2$s.</string>
-    <string name="insight_evening_rain_chance">Bu gece olası %2$s.</string>
+    <string name="insight_evening_rain">Bu gece %2$s%1$s.</string>
+    <string name="insight_evening_rain_chance">Bu gece olası %2$s%1$s.</string>
 
     <!-- Turkish time format: colon separator, no AM/PM. -->
     <string name="insight_time_hour">%1$d</string>

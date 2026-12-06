@@ -100,7 +100,7 @@ surfaces.
     <string name="insight_clothes_join_many">%1$s, %2$s и %3$s</string>
     <string name="insight_precip">%1$s.</string>
     <string name="insight_precip_chance">Могућа %1$s.</string>
-    <string name="insight_precip_overnight">током ноћи</string>
+    <string name="insight_precip_overnight">" током ноћи"</string>
 
     <string name="insight_condition_clear">Ведро</string>
     <string name="insight_condition_partly_cloudy">Делимично облачно</string>
@@ -113,10 +113,10 @@ surfaces.
     <string name="insight_condition_unknown">Непознато</string>
     <string name="insight_extras">Понеси %1$s вечерас.</string>
     <string name="insight_extras_at_night">Понеси %1$s.</string>
-    <string name="insight_extras_with_rain">Понеси %1$s вечерас, %3$s.</string>
-    <string name="insight_extras_with_rain_chance">Вечерас могућа %3$s, понеси %1$s.</string>
-    <string name="insight_evening_rain">Вечерас %2$s.</string>
-    <string name="insight_evening_rain_chance">Вечерас могућа %2$s.</string>
+    <string name="insight_extras_with_rain">Понеси %1$s вечерас, %3$s%2$s.</string>
+    <string name="insight_extras_with_rain_chance">Вечерас могућа %3$s%2$s, понеси %1$s.</string>
+    <string name="insight_evening_rain">Вечерас %2$s%1$s.</string>
+    <string name="insight_evening_rain_chance">Вечерас могућа %2$s%1$s.</string>
     <!-- "15" — preposition "u" comes from surrounding templates. -->
     <string name="insight_time_hour">%1$d</string>
     <string name="insight_time_hour_minutes">%1$d:%2$02d</string>

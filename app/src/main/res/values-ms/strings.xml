@@ -87,7 +87,7 @@ vs "kemungkinan", "padam" vs "hapus").
     <string name="insight_clothes_join_two">%1$s dan %2$s</string>
     <string name="insight_clothes_join_many">%1$s, %2$s, dan %3$s</string>
     <string name="insight_precip">%1$s.</string>
-    <string name="insight_precip_overnight">semalaman</string>
+    <string name="insight_precip_overnight">" semalaman"</string>
 
     <string name="insight_condition_clear">Cerah</string>
     <string name="insight_condition_partly_cloudy">Sebahagian berawan</string>
@@ -99,7 +99,7 @@ vs "kemungkinan", "padam" vs "hapus").
     <string name="insight_condition_thunderstorm">Ribut petir</string>
     <string name="insight_condition_unknown">Tidak diketahui</string>
     <string name="insight_extras">Bawa %1$s malam ini.</string>
-    <string name="insight_extras_with_rain">Bawa %1$s malam ini, %3$s.</string>
+    <string name="insight_extras_with_rain">Bawa %1$s malam ini, %3$s%2$s.</string>
     <!-- "15" / "15.30" — "pukul" comes from surrounding templates. -->
     <string name="insight_time_hour">%1$d</string>
     <string name="insight_time_hour_minutes">%1$d.%2$02d</string>
@@ -555,9 +555,9 @@ vs "kemungkinan", "padam" vs "hapus").
 
     <!-- Insight prose: evening extras variants -->
     <string name="insight_extras_at_night">Bawa %1$s.</string>
-    <string name="insight_extras_with_rain_chance">Malam ini, kemungkinan %3$s, bawa %1$s.</string>
-    <string name="insight_evening_rain">Malam ini, %2$s.</string>
-    <string name="insight_evening_rain_chance">Malam ini, kemungkinan %2$s.</string>
+    <string name="insight_extras_with_rain_chance">Malam ini, kemungkinan %3$s%2$s, bawa %1$s.</string>
+    <string name="insight_evening_rain">Malam ini, %2$s%1$s.</string>
+    <string name="insight_evening_rain_chance">Malam ini, kemungkinan %2$s%1$s.</string>
 
     <string name="today_forecast_air_section_title">Suhu udara</string>
 

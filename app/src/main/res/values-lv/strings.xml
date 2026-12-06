@@ -97,7 +97,7 @@ informal "tu"-form throughout ("Apģērb …", "Paņem … līdzi").
     <string name="insight_clothes_join_two">%1$s un %2$s</string>
     <string name="insight_clothes_join_many">%1$s, %2$s un %3$s</string>
     <string name="insight_precip">%1$s.</string>
-    <string name="insight_precip_overnight">naktī</string>
+    <string name="insight_precip_overnight">" naktī"</string>
 
     <string name="insight_precip_chance">Iespējams %1$s.</string>
     <string name="insight_condition_clear">Skaidrs</string>
@@ -110,12 +110,12 @@ informal "tu"-form throughout ("Apģērb …", "Paņem … līdzi").
     <string name="insight_condition_thunderstorm">Pērkona negaiss</string>
     <string name="insight_condition_unknown">Nezināms</string>
     <string name="insight_extras">Paņem %1$s šovakar līdzi.</string>
-    <string name="insight_extras_with_rain">Paņem %1$s šovakar līdzi, %3$s.</string>
+    <string name="insight_extras_with_rain">Paņem %1$s šovakar līdzi, %3$s%2$s.</string>
     <!-- TONIGHT form — no "Šovakar" prefix, night context already set -->
     <string name="insight_extras_at_night">Paņem %1$s līdzi.</string>
-    <string name="insight_extras_with_rain_chance">Šovakar iespējams %3$s, paņem %1$s līdzi.</string>
-    <string name="insight_evening_rain">Šovakar %2$s.</string>
-    <string name="insight_evening_rain_chance">Šovakar iespējams %2$s.</string>
+    <string name="insight_extras_with_rain_chance">Šovakar iespējams %3$s%2$s, paņem %1$s līdzi.</string>
+    <string name="insight_evening_rain">Šovakar %2$s%1$s.</string>
+    <string name="insight_evening_rain_chance">Šovakar iespējams %2$s%1$s.</string>
     <!-- Latvian time format uses "." separator: "plkst. 15.30". -->
     <string name="insight_time_hour">%1$d</string>
     <string name="insight_time_hour_minutes">%1$d.%2$02d</string>

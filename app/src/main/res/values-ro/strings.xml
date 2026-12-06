@@ -84,7 +84,7 @@ surfaces fall back to default English (matching values-pl / values-uk).
     <string name="insight_clothes_join_two">%1$s și %2$s</string>
     <string name="insight_clothes_join_many">%1$s, %2$s și %3$s</string>
     <string name="insight_precip">%1$s.</string>
-    <string name="insight_precip_overnight">peste noapte</string>
+    <string name="insight_precip_overnight">" peste noapte"</string>
 
     <string name="insight_condition_clear">Senin</string>
     <string name="insight_condition_partly_cloudy">Parțial înnorat</string>
@@ -96,7 +96,7 @@ surfaces fall back to default English (matching values-pl / values-uk).
     <string name="insight_condition_thunderstorm">Furtună</string>
     <string name="insight_condition_unknown">Necunoscut</string>
     <string name="insight_extras">Ia %1$s diseară.</string>
-    <string name="insight_extras_with_rain">Ia %1$s diseară, %3$s.</string>
+    <string name="insight_extras_with_rain">Ia %1$s diseară, %3$s%2$s.</string>
     <!-- "15" — preposition "la" comes from surrounding templates. -->
     <string name="insight_time_hour">%1$d</string>
     <string name="insight_time_hour_minutes">%1$d:%2$02d</string>
@@ -104,9 +104,9 @@ surfaces fall back to default English (matching values-pl / values-uk).
     <!-- Missing insight prose strings. -->
     <string name="insight_precip_chance">Posibil %1$s.</string>
     <string name="insight_extras_at_night">Ia %1$s.</string>
-    <string name="insight_extras_with_rain_chance">Diseară, posibil %3$s, ia %1$s.</string>
-    <string name="insight_evening_rain">Diseară, %2$s.</string>
-    <string name="insight_evening_rain_chance">Diseară, posibil %2$s.</string>
+    <string name="insight_extras_with_rain_chance">Diseară, posibil %3$s%2$s, ia %1$s.</string>
+    <string name="insight_evening_rain">Diseară, %2$s%1$s.</string>
+    <string name="insight_evening_rain_chance">Diseară, posibil %2$s%1$s.</string>
 
     <!-- Error screen. -->
     <string name="error_device_incompatible">ClothesCast nu poate rula pe acest dispozitiv — versiunea ta de Android nu include o funcție necesară pentru interfața aplicației (Configuration.fontWeightAdjustment, disponibilă pe Android 12 și versiuni superioare). Contactează producătorul dispozitivului pentru o actualizare de sistem.</string>

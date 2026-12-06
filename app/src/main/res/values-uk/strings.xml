@@ -559,7 +559,7 @@ only the displayed label localizes.
     <string name="insight_clothes_join_many">%1$s, %2$s та %3$s</string>
     <string name="insight_precip">%1$s.</string>
     <string name="insight_precip_chance">Можливий %1$s.</string>
-    <string name="insight_precip_overnight">вночі</string>
+    <string name="insight_precip_overnight">" вночі"</string>
 
     <string name="insight_condition_clear">Ясно</string>
     <string name="insight_condition_partly_cloudy">Мінлива хмарність</string>
@@ -573,10 +573,10 @@ only the displayed label localizes.
     <string name="insight_extras">Візьміть %1$s сьогодні ввечері.</string>
     <!-- No-prefix counterpart: band lead already established the night context. -->
     <string name="insight_extras_at_night">Візьміть %1$s.</string>
-    <string name="insight_extras_with_rain">Візьміть %1$s сьогодні ввечері, %3$s.</string>
-    <string name="insight_extras_with_rain_chance">Сьогодні ввечері можливий %3$s, візьміть %1$s.</string>
-    <string name="insight_evening_rain">Сьогодні ввечері %2$s.</string>
-    <string name="insight_evening_rain_chance">Сьогодні ввечері можливий %2$s.</string>
+    <string name="insight_extras_with_rain">Візьміть %1$s сьогодні ввечері, %3$s%2$s.</string>
+    <string name="insight_extras_with_rain_chance">Сьогодні ввечері можливий %3$s%2$s, візьміть %1$s.</string>
+    <string name="insight_evening_rain">Сьогодні ввечері %2$s%1$s.</string>
+    <string name="insight_evening_rain_chance">Сьогодні ввечері можливий %2$s%1$s.</string>
     <!-- "15" — preposition "о" comes from surrounding templates. -->
     <string name="insight_time_hour">%1$d</string>
     <string name="insight_time_hour_minutes">%1$d:%2$02d</string>

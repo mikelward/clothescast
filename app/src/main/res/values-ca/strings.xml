@@ -499,7 +499,7 @@ the in-app clock is digit-driven and reads consistently across locales.
     <string name="insight_clothes_join_many">%1$s, %2$s i %3$s</string>
     <string name="insight_precip">%1$s.</string>
     <string name="insight_precip_chance">Possibilitat de %1$s.</string>
-    <string name="insight_precip_overnight">durant la nit</string>
+    <string name="insight_precip_overnight">" durant la nit"</string>
 
     <string name="insight_condition_clear">Cel serè</string>
     <string name="insight_condition_partly_cloudy">Parcialment ennuvolat</string>
@@ -512,10 +512,10 @@ the in-app clock is digit-driven and reads consistently across locales.
     <string name="insight_condition_unknown">Desconegut</string>
     <string name="insight_extras">Emporta\'t %1$s aquesta nit.</string>
     <string name="insight_extras_at_night">Emporta\'t %1$s.</string>
-    <string name="insight_extras_with_rain">Aquesta nit, %3$s, emporta\'t %1$s.</string>
-    <string name="insight_extras_with_rain_chance">Aquesta nit, possibilitat de %3$s, emporta\'t %1$s.</string>
-    <string name="insight_evening_rain">Aquesta nit, %2$s.</string>
-    <string name="insight_evening_rain_chance">Aquesta nit, possibilitat de %2$s.</string>
+    <string name="insight_extras_with_rain">Aquesta nit, %3$s%2$s, emporta\'t %1$s.</string>
+    <string name="insight_extras_with_rain_chance">Aquesta nit, possibilitat de %3$s%2$s, emporta\'t %1$s.</string>
+    <string name="insight_evening_rain">Aquesta nit, %2$s%1$s.</string>
+    <string name="insight_evening_rain_chance">Aquesta nit, possibilitat de %2$s%1$s.</string>
     <!-- "15" / "15:30" — "a les" comes from surrounding templates. -->
     <string name="insight_time_hour">%1$d</string>
     <string name="insight_time_hour_minutes">%1$d:%2$02d</string>

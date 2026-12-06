@@ -854,14 +854,14 @@ class InsightFormatter(
     // peaks (00:00–04:59) read " overnight" — the one case the clause's
     // "Tonight," lead doesn't cover — and everything else gets no qualifier
     // at all, because repeating "tonight" mid-sentence stuttered ("Tonight,
-    // drizzle tonight, bring an umbrella."). The leading space is joined here
-    // rather than in the template (the templates butt the qualifier slot up
-    // against the condition noun so the empty case leaves no stray gap);
-    // base English is the only locale that renders the slot — every
-    // translation dropped it — so the join needs no locale template.
+    // drizzle tonight, bring an umbrella."). The separator lives
+    // in the resource rather than the template (the templates butt the
+    // qualifier slot up against the condition noun so the empty case leaves no
+    // stray gap), and each locale picks its own side for it: " overnight"
+    // after the noun, "밤새 " before it, none in ja / zh / th.
     private fun overnightQualifier(time: LocalTime): String =
         if (time.hour in OVERNIGHT_HOURS) {
-            " " + resources.getString(R.string.insight_precip_overnight)
+            resources.getString(R.string.insight_precip_overnight)
         } else {
             ""
         }

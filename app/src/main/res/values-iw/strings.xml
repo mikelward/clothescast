@@ -92,7 +92,7 @@ standard in Israeli digital communication.
     <string name="insight_clothes_join_two">%1$s ו%2$s</string>
     <string name="insight_clothes_join_many">%1$s, %2$s ו%3$s</string>
     <string name="insight_precip">%1$s.</string>
-    <string name="insight_precip_overnight">בלילה</string>
+    <string name="insight_precip_overnight">" בלילה"</string>
 
     <string name="insight_condition_clear">בהיר</string>
     <string name="insight_condition_partly_cloudy">מעונן חלקית</string>
@@ -104,7 +104,7 @@ standard in Israeli digital communication.
     <string name="insight_condition_thunderstorm">סופת רעמים</string>
     <string name="insight_condition_unknown">לא ידוע</string>
     <string name="insight_extras">קח/י %1$s הלילה.</string>
-    <string name="insight_extras_with_rain">קח/י %1$s הלילה, %3$s.</string>
+    <string name="insight_extras_with_rain">קח/י %1$s הלילה, %3$s%2$s.</string>
     <string name="insight_time_hour">%1$d</string>
     <string name="insight_time_hour_minutes">%1$d:%2$02d</string>
 
@@ -428,9 +428,9 @@ standard in Israeli digital communication.
     <!-- Insight prose templates (additional) -->
     <string name="insight_precip_chance">סיכוי ל%1$s.</string>
     <string name="insight_extras_at_night">קח/י %1$s.</string>
-    <string name="insight_extras_with_rain_chance">קח/י %1$s הלילה, סיכוי ל%3$s.</string>
-    <string name="insight_evening_rain">הלילה, %2$s.</string>
-    <string name="insight_evening_rain_chance">הלילה, סיכוי ל%2$s.</string>
+    <string name="insight_extras_with_rain_chance">קח/י %1$s הלילה, סיכוי ל%3$s%2$s.</string>
+    <string name="insight_evening_rain">הלילה, %2$s%1$s.</string>
+    <string name="insight_evening_rain_chance">הלילה, סיכוי ל%2$s%1$s.</string>
 
     <!-- Strings added to match base. -->
     <string name="settings_region_language_title">שפה</string>

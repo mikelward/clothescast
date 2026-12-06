@@ -175,7 +175,7 @@
     <string name="insight_clothes_join_many">%1$s, %2$s dhe %3$s</string>
     <string name="insight_precip">%1$s.</string>
     <string name="insight_precip_chance">Mundësi për %1$s.</string>
-    <string name="insight_precip_overnight">gjatë natës</string>
+    <string name="insight_precip_overnight">" gjatë natës"</string>
 
     <string name="insight_condition_clear">Qartë</string>
     <string name="insight_condition_partly_cloudy">Pjesërisht me re</string>
@@ -188,10 +188,10 @@
     <string name="insight_condition_unknown">E panjohur</string>
     <string name="insight_extras">Merr %1$s sonte.</string>
     <string name="insight_extras_at_night">Merr %1$s.</string>
-    <string name="insight_extras_with_rain">Merr %1$s sonte, %3$s.</string>
-    <string name="insight_extras_with_rain_chance">Sonte mundësi për %3$s, merr %1$s.</string>
-    <string name="insight_evening_rain">Sonte %2$s.</string>
-    <string name="insight_evening_rain_chance">Sonte mundësi për %2$s.</string>
+    <string name="insight_extras_with_rain">Merr %1$s sonte, %3$s%2$s.</string>
+    <string name="insight_extras_with_rain_chance">Sonte mundësi për %3$s%2$s, merr %1$s.</string>
+    <string name="insight_evening_rain">Sonte %2$s%1$s.</string>
+    <string name="insight_evening_rain_chance">Sonte mundësi për %2$s%1$s.</string>
     <string name="insight_time_hour">%1$d</string>
     <string name="insight_time_hour_minutes">%1$d:%2$02d</string>
     <plurals name="insight_clothes_layer_count">

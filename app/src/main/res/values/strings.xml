@@ -1427,11 +1427,12 @@
          when the precip peak falls post-midnight (00:00–04:59). Evening peaks
          get no qualifier at all: the clause already leads with "Tonight," so
          repeating "tonight" mid-sentence stuttered ("Tonight, rain tonight").
-         The formatter joins this word onto the qualifier slot with a leading
-         space (the templates butt the slot up against the condition so an
-         empty qualifier leaves no stray gap). Base English is the only locale
-         that renders the qualifier slot — translations dropped it. -->
-    <string name="insight_precip_overnight">overnight</string>
+         The templates butt the qualifier slot up against the condition noun so
+         an empty qualifier leaves no stray gap, so this string carries its own
+         separator: a leading space here, a trailing one where the language puts
+         it before the noun (ko, hi), none where it uses no spaces (ja, zh, th).
+         Quoted so the space survives. -->
+    <string name="insight_precip_overnight">" overnight"</string>
 
     <!--
     Spoken-time vocabulary used by InsightFormatter.spokenTime to emit forms

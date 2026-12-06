@@ -3,6 +3,7 @@ package app.clothescast.insight
 import android.content.res.Configuration
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.clothescast.R
 import app.clothescast.core.domain.model.AlertSeverity
 import app.clothescast.core.domain.model.BandClause
 import app.clothescast.core.domain.model.AccessoriesFormat
@@ -26,7 +27,10 @@ import app.clothescast.core.domain.model.WeekAheadClause
 import app.clothescast.core.domain.model.WeatherAlert
 import app.clothescast.core.domain.model.WeekAheadInsight
 import app.clothescast.core.domain.usecase.RelevantAlert
+import io.kotest.assertions.withClue
+import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldEndWith
 import io.kotest.matchers.string.shouldNotContain
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -1196,6 +1200,60 @@ class InsightFormatterTest {
             ),
         )
         out shouldBe "Today, it will be 21°. Tonight, rain overnight."
+    }
+
+    @Test
+    fun `fr — evening extras says 'pendant la nuit' for a post-midnight rain peak`() {
+        val fr = InsightFormatter.forContext(context, Locale.forLanguageTag("fr"))
+        val overnight = summary(eveningEventExtras = EveningEventExtrasClause(items = emptyList(), rainTime = LocalTime.of(2, 0)))
+        val evening = summary(eveningEventExtras = EveningEventExtrasClause(items = emptyList(), rainTime = LocalTime.of(21, 0)))
+        fr.format(overnight) shouldEndWith "Ce soir, pluie pendant la nuit."
+        fr.format(evening) shouldEndWith "Ce soir, pluie."
+    }
+
+    @Test
+    fun `ja — the overnight qualifier leads the noun with no space`() {
+        val ja = InsightFormatter.forContext(context, Locale.forLanguageTag("ja"))
+        val overnight = summary(eveningEventExtras = EveningEventExtrasClause(items = emptyList(), rainTime = LocalTime.of(2, 0)))
+        ja.format(overnight) shouldEndWith "今夜は夜通し雨。"
+    }
+
+    @Test
+    fun `every translation names a post-midnight evening rain peak, and only that one`() {
+        // Each locale's templates carry the qualifier slot, so a 02:00 peak adds
+        // the overnight word that a 21:00 one leaves out, with no stray gap.
+        val dirs = java.io.File("src/main/res").listFiles()!!
+            .filter { java.io.File(it, "strings.xml").let { f -> f.isFile && f.readText().contains("name=\"insight_precip_overnight\"") } }
+        dirs.size shouldBeGreaterThan 40
+        for (dir in dirs) {
+            val tag = dir.name.removePrefix("values").removePrefix("-")
+                .let { if (it.startsWith("b+")) it.removePrefix("b+").replace('+', '-') else it.replace("-r", "-") }
+                .ifEmpty { "en" }
+            val locale = Locale.forLanguageTag(tag)
+            val formatter = InsightFormatter.forContext(context, locale)
+            val word = context.createConfigurationContext(Configuration(context.resources.configuration).apply { setLocale(locale) })
+                .resources.getString(R.string.insight_precip_overnight).trim()
+            for (items in listOf(emptyList(), listOf("jacket"))) {
+                for (likelihood in PrecipLikelihood.entries) {
+                    fun at(hour: Int) = formatter.format(
+                        summary(
+                            eveningEventExtras = EveningEventExtrasClause(
+                                items = items,
+                                rainTime = LocalTime.of(hour, 0),
+                                likelihood = likelihood,
+                            ),
+                        ),
+                    )
+                    withClue("$tag $likelihood items=$items") {
+                        // Counted, not just looked for: Swahili's "tonight" (usiku huu)
+                        // already contains its overnight word (usiku).
+                        at(2).split(word).size shouldBe at(21).split(word).size + 1
+                        at(2) shouldNotContain "  "
+                        at(21) shouldNotContain "  "
+                    }
+                }
+            }
+        }
     }
 
     @Test

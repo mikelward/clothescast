@@ -560,7 +560,7 @@ What is NOT overridden, by design:
     <string name="insight_clothes_join_two">%1$s a %2$s</string>
     <string name="insight_clothes_join_many">%1$s, %2$s a %3$s</string>
     <string name="insight_precip">%1$s.</string>
-    <string name="insight_precip_overnight">v noci</string>
+    <string name="insight_precip_overnight">" v noci"</string>
 
     <string name="insight_precip_chance">Možnosť %1$s.</string>
     <string name="insight_condition_clear">Jasno</string>
@@ -574,10 +574,10 @@ What is NOT overridden, by design:
     <string name="insight_condition_unknown">Neznáme</string>
     <string name="insight_extras">Vezmi si %1$s na večer.</string>
     <string name="insight_extras_at_night">Vezmi si %1$s.</string>
-    <string name="insight_extras_with_rain">Vezmi si %1$s na večer, %3$s.</string>
-    <string name="insight_extras_with_rain_chance">Dnes večer možnosť %3$s, vezmi si %1$s.</string>
-    <string name="insight_evening_rain">Dnes večer %2$s.</string>
-    <string name="insight_evening_rain_chance">Dnes večer možnosť %2$s.</string>
+    <string name="insight_extras_with_rain">Vezmi si %1$s na večer, %3$s%2$s.</string>
+    <string name="insight_extras_with_rain_chance">Dnes večer možnosť %3$s%2$s, vezmi si %1$s.</string>
+    <string name="insight_evening_rain">Dnes večer %2$s%1$s.</string>
+    <string name="insight_evening_rain_chance">Dnes večer možnosť %2$s%1$s.</string>
     <!-- "15" — preposition "o" comes from surrounding templates. -->
     <string name="insight_time_hour">%1$d</string>
     <string name="insight_time_hour_minutes">%1$d:%2$02d</string>

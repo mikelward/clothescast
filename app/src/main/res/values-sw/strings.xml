@@ -85,7 +85,7 @@ The rest of the UI falls through to values/strings.xml (English).
     <string name="insight_clothes_join_two">%1$s na %2$s</string>
     <string name="insight_clothes_join_many">%1$s, %2$s, na %3$s</string>
     <string name="insight_precip">%1$s.</string>
-    <string name="insight_precip_overnight">usiku</string>
+    <string name="insight_precip_overnight">" usiku"</string>
 
     <string name="insight_condition_clear">Angavu</string>
     <string name="insight_condition_partly_cloudy">Na mawingu kidogo</string>
@@ -97,7 +97,7 @@ The rest of the UI falls through to values/strings.xml (English).
     <string name="insight_condition_thunderstorm">Dhoruba ya radi</string>
     <string name="insight_condition_unknown">Haijulikana</string>
     <string name="insight_extras">Chukua %1$s usiku huu.</string>
-    <string name="insight_extras_with_rain">Chukua %1$s usiku huu, %3$s.</string>
+    <string name="insight_extras_with_rain">Chukua %1$s usiku huu, %3$s%2$s.</string>
     <!-- Swahili: bare digits for TTS-friendly 24h time. -->
     <string name="insight_time_hour">%1$d</string>
     <string name="insight_time_hour_minutes">%1$d:%2$02d</string>
@@ -406,9 +406,9 @@ The rest of the UI falls through to values/strings.xml (English).
     <!-- Insight: precipitation / extras templates (new variants) -->
     <string name="insight_precip_chance">Uwezekano wa %1$s.</string>
     <string name="insight_extras_at_night">Chukua %1$s.</string>
-    <string name="insight_extras_with_rain_chance">Usiku huu, uwezekano wa %3$s, chukua %1$s.</string>
-    <string name="insight_evening_rain">Usiku huu, %2$s.</string>
-    <string name="insight_evening_rain_chance">Usiku huu, uwezekano wa %2$s.</string>
+    <string name="insight_extras_with_rain_chance">Usiku huu, uwezekano wa %3$s%2$s, chukua %1$s.</string>
+    <string name="insight_evening_rain">Usiku huu, %2$s%1$s.</string>
+    <string name="insight_evening_rain_chance">Usiku huu, uwezekano wa %2$s%1$s.</string>
 
     <!-- Strings added to match base. -->
     <string name="settings_region_language_title">Lugha</string>

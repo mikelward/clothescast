@@ -11,6 +11,7 @@ import app.clothescast.data.WeatherAlertsState
 import app.clothescast.data.dismissKey
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -20,6 +21,7 @@ import org.junit.jupiter.api.Test
 import java.time.Duration
 import java.time.Instant
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class TodayAlertsTest {
     private val here = Location(latitude = 1.48, longitude = -1.9, displayName = "City A")
     private val elsewhere = Location(latitude = 10.0, longitude = 10.0, displayName = "City B")

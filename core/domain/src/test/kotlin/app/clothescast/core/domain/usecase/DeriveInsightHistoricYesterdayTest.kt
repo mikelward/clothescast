@@ -94,13 +94,13 @@ class DeriveInsightHistoricYesterdayTest {
         // Without the override: bogus upstream feels-like max 18.0 vs today
         // 22.0 → +4 warmer.
         withoutOverride.insight.summary.delta.shouldNotBeNull()
-        withoutOverride.insight.summary.delta!!.degrees shouldBe 4
-        withoutOverride.insight.summary.delta!!.direction shouldBe DeltaClause.Direction.WARMER
+        withoutOverride.insight.summary.delta.degrees shouldBe 4
+        withoutOverride.insight.summary.delta.direction shouldBe DeltaClause.Direction.WARMER
 
         // With the override: real delivered max 28.0 vs today 22.0 → 6 cooler.
         withOverride.insight.summary.delta.shouldNotBeNull()
-        withOverride.insight.summary.delta!!.degrees shouldBe 6
-        withOverride.insight.summary.delta!!.direction shouldBe DeltaClause.Direction.COOLER
+        withOverride.insight.summary.delta.degrees shouldBe 6
+        withOverride.insight.summary.delta.direction shouldBe DeltaClause.Direction.COOLER
     }
 
     @Test
@@ -118,8 +118,8 @@ class DeriveInsightHistoricYesterdayTest {
         val result = DeriveInsight()(snapshot(staleHistoric), prefs)
 
         result.insight.summary.delta.shouldNotBeNull()
-        result.insight.summary.delta!!.degrees shouldBe 4
-        result.insight.summary.delta!!.direction shouldBe DeltaClause.Direction.WARMER
+        result.insight.summary.delta.degrees shouldBe 4
+        result.insight.summary.delta.direction shouldBe DeltaClause.Direction.WARMER
     }
 
     @Test
@@ -156,7 +156,7 @@ class DeriveInsightHistoricYesterdayTest {
     fun `historic yesterday absent falls through to bundle yesterday cleanly`() {
         val result = DeriveInsight()(snapshot(historic = null), prefs)
         result.insight.summary.delta.shouldNotBeNull()
-        result.insight.summary.delta!!.degrees shouldBe 4
+        result.insight.summary.delta.degrees shouldBe 4
     }
 
     private val locatedEvent = CalendarEvent(

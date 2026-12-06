@@ -142,11 +142,11 @@ class GenerateDailyInsightTest {
         insight.summary.band.low shouldBe TemperatureBand.COLD
         insight.summary.band.high shouldBe TemperatureBand.WARM
         insight.summary.delta.shouldNotBeNull()
-        insight.summary.delta!!.degrees shouldBe 8
-        insight.summary.delta!!.direction shouldBe DeltaClause.Direction.WARMER
+        insight.summary.delta.degrees shouldBe 8
+        insight.summary.delta.direction shouldBe DeltaClause.Direction.WARMER
         insight.summary.clothes!!.items.shouldContainExactly("sweater", "jacket", "rain-jacket", "umbrella", "shorts")
         insight.summary.precip!!.condition shouldBe WeatherCondition.RAIN
-        insight.summary.precip!!.time shouldBe LocalTime.NOON
+        insight.summary.precip.time shouldBe LocalTime.NOON
         insight.recommendedItems.shouldContainExactly("sweater", "jacket", "rain-jacket", "umbrella", "shorts")
         insight.generatedAt shouldBe clockInstant
         insight.forDate shouldBe today.date
@@ -632,7 +632,7 @@ class GenerateDailyInsightTest {
         // Peak precip is the wettest in-window hour (15:00, rain at 35%) — not the
         // 23:00 spike, which is what the pre-slice peak would have surfaced.
         result.insight.summary.precip!!.condition shouldBe WeatherCondition.RAIN
-        result.insight.summary.precip!!.time shouldBe LocalTime.of(15, 0)
+        result.insight.summary.precip.time shouldBe LocalTime.of(15, 0)
     }
 
     @Test
@@ -995,7 +995,7 @@ class GenerateDailyInsightTest {
 
         val tie = result.insight.summary.eveningEventExtras
         tie.shouldNotBeNull()
-        tie!!.items shouldBe listOf("jacket")
+        tie.items shouldBe listOf("jacket")
         tie.rainTime shouldBe LocalTime.of(21, 0)
     }
 
@@ -1049,7 +1049,7 @@ class GenerateDailyInsightTest {
 
         val tie = result.insight.summary.eveningEventExtras
         tie.shouldNotBeNull()
-        tie!!.items shouldBe listOf("jacket")
+        tie.items shouldBe listOf("jacket")
         tie.rainTime shouldBe LocalTime.of(2, 0)
     }
 
@@ -1137,7 +1137,7 @@ class GenerateDailyInsightTest {
 
         val tie = result.insight.summary.eveningEventExtras
         tie.shouldNotBeNull()
-        tie!!.items shouldBe listOf("umbrella")
+        tie.items shouldBe listOf("umbrella")
         tie.rainTime shouldBe LocalTime.of(21, 0)
     }
 
@@ -1188,7 +1188,7 @@ class GenerateDailyInsightTest {
 
         val tie = result.insight.summary.eveningEventExtras
         tie.shouldNotBeNull()
-        tie!!.items shouldBe listOf("rain-jacket")
+        tie.items shouldBe listOf("rain-jacket")
         tie.rainTime shouldBe LocalTime.of(21, 0)
     }
 

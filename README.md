@@ -1,5 +1,10 @@
 # ClothesCast
 
+[![CI (main)](https://github.com/mikelward/clothescast/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/mikelward/clothescast/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush)
+· [Main CI](https://github.com/mikelward/clothescast/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush)
+· [Play deploys](https://github.com/mikelward/clothescast/deployments/production)
+· [Releases](https://github.com/mikelward/clothescast/releases)
+
 A daily weather-insight app for Android. Each morning, at a time you set,
 ClothesCast posts a one-sentence comparative summary —
 _"4°C warmer than yesterday, leave the sweater at home"_ or _"Rain likely

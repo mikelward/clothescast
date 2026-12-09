@@ -423,6 +423,8 @@ android {
     testOptions {
         unitTests.all {
             it.useJUnitPlatform()
+            // Split Robolectric/Roborazzi classes across forks without starving the Gradle daemon's memory.
+            it.maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1)
             // PNGs land *under source control* at app/snapshots/ so GitHub
             // renders image diffs natively in PR "Files changed" view — no
             // artifact download required to see what changed. CI commits any

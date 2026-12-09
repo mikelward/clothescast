@@ -88,6 +88,11 @@ on:
           the snapshot regen no longer dispatches — so in practice this is
           empty and the run is a release rescue on main.
         required: false
+      runner_backend:
+        description: "Runner backend override (github, ubicloud, runson, self-hosted, blacksmith)"
+        required: false
+        type: string
+        default: ""
 
 concurrency:
   # A PR branch shares one group and cancels superseded runs: without that,
@@ -176,6 +181,8 @@ jobs:
     outputs:
       docs_only: ${{ steps.lane.outputs.docs_only }}
       base_sha: ${{ steps.lane.outputs.base_sha }}
+      android_runner: ${{ steps.runner.outputs.android_runner }}
+      release_runner: ${{ steps.runner.outputs.release_runner }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -191,10 +198,16 @@ jobs:
         with:
           mode: classify
           pr: ${{ github.event.pull_request.number || inputs.pr }}
+      - name: Select runner backend
+        id: runner
+        uses: mikelward/runners/select@main
+        with:
+          backend: ${{ inputs.runner_backend || vars.CI_RUNNER_BACKEND || 'github' }}
+          dispatch-pr: ${{ inputs.pr || '' }}
 
   unit-tests:
     name: JVM unit tests
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(needs.classify.outputs.android_runner) }}
     needs: classify
     if: needs.classify.outputs.docs_only != 'true'
     # Read-only: this job runs the pull request's Gradle code, which could
@@ -877,7 +890,7 @@ jobs:
 
   android-build:
     name: Android release check
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(needs.classify.outputs.android_runner) }}
     needs: classify
     # Read-only, as unit-tests: its PR comments come from
     # `report-android-build`.
@@ -1159,7 +1172,7 @@ jobs:
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: classify
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(needs.classify.outputs.release_runner) }}
     environment: production
     env:
       # A step `if:` cannot read `secrets.*`, so the presence of the keystore

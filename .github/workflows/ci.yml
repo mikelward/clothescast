@@ -483,6 +483,23 @@ jobs:
           name: ui-preview-snapshots
           path: app/snapshots/
           retention-days: 14
+      - name: Dump JVM crash logs
+        if: failure()
+        run: |
+          logs=$(find . /tmp "${GRADLE_USER_HOME:-$HOME/.gradle}/daemon" -maxdepth 3 -name 'hs_err_pid*.log' 2>/dev/null || true)
+          if [ -z "$logs" ]; then
+            echo "No hs_err_pid*.log found."
+          else
+            while IFS= read -r log; do
+              echo "::group::$log"
+              awk '/^---------------  P R O C E S S  ---------------/{stop=1} !stop && NR <= 150 {print}' "$log"
+              grep -A 15 -E "^Memory:|^vm_info:" "$log" || true
+              echo "::endgroup::"
+            done <<< "$logs"
+          fi
+          if [ "$(uname -s)" = "Linux" ]; then
+            sudo -n dmesg 2>/dev/null | grep -iE "out of memory|oom-kill" || echo "No out-of-memory kills."
+          fi
 
   # Posts `unit-tests`'s PR comments: clears an earlier failure comment, and on a
   # failure posts the tail of its Gradle log. Holds the PR write token
@@ -1031,6 +1048,23 @@ jobs:
           name: android-build-log
           path: /tmp/android-build.log
           retention-days: 14
+      - name: Dump JVM crash logs
+        if: failure()
+        run: |
+          logs=$(find . /tmp "${GRADLE_USER_HOME:-$HOME/.gradle}/daemon" -maxdepth 3 -name 'hs_err_pid*.log' 2>/dev/null || true)
+          if [ -z "$logs" ]; then
+            echo "No hs_err_pid*.log found."
+          else
+            while IFS= read -r log; do
+              echo "::group::$log"
+              awk '/^---------------  P R O C E S S  ---------------/{stop=1} !stop && NR <= 150 {print}' "$log"
+              grep -A 15 -E "^Memory:|^vm_info:" "$log" || true
+              echo "::endgroup::"
+            done <<< "$logs"
+          fi
+          if [ "$(uname -s)" = "Linux" ]; then
+            sudo -n dmesg 2>/dev/null | grep -iE "out of memory|oom-kill" || echo "No out-of-memory kills."
+          fi
 
   # Posts `android-build`'s PR comments: clears an earlier failure comment, and on a
   # failure posts the tail of its Gradle log. Holds the PR write token
@@ -1395,6 +1429,23 @@ jobs:
           path: /tmp/release-build.log
           if-no-files-found: ignore
           retention-days: 14
+      - name: Dump JVM crash logs
+        if: failure()
+        run: |
+          logs=$(find . /tmp "${GRADLE_USER_HOME:-$HOME/.gradle}/daemon" -maxdepth 3 -name 'hs_err_pid*.log' 2>/dev/null || true)
+          if [ -z "$logs" ]; then
+            echo "No hs_err_pid*.log found."
+          else
+            while IFS= read -r log; do
+              echo "::group::$log"
+              awk '/^---------------  P R O C E S S  ---------------/{stop=1} !stop && NR <= 150 {print}' "$log"
+              grep -A 15 -E "^Memory:|^vm_info:" "$log" || true
+              echo "::endgroup::"
+            done <<< "$logs"
+          fi
+          if [ "$(uname -s)" = "Linux" ]; then
+            sudo -n dmesg 2>/dev/null | grep -iE "out of memory|oom-kill" || echo "No out-of-memory kills."
+          fi
 
   deploy:
     name: Distribute and release

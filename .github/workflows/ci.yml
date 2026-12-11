@@ -131,7 +131,7 @@ concurrency:
   # (only a push, or a dispatch aimed at main, is a "main run") and is
   # correct under both triggers, so the migration can't reopen this by
   # omission. typelauncher, already migrated, carries this exact shape.
-  group: ci-${{ (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && format('main-{0}', github.sha) || github.event.pull_request.number || github.ref }}
+  group: ci-${{ (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && 'main' || github.event.pull_request.number || github.ref }}
   # Redundant given the per-commit group above (a group of one has nothing to
   # cancel), kept because it states the intent the group is enforcing. An
   # `edited` run never cancels: GitHub may start it after the run for a push
@@ -179,7 +179,9 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
-      docs_only: ${{ steps.lane.outputs.docs_only }}
+      # Coalesced main pushes may have evicted earlier code commits, so never skip
+      # build/release on push to main based on only the newest commit's diff.
+      docs_only: ${{ github.event_name != 'push' && steps.lane.outputs.docs_only == 'true' }}
       base_sha: ${{ steps.lane.outputs.base_sha }}
       android_runner: ${{ steps.runner.outputs.android_runner }}
       release_runner: ${{ steps.runner.outputs.release_runner }}

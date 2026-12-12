@@ -124,6 +124,11 @@ I put on before I leave?" instead of a full weather-office report.
   "rain", and the rain-jacket default fires. There is no per-model,
   weather-code or trace-amount path to rain advice, and snow never calls for
   rain gear, even above those bars.
+- **Rain is untimed unless asked.** A single forecast hour claims more
+  precision than the hourly data backs, so the prose names the condition only
+  ("Rain."). Format → Precipitation time → Peak hour adds when it is most
+  likely ("Rain at 2pm.", "Tonight, rain at 9pm."), "all day" / "all night"
+  when it runs the whole period, and "overnight" for an early-hours peak.
 - **One sentence should be enough.** The core briefing should fit in a
   notification, sound natural over TTS, and stay useful when mirrored through
   MQTT or Cast.

@@ -27,6 +27,7 @@ import app.clothescast.core.data.weather.AlertsCoverage
 import app.clothescast.core.data.weather.GoogleWeatherProbe
 import app.clothescast.core.domain.model.BandClause
 import app.clothescast.core.domain.model.AccessoriesFormat
+import app.clothescast.core.domain.model.PrecipTimeFormat
 import app.clothescast.core.domain.model.AlertNotifyLevel
 import app.clothescast.core.domain.model.BottomsFormat
 import app.clothescast.core.domain.model.ClothesClause
@@ -196,6 +197,7 @@ internal fun SettingsFormatPreview() {
             clothesFormat = ClothesFormat.ITEMS,
             bottomsFormat = BottomsFormat.IF_GARMENTS,
             accessoriesFormat = AccessoriesFormat.ALWAYS,
+            precipTimeFormat = PrecipTimeFormat.NONE,
             deltaThresholdC = 3.0,
             deltaFormat = DeltaFormat.DEGREES,
             clothesMentionMode =ClothesMentionMode.ALWAYS,
@@ -206,6 +208,7 @@ internal fun SettingsFormatPreview() {
             onSetClothesFormat = {},
             onSetBottomsFormat = {},
             onSetAccessoriesFormat = {},
+            onSetPrecipTimeFormat = {},
             onSetDeltaThresholdC = {},
             onSetDeltaFormat = {},
             onSetClothesMentionMode = {},
@@ -228,6 +231,7 @@ internal fun SettingsFormatClothesNeverPreview() {
             clothesFormat = ClothesFormat.ITEMS,
             bottomsFormat = BottomsFormat.IF_GARMENTS,
             accessoriesFormat = AccessoriesFormat.ALWAYS,
+            precipTimeFormat = PrecipTimeFormat.NONE,
             deltaThresholdC = 3.0,
             deltaFormat = DeltaFormat.DEGREES,
             clothesMentionMode =ClothesMentionMode.NEVER,
@@ -238,6 +242,7 @@ internal fun SettingsFormatClothesNeverPreview() {
             onSetClothesFormat = {},
             onSetBottomsFormat = {},
             onSetAccessoriesFormat = {},
+            onSetPrecipTimeFormat = {},
             onSetDeltaThresholdC = {},
             onSetDeltaFormat = {},
             onSetClothesMentionMode = {},
@@ -261,6 +266,7 @@ internal fun SettingsFormatCurrentForecastPreview() {
             clothesFormat = ClothesFormat.ITEMS,
             bottomsFormat = BottomsFormat.IF_GARMENTS,
             accessoriesFormat = AccessoriesFormat.ALWAYS,
+            precipTimeFormat = PrecipTimeFormat.NONE,
             deltaThresholdC = 3.0,
             deltaFormat = DeltaFormat.DEGREES,
             clothesMentionMode =ClothesMentionMode.ALWAYS,
@@ -283,6 +289,7 @@ internal fun SettingsFormatCurrentForecastPreview() {
             onSetClothesFormat = {},
             onSetBottomsFormat = {},
             onSetAccessoriesFormat = {},
+            onSetPrecipTimeFormat = {},
             onSetDeltaThresholdC = {},
             onSetDeltaFormat = {},
             onSetClothesMentionMode = {},
@@ -481,6 +488,7 @@ internal fun SettingsVoiceDevicePreview() {
             clothesFormat = ClothesFormat.ITEMS,
             bottomsFormat = BottomsFormat.IF_GARMENTS,
             accessoriesFormat = AccessoriesFormat.ALWAYS,
+            precipTimeFormat = PrecipTimeFormat.NONE,
             periodPreamble = PreambleVisibility.ALWAYS,
             wearPreamble = PreambleVisibility.ALWAYS,
             currentInsight = null,
@@ -517,6 +525,7 @@ internal fun SettingsVoiceGeminiPreview() {
             clothesFormat = ClothesFormat.ITEMS,
             bottomsFormat = BottomsFormat.IF_GARMENTS,
             accessoriesFormat = AccessoriesFormat.ALWAYS,
+            precipTimeFormat = PrecipTimeFormat.NONE,
             periodPreamble = PreambleVisibility.ALWAYS,
             wearPreamble = PreambleVisibility.ALWAYS,
             currentInsight = null,
@@ -556,6 +565,7 @@ internal fun SettingsVoiceGeminiNoKeyPreview() {
             clothesFormat = ClothesFormat.ITEMS,
             bottomsFormat = BottomsFormat.IF_GARMENTS,
             accessoriesFormat = AccessoriesFormat.ALWAYS,
+            precipTimeFormat = PrecipTimeFormat.NONE,
             periodPreamble = PreambleVisibility.ALWAYS,
             wearPreamble = PreambleVisibility.ALWAYS,
             currentInsight = null,
@@ -596,6 +606,7 @@ internal fun SettingsVoiceGeminiNoKeySharedPreview() {
             clothesFormat = ClothesFormat.ITEMS,
             bottomsFormat = BottomsFormat.IF_GARMENTS,
             accessoriesFormat = AccessoriesFormat.ALWAYS,
+            precipTimeFormat = PrecipTimeFormat.NONE,
             periodPreamble = PreambleVisibility.ALWAYS,
             wearPreamble = PreambleVisibility.ALWAYS,
             currentInsight = null,
@@ -637,6 +648,7 @@ internal fun SettingsVoiceGeminiSignedOutPreview() {
             clothesFormat = ClothesFormat.ITEMS,
             bottomsFormat = BottomsFormat.IF_GARMENTS,
             accessoriesFormat = AccessoriesFormat.ALWAYS,
+            precipTimeFormat = PrecipTimeFormat.NONE,
             periodPreamble = PreambleVisibility.ALWAYS,
             wearPreamble = PreambleVisibility.ALWAYS,
             currentInsight = null,

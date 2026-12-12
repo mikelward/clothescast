@@ -49,6 +49,8 @@ data class SettingsSnapshot(
     val bottomsFormat: String,
     /** Whether the carried umbrella is spoken in the prose: ALWAYS / NEVER. */
     val accessoriesFormat: String,
+    /** Whether the prose says when precipitation is most likely: NONE / PEAK_HOUR. */
+    val precipTimeFormat: String,
     /** Significant-change threshold in whole °C, or -1 when the clause is off. */
     val deltaThresholdC: Int,
     /** How the change clause is phrased: DEGREES / BANDS. */

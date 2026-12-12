@@ -308,6 +308,7 @@ internal fun VoicePage(
             clothesFormat = state.clothesFormat,
             bottomsFormat = state.bottomsFormat,
             accessoriesFormat = state.accessoriesFormat,
+            precipTimeFormat = state.precipTimeFormat,
             periodPreamble = state.periodPreamble,
             wearPreamble = state.wearPreamble,
             currentInsight = state.voicePreviewInsightSummary,

@@ -1125,6 +1125,13 @@ The rest of the UI falls through to values/strings.xml (English).
     <string name="insight_delta_warmer_lead">ከትናንት %1$d° ይሞቃል።</string>
     <string name="insight_lead_continues">%1$s፣ %2$s</string>
     <string name="insight_precip_chance_with_accessory">የ%1$s ዕድል፣ %2$s ይዘህ ሂድ።</string>
+    <string name="insight_precip_timed">%1$s %2$s።</string>
+    <string name="insight_precip_timed_chance">%1$s %2$s ሊኖር ይችላል።</string>
+    <string name="insight_precip_timed_with_accessory">%1$s %2$s፣ %3$s ይዘህ ሂድ።</string>
+    <string name="insight_precip_timed_chance_with_accessory">የ%1$s ዕድል %2$s፣ %3$s ይዘህ ሂድ።</string>
+    <string name="insight_precip_at_time">%1$s ሰዓት</string>
+    <string name="insight_precip_all_day">ቀኑን ሙሉ</string>
+    <string name="insight_precip_all_night">ሌሊቱን ሙሉ</string>
     <string name="insight_precip_with_accessory">%1$s፣ %2$s ይዘህ ሂድ።</string>
     <string name="insight_time_am">ጠዋት %1$d ሰዓት</string>
     <string name="insight_time_am_minutes">ጠዋት %1$d:%2$02d</string>

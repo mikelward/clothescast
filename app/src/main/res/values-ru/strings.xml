@@ -1212,6 +1212,13 @@ only the displayed label localizes.
     <string name="insight_delta_warmer_lead">будет на %1$d° теплее, чем вчера.</string>
     <string name="insight_lead_continues">%1$s, %2$s</string>
     <string name="insight_precip_chance_with_accessory">Возможен %1$s, возьми %2$s.</string>
+    <string name="insight_precip_timed">%1$s %2$s.</string>
+    <string name="insight_precip_timed_chance">Возможен %1$s %2$s.</string>
+    <string name="insight_precip_timed_with_accessory">%1$s %2$s, возьми %3$s.</string>
+    <string name="insight_precip_timed_chance_with_accessory">Возможен %1$s %2$s, возьми %3$s.</string>
+    <string name="insight_precip_at_time">в %1$s</string>
+    <string name="insight_precip_all_day">весь день</string>
+    <string name="insight_precip_all_night">всю ночь</string>
     <string name="insight_precip_with_accessory">%1$s, возьми %2$s.</string>
     <string name="insight_time_am">в %1$d ч</string>
     <string name="insight_time_am_minutes">в %1$d:%2$02d</string>

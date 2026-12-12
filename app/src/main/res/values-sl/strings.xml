@@ -1144,6 +1144,13 @@ informal "ti"-form throughout, mirroring the Croatian / Serbian pass.
     <string name="insight_delta_warmer_lead">bo %1$d° topleje kot včeraj.</string>
     <string name="insight_lead_continues">%1$s, %2$s</string>
     <string name="insight_precip_chance_with_accessory">Možen %1$s, vzemi %2$s.</string>
+    <string name="insight_precip_timed">%1$s %2$s.</string>
+    <string name="insight_precip_timed_chance">Možnost %1$s %2$s.</string>
+    <string name="insight_precip_timed_with_accessory">%1$s %2$s, vzemi %3$s.</string>
+    <string name="insight_precip_timed_chance_with_accessory">Možen %1$s %2$s, vzemi %3$s.</string>
+    <string name="insight_precip_at_time">ob %1$s</string>
+    <string name="insight_precip_all_day">ves dan</string>
+    <string name="insight_precip_all_night">vso noč</string>
     <string name="insight_precip_with_accessory">%1$s, vzemi %2$s.</string>
     <string name="insight_time_am">ob %1$d. uri</string>
     <string name="insight_time_am_minutes">ob %1$d.%2$02d</string>

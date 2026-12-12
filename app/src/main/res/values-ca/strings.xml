@@ -1098,6 +1098,13 @@ the in-app clock is digit-driven and reads consistently across locales.
     <string name="insight_delta_warmer_lead">farà %1$d° més que ahir.</string>
     <string name="insight_lead_continues">%1$s, %2$s</string>
     <string name="insight_precip_chance_with_accessory">Probabilitat de %1$s, agafa %2$s.</string>
+    <string name="insight_precip_timed">%1$s %2$s.</string>
+    <string name="insight_precip_timed_chance">Possibilitat de %1$s %2$s.</string>
+    <string name="insight_precip_timed_with_accessory">%1$s %2$s, agafa %3$s.</string>
+    <string name="insight_precip_timed_chance_with_accessory">Probabilitat de %1$s %2$s, agafa %3$s.</string>
+    <string name="insight_precip_at_time">a les %1$s</string>
+    <string name="insight_precip_all_day">tot el dia</string>
+    <string name="insight_precip_all_night">tota la nit</string>
     <string name="insight_precip_with_accessory">%1$s, agafa %2$s.</string>
     <string name="insight_time_am">a les %1$d</string>
     <string name="insight_time_am_minutes">a les %1$d:%2$02d</string>

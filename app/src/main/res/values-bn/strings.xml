@@ -1229,6 +1229,13 @@ West Bengal vocabulary differences in a future PR.
     <string name="insight_delta_warmer_lead">গতকালের চেয়ে %1$d° উষ্ণ হবে।</string>
     <string name="insight_lead_continues">%1$s, %2$s</string>
     <string name="insight_precip_chance_with_accessory">%1$s এর সম্ভাবনা, %2$s নিয়ে যাও।</string>
+    <string name="insight_precip_timed">%1$s %2$s।</string>
+    <string name="insight_precip_timed_chance">%1$s হওয়ার সম্ভাবনা %2$s।</string>
+    <string name="insight_precip_timed_with_accessory">%1$s %2$s, %3$s নিয়ে যাও।</string>
+    <string name="insight_precip_timed_chance_with_accessory">%1$s এর সম্ভাবনা %2$s, %3$s নিয়ে যাও।</string>
+    <string name="insight_precip_at_time">%1$s-এ</string>
+    <string name="insight_precip_all_day">সারা দিন</string>
+    <string name="insight_precip_all_night">সারা রাত</string>
     <string name="insight_precip_with_accessory">%1$s, %2$s নিয়ে যাও।</string>
     <string name="insight_time_am">সকাল %1$dটায়</string>
     <string name="insight_time_am_minutes">সকাল %1$d:%2$02dটায়</string>

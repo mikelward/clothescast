@@ -7,6 +7,7 @@ import app.clothescast.R
 import app.clothescast.alerts.alertTitle
 import app.clothescast.core.domain.model.BandClause
 import app.clothescast.core.domain.model.AccessoriesFormat
+import app.clothescast.core.domain.model.PrecipTimeFormat
 import app.clothescast.core.domain.model.BottomsFormat
 import app.clothescast.core.domain.model.ClothesClause
 import app.clothescast.core.domain.model.ClothesFormat
@@ -114,6 +115,13 @@ class InsightFormatter(
      * [formatEveningEventExtras] alike so the two clauses can't drift.
      */
     private val accessoriesFormat: AccessoriesFormat = AccessoriesFormat.ALWAYS,
+    /**
+     * Whether the prose says when precipitation is most likely. See
+     * [PrecipTimeFormat]. [PrecipTimeFormat.PEAK_HOUR] adds the peak hour to
+     * the precip clause ("Rain at 2pm.") and the evening heads-up ("Tonight,
+     * rain at 9pm, …"); the default names the condition only.
+     */
+    private val precipTimeFormat: PrecipTimeFormat = PrecipTimeFormat.NONE,
     /**
      * Where the period preamble ("Today, it will be …") is allowed to survive.
      * See [PreambleVisibility]. Combined with the per-call [InsightSurface] to
@@ -297,7 +305,7 @@ class InsightFormatter(
                 // Sourced from [carriedAccessories], not the (clothes-mention-
                 // gated) wear clause, so an opted-in umbrella still surfaces
                 // when the wear clause is suppressed (Clothes = Never / unchanged).
-                add(formatPrecip(it, summary.carriedAccessories.firstOrNull()))
+                add(formatPrecip(it, summary.carriedAccessories.firstOrNull(), summary.period))
             }
         }
         // The carried accessory the main precip clause already named ("Drizzle,
@@ -708,8 +716,17 @@ class InsightFormatter(
     // reads cleaner. The peak time still lives on [PrecipClause] for callers
     // that want it (the chart, the Nest-Hub card) — we just don't speak it
     // in the prose.
-    private fun formatPrecip(precip: PrecipClause, accessoryKey: String?): String {
+    private fun formatPrecip(precip: PrecipClause, accessoryKey: String?, period: ForecastPeriod): String {
         val rawType = resources.getString(conditionRes(precip.condition))
+        // Separate spells (allDay without wholePeriod) stay untimed: neither
+        // one hour nor "all day" describes them.
+        val timePhrase = when {
+            precipTimeFormat != PrecipTimeFormat.PEAK_HOUR -> null
+            precip.wholePeriod -> precipTimePhrase(precip.time, allDay = true, period)
+            precip.allDay || !precip.hourKnown -> null
+            else -> precipTimePhrase(precip.time, allDay = false, period)
+        }
+        if (timePhrase != null) return formatTimedPrecip(precip, rawType, timePhrase, accessoryKey)
         // The accessory is rain-keyed by name ("Rain accessory: Umbrella");
         // gate it on [warrantsRainAccessory] — RAIN / DRIZZLE / THUNDERSTORM —
         // so "Snow, bring an umbrella." doesn't slip through. Thunderstorm
@@ -742,6 +759,50 @@ class InsightFormatter(
                 resources.getString(R.string.insight_precip_chance, rawType.lowercase(locale))
             }
         }
+    }
+
+    // The Precipitation time = Peak hour form of [formatPrecip]: the same four
+    // templates with a time phrase after the condition ("Rain at 2pm, bring an
+    // umbrella."), gated on the accessory exactly as the untimed form is.
+    private fun formatTimedPrecip(
+        precip: PrecipClause,
+        rawType: String,
+        timePhrase: String,
+        accessoryKey: String?,
+    ): String {
+        val accessoryPhrase = accessoryKey
+            ?.takeIf { accessoriesFormat == AccessoriesFormat.ALWAYS }
+            ?.takeIf { precip.condition.warrantsRainAccessory() }
+            ?.let(phraser::withArticle)
+        return when (precip.likelihood) {
+            PrecipLikelihood.LIKELY -> if (accessoryPhrase != null) {
+                resources.getString(R.string.insight_precip_timed_with_accessory, rawType, timePhrase, accessoryPhrase)
+            } else {
+                resources.getString(R.string.insight_precip_timed, rawType, timePhrase)
+            }
+            PrecipLikelihood.POSSIBLE -> if (accessoryPhrase != null) {
+                resources.getString(
+                    R.string.insight_precip_timed_chance_with_accessory,
+                    rawType.lowercase(locale),
+                    timePhrase,
+                    accessoryPhrase,
+                )
+            } else {
+                resources.getString(R.string.insight_precip_timed_chance, rawType.lowercase(locale), timePhrase)
+            }
+        }
+    }
+
+    // When the precipitation is most likely, as a bare phrase: "all day" /
+    // "all night" when it runs the whole period (a single hour would undersell
+    // it), "overnight" for an early-hours peak ("at 2am" sounds robotic and the
+    // user is asleep), otherwise "at 2pm".
+    private fun precipTimePhrase(time: LocalTime, allDay: Boolean, period: ForecastPeriod): String = when {
+        allDay -> resources.getString(
+            if (period == ForecastPeriod.TONIGHT) R.string.insight_precip_all_night else R.string.insight_precip_all_day,
+        )
+        time.hour in OVERNIGHT_HOURS -> resources.getString(R.string.insight_precip_overnight).trim()
+        else -> resources.getString(R.string.insight_precip_at_time, spokenTime(time))
     }
 
     /**
@@ -834,7 +895,7 @@ class InsightFormatter(
                 PrecipLikelihood.LIKELY -> R.string.insight_evening_rain
                 PrecipLikelihood.POSSIBLE -> R.string.insight_evening_rain_chance
             }
-            return resources.getString(template, overnightQualifier(rainTime), conditionNoun)
+            return resources.getString(template, eveningRainQualifier(extras), conditionNoun)
         }
         // No rain — bare item-led sentence. Always uses the TODAY-context
         // "Tonight, bring …" template because the evening extras only fires
@@ -847,7 +908,7 @@ class InsightFormatter(
             PrecipLikelihood.LIKELY -> R.string.insight_extras_with_rain
             PrecipLikelihood.POSSIBLE -> R.string.insight_extras_with_rain_chance
         }
-        return resources.getString(template, renderedItems, overnightQualifier(rainTime), conditionNoun)
+        return resources.getString(template, renderedItems, eveningRainQualifier(extras), conditionNoun)
     }
 
     // Timing qualifier for the evening extras's rain mention: post-midnight
@@ -859,12 +920,26 @@ class InsightFormatter(
     // qualifier slot up against the condition noun so the empty case leaves no
     // stray gap), and each locale picks its own side for it: " overnight"
     // after the noun, "밤새 " before it, none in ja / zh / th.
-    private fun overnightQualifier(time: LocalTime): String =
-        if (time.hour in OVERNIGHT_HOURS) {
-            resources.getString(R.string.insight_precip_overnight)
-        } else {
-            ""
+    //
+    // With Precipitation time = Peak hour, an evening peak gets its hour too
+    // ("Tonight, rain at 9pm, …") and a wet-all-evening one "all night",
+    // separated the same way the locale separates "overnight".
+    private fun eveningRainQualifier(extras: EveningEventExtrasClause): String {
+        val time = extras.rainTime ?: return ""
+        val overnight = resources.getString(R.string.insight_precip_overnight)
+        val peakHour = precipTimeFormat == PrecipTimeFormat.PEAK_HOUR
+        val phrase = when {
+            peakHour && extras.rainWholePeriod -> resources.getString(R.string.insight_precip_all_night)
+            time.hour in OVERNIGHT_HOURS -> return overnight
+            peakHour && extras.rainHourKnown && !extras.allDay -> resources.getString(R.string.insight_precip_at_time, spokenTime(time))
+            else -> return ""
         }
+        return when {
+            overnight.startsWith(" ") -> " $phrase"
+            overnight.endsWith(" ") -> "$phrase "
+            else -> phrase
+        }
+    }
 
     private fun leadRes(period: ForecastPeriod, isFutureDay: Boolean, overnight: Boolean): Int = when (period) {
         ForecastPeriod.TODAY -> if (isFutureDay) R.string.insight_lead_tomorrow else R.string.insight_lead_today
@@ -1038,6 +1113,7 @@ class InsightFormatter(
             clothesFormat: ClothesFormat = ClothesFormat.ITEMS,
             bottomsFormat: BottomsFormat = BottomsFormat.IF_GARMENTS,
             accessoriesFormat: AccessoriesFormat = AccessoriesFormat.ALWAYS,
+            precipTimeFormat: PrecipTimeFormat = PrecipTimeFormat.NONE,
             periodPreamble: PreambleVisibility = PreambleVisibility.ALWAYS,
             wearPreamble: PreambleVisibility = PreambleVisibility.ALWAYS,
         ): InsightFormatter =
@@ -1049,6 +1125,7 @@ class InsightFormatter(
                 clothesFormat,
                 bottomsFormat,
                 accessoriesFormat,
+                precipTimeFormat,
                 periodPreamble,
                 wearPreamble,
             )
@@ -1062,6 +1139,7 @@ class InsightFormatter(
             clothesFormat: ClothesFormat = ClothesFormat.ITEMS,
             bottomsFormat: BottomsFormat = BottomsFormat.IF_GARMENTS,
             accessoriesFormat: AccessoriesFormat = AccessoriesFormat.ALWAYS,
+            precipTimeFormat: PrecipTimeFormat = PrecipTimeFormat.NONE,
             periodPreamble: PreambleVisibility = PreambleVisibility.ALWAYS,
             wearPreamble: PreambleVisibility = PreambleVisibility.ALWAYS,
         ): InsightFormatter {
@@ -1074,6 +1152,7 @@ class InsightFormatter(
                 clothesFormat,
                 bottomsFormat,
                 accessoriesFormat,
+                precipTimeFormat,
                 periodPreamble,
                 wearPreamble,
             )

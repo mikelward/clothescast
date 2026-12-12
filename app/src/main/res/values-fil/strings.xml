@@ -1208,6 +1208,13 @@ The rest of the UI falls through to values/strings.xml (English).
     <string name="insight_delta_warmer_lead">magiging %1$d° na mas mainit kaysa kahapon.</string>
     <string name="insight_lead_continues">%1$s, %2$s</string>
     <string name="insight_precip_chance_with_accessory">Posibleng %1$s, magdala ng %2$s.</string>
+    <string name="insight_precip_timed">%1$s %2$s.</string>
+    <string name="insight_precip_timed_chance">Posibilidad ng %1$s %2$s.</string>
+    <string name="insight_precip_timed_with_accessory">%1$s %2$s, magdala ng %3$s.</string>
+    <string name="insight_precip_timed_chance_with_accessory">Posibleng %1$s %2$s, magdala ng %3$s.</string>
+    <string name="insight_precip_at_time">ng %1$s</string>
+    <string name="insight_precip_all_day">buong araw</string>
+    <string name="insight_precip_all_night">buong gabi</string>
     <string name="insight_precip_with_accessory">%1$s, magdala ng %2$s.</string>
     <string name="insight_time_am">%1$dnu</string>
     <string name="insight_time_am_minutes">%1$d:%2$02dnu</string>

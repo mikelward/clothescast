@@ -1157,6 +1157,13 @@ The rest of the UI falls through to values/strings.xml (English).
     <string name="insight_delta_warmer_lead">จะอุ่นกว่าเมื่อวาน %1$d°</string>
     <string name="insight_lead_continues">%1$s, %2$s</string>
     <string name="insight_precip_chance_with_accessory">มีโอกาส %1$s, พก %2$s ไปด้วย</string>
+    <string name="insight_precip_timed">%1$s%2$s</string>
+    <string name="insight_precip_timed_chance">อาจมี%1$s%2$s</string>
+    <string name="insight_precip_timed_with_accessory">%1$s %2$s, พก %3$s ไปด้วย</string>
+    <string name="insight_precip_timed_chance_with_accessory">มีโอกาส %1$s %2$s, พก %3$s ไปด้วย</string>
+    <string name="insight_precip_at_time">เวลา %1$s</string>
+    <string name="insight_precip_all_day">ตลอดทั้งวัน</string>
+    <string name="insight_precip_all_night">ตลอดทั้งคืน</string>
     <string name="insight_precip_with_accessory">%1$s, พก %2$s ไปด้วย</string>
     <string name="insight_time_am">เวลา %1$d น.</string>
     <string name="insight_time_am_minutes">เวลา %1$d:%2$02d น.</string>

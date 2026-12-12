@@ -1147,6 +1147,13 @@ What is NOT overridden, by design:
     <string name="insight_delta_warmer_lead">bus %1$d° šilčiau nei vakar.</string>
     <string name="insight_lead_continues">%1$s, %2$s</string>
     <string name="insight_precip_chance_with_accessory">Tikėtina %1$s, pasiimk %2$s.</string>
+    <string name="insight_precip_timed">%1$s %2$s.</string>
+    <string name="insight_precip_timed_chance">Gali būti %1$s %2$s.</string>
+    <string name="insight_precip_timed_with_accessory">%1$s %2$s, pasiimk %3$s.</string>
+    <string name="insight_precip_timed_chance_with_accessory">Tikėtina %1$s %2$s, pasiimk %3$s.</string>
+    <string name="insight_precip_at_time">%1$s val.</string>
+    <string name="insight_precip_all_day">visą dieną</string>
+    <string name="insight_precip_all_night">visą naktį</string>
     <string name="insight_precip_with_accessory">%1$s, pasiimk %2$s.</string>
     <string name="insight_time_am">%1$d val.</string>
     <string name="insight_time_am_minutes">%1$d:%2$02d</string>

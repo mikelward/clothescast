@@ -300,6 +300,21 @@ enum class BottomsFormat { ALWAYS, IF_GARMENTS, NEVER }
 enum class AccessoriesFormat { ALWAYS, NEVER }
 
 /**
+ * Whether the insight prose says when precipitation is most likely.
+ *
+ *  - [NONE] (default) names the condition only: "Rain." / "Tonight, rain,
+ *    bring a jacket." A single forecast hour can claim more precision than the
+ *    hourly data backs, so this stays the default.
+ *  - [PEAK_HOUR] adds the hour the chance peaks: "Rain at 2pm.", "Tonight,
+ *    rain at 9pm, bring a jacket." Rain that runs the whole period says "all
+ *    day" / "all night" instead, and an early-hours peak (00:00–04:59) says
+ *    "overnight" rather than "at 2am".
+ *
+ * The post-midnight "overnight" on the evening rain heads-up shows either way.
+ */
+enum class PrecipTimeFormat { NONE, PEAK_HOUR }
+
+/**
  * Controls whether the morning insight's spoken clothes clause ("Wear a
  * jacket.") is emitted.
  *
@@ -840,6 +855,8 @@ data class UserPreferences(
      * outfit-card icon still shows it.
      */
     val accessoriesFormat: AccessoriesFormat = AccessoriesFormat.ALWAYS,
+    /** Whether the prose says when precipitation is most likely. See [PrecipTimeFormat]. */
+    val precipTimeFormat: PrecipTimeFormat = PrecipTimeFormat.NONE,
     /**
      * Where the period preamble ("Today, it will be" / "Tonight, it will be")
      * fronting the temperature sentence is allowed to survive. See

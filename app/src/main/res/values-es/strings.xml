@@ -1285,6 +1285,13 @@ zh-CN) is unchanged; only the displayed label localizes.
     <string name="insight_delta_warmer_lead">hará %1$d° más que ayer.</string>
     <string name="insight_lead_continues">%1$s, %2$s</string>
     <string name="insight_precip_chance_with_accessory">Probabilidad de %1$s, lleva %2$s.</string>
+    <string name="insight_precip_timed">%1$s %2$s.</string>
+    <string name="insight_precip_timed_chance">Posibilidad de %1$s %2$s.</string>
+    <string name="insight_precip_timed_with_accessory">%1$s %2$s, lleva %3$s.</string>
+    <string name="insight_precip_timed_chance_with_accessory">Probabilidad de %1$s %2$s, lleva %3$s.</string>
+    <string name="insight_precip_at_time">a las %1$s</string>
+    <string name="insight_precip_all_day">todo el día</string>
+    <string name="insight_precip_all_night">toda la noche</string>
     <string name="insight_precip_with_accessory">%1$s, lleva %2$s.</string>
     <string name="insight_time_am">a las %1$d</string>
     <string name="insight_time_am_minutes">a las %1$d:%2$02d</string>

@@ -1164,6 +1164,13 @@ displayed label localizes.
     <string name="insight_delta_warmer_lead">huominen on %1$d° lämpimämpi kuin eilen.</string>
     <string name="insight_lead_continues">%1$s, %2$s</string>
     <string name="insight_precip_chance_with_accessory">Mahdollinen %1$s, ota mukaan %2$s.</string>
+    <string name="insight_precip_timed">%1$s %2$s.</string>
+    <string name="insight_precip_timed_chance">Mahdollisesti %1$s %2$s.</string>
+    <string name="insight_precip_timed_with_accessory">%1$s %2$s, ota mukaan %3$s.</string>
+    <string name="insight_precip_timed_chance_with_accessory">Mahdollinen %1$s %2$s, ota mukaan %3$s.</string>
+    <string name="insight_precip_at_time">kello %1$s</string>
+    <string name="insight_precip_all_day">koko päivän</string>
+    <string name="insight_precip_all_night">koko yön</string>
     <string name="insight_precip_with_accessory">%1$s, ota mukaan %2$s.</string>
     <string name="insight_time_am">klo %1$d</string>
     <string name="insight_time_am_minutes">klo %1$d.%2$02d</string>

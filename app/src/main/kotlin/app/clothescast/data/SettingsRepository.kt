@@ -16,6 +16,7 @@ import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.clothescast.core.domain.model.AccessoriesFormat
+import app.clothescast.core.domain.model.PrecipTimeFormat
 import app.clothescast.core.domain.model.AlertNotifyLevel
 import app.clothescast.core.domain.model.BottomsFormat
 import app.clothescast.core.domain.model.ClothesFormat
@@ -234,6 +235,10 @@ class SettingsRepository(
 
     suspend fun setAccessoriesFormat(format: AccessoriesFormat) {
         dataStore.edit { it[INSIGHT_ACCESSORIES_FORMAT] = format.name }
+    }
+
+    suspend fun setPrecipTimeFormat(format: PrecipTimeFormat) {
+        dataStore.edit { it[INSIGHT_PRECIP_TIME_FORMAT] = format.name }
     }
 
 
@@ -1311,6 +1316,9 @@ class SettingsRepository(
         val accessoriesFormat = this[INSIGHT_ACCESSORIES_FORMAT]
             ?.let { runCatching { AccessoriesFormat.valueOf(it) }.getOrNull() }
             ?: AccessoriesFormat.ALWAYS
+        val precipTimeFormat = this[INSIGHT_PRECIP_TIME_FORMAT]
+            ?.let { runCatching { PrecipTimeFormat.valueOf(it) }.getOrNull() }
+            ?: PrecipTimeFormat.NONE
         val periodPreamble = this[INSIGHT_PERIOD_PREAMBLE]
             ?.let { runCatching { PreambleVisibility.valueOf(it) }.getOrNull() }
             ?: PreambleVisibility.ALWAYS
@@ -1469,6 +1477,7 @@ class SettingsRepository(
             clothesFormat = clothesFormat,
             bottomsFormat = bottomsFormat,
             accessoriesFormat = accessoriesFormat,
+            precipTimeFormat = precipTimeFormat,
             periodPreamble = periodPreamble,
             wearPreamble = wearPreamble,
             deltaThresholdC = deltaThresholdC,
@@ -1583,6 +1592,7 @@ class SettingsRepository(
         clothesFormat = clothesFormat.name,
         bottomsFormat = bottomsFormat.name,
         accessoriesFormat = accessoriesFormat.name,
+        precipTimeFormat = precipTimeFormat.name,
         deltaThresholdC = deltaThresholdC?.roundToInt() ?: -1,
         deltaFormat = deltaFormat.name,
         useCalendarEvents = useCalendarEvents,
@@ -1801,6 +1811,7 @@ class SettingsRepository(
         private val INSIGHT_CLOTHES_FORMAT = stringPreferencesKey("insight_clothes_format")
         private val INSIGHT_BOTTOMS_FORMAT = stringPreferencesKey("insight_bottoms_format")
         private val INSIGHT_ACCESSORIES_FORMAT = stringPreferencesKey("insight_accessories_format")
+        private val INSIGHT_PRECIP_TIME_FORMAT = stringPreferencesKey("insight_precip_time_format")
         private val INSIGHT_PERIOD_PREAMBLE = stringPreferencesKey("insight_period_preamble")
         private val INSIGHT_WEAR_PREAMBLE = stringPreferencesKey("insight_wear_preamble")
         private val INSIGHT_DELTA_THRESHOLD_C = doublePreferencesKey("insight_delta_threshold_c")

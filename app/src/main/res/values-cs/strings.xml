@@ -1167,6 +1167,13 @@ locale (Angličtina (USA), Francouzština (Francie), Němčina (Německo), …).
     <string name="insight_delta_warmer_lead">bude o %1$d° tepleji než včera.</string>
     <string name="insight_lead_continues">%1$s, %2$s</string>
     <string name="insight_precip_chance_with_accessory">Možný %1$s, vezmi si %2$s.</string>
+    <string name="insight_precip_timed">%1$s %2$s.</string>
+    <string name="insight_precip_timed_chance">Možná %1$s %2$s.</string>
+    <string name="insight_precip_timed_with_accessory">%1$s %2$s, vezmi si %3$s.</string>
+    <string name="insight_precip_timed_chance_with_accessory">Možný %1$s %2$s, vezmi si %3$s.</string>
+    <string name="insight_precip_at_time">v %1$s</string>
+    <string name="insight_precip_all_day">celý den</string>
+    <string name="insight_precip_all_night">celou noc</string>
     <string name="insight_precip_with_accessory">%1$s, vezmi si %2$s.</string>
     <string name="insight_time_am">v %1$d h</string>
     <string name="insight_time_am_minutes">v %1$d:%2$02d</string>

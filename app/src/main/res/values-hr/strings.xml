@@ -1226,6 +1226,13 @@ spousal register), matching the existing insight prose ("Ponesi …",
     <string name="insight_delta_warmer_lead">bit će %1$d° toplije nego jučer.</string>
     <string name="insight_lead_continues">%1$s, %2$s</string>
     <string name="insight_precip_chance_with_accessory">Moguć %1$s, ponesi %2$s.</string>
+    <string name="insight_precip_timed">%1$s %2$s.</string>
+    <string name="insight_precip_timed_chance">Možda %1$s %2$s.</string>
+    <string name="insight_precip_timed_with_accessory">%1$s %2$s, ponesi %3$s.</string>
+    <string name="insight_precip_timed_chance_with_accessory">Moguć %1$s %2$s, ponesi %3$s.</string>
+    <string name="insight_precip_at_time">u %1$s</string>
+    <string name="insight_precip_all_day">cijeli dan</string>
+    <string name="insight_precip_all_night">cijelu noć</string>
     <string name="insight_precip_with_accessory">%1$s, ponesi %2$s.</string>
     <string name="insight_time_am">u %1$d h</string>
     <string name="insight_time_am_minutes">u %1$d:%2$02d</string>

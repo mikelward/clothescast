@@ -1157,6 +1157,13 @@ displayed label localizes.
     <string name="insight_delta_warmer_lead">dünden %1$d° daha sıcak olacak.</string>
     <string name="insight_lead_continues">%1$s, %2$s</string>
     <string name="insight_precip_chance_with_accessory">%1$s ihtimali var, %2$s al.</string>
+    <string name="insight_precip_timed">%1$s %2$s.</string>
+    <string name="insight_precip_timed_chance">Olası %1$s %2$s.</string>
+    <string name="insight_precip_timed_with_accessory">%2$s %1$s, %3$s al.</string>
+    <string name="insight_precip_timed_chance_with_accessory">%2$s %1$s ihtimali var, %3$s al.</string>
+    <string name="insight_precip_at_time">saat %1$s\'de</string>
+    <string name="insight_precip_all_day">tüm gün</string>
+    <string name="insight_precip_all_night">tüm gece</string>
     <string name="insight_precip_with_accessory">%1$s, %2$s al.</string>
     <string name="insight_time_am">%1$d\'de</string>
     <string name="insight_time_am_minutes">%1$d:%2$02d\'de</string>

@@ -170,15 +170,27 @@ data class ClothesClause(val items: List<String>) {
  *
  * [allDay] is set when LIKELY rain runs across the whole period rather than
  * peaking at one hour — either it covers most of the window, or it falls in
- * two or more separated spells. Carried for the same data-consumer reasons
- * as [time]; the spoken prose reads identically either way now that the
- * time phrase is gone.
+ * two or more separated spells. [wholePeriod] tells the two apart: with
+ * Precipitation time on, only coverage reads "all day"; separate spells stay
+ * untimed.
  */
 data class PrecipClause(
     val condition: WeatherCondition,
     val time: LocalTime,
     val likelihood: PrecipLikelihood = PrecipLikelihood.LIKELY,
     val allDay: Boolean = false,
+    /**
+     * False when no hourly entry backed the clause and [time] is a stand-in
+     * (noon) from the daily total: the prose then never names it as the hour
+     * precipitation is most likely.
+     */
+    val hourKnown: Boolean = true,
+    /**
+     * True when [allDay] comes from coverage (LIKELY rain across most of the
+     * period), not from separate spells: only then can the prose say "all
+     * day". Separate spells have no single hour or span to name.
+     */
+    val wholePeriod: Boolean = false,
 )
 
 /**
@@ -249,6 +261,10 @@ data class EveningEventExtrasClause(
     val likelihood: PrecipLikelihood = PrecipLikelihood.LIKELY,
     val precipCondition: WeatherCondition? = null,
     val allDay: Boolean = false,
+    /** [PrecipClause.hourKnown] for [rainTime]. */
+    val rainHourKnown: Boolean = true,
+    /** [PrecipClause.wholePeriod] for the evening slice. */
+    val rainWholePeriod: Boolean = false,
 )
 
 /**

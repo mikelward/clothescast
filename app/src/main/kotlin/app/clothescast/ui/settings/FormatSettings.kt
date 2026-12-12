@@ -36,6 +36,7 @@ import app.clothescast.ui.AppMenuShape
 import app.clothescast.R
 import app.clothescast.core.domain.model.BandClause
 import app.clothescast.core.domain.model.AccessoriesFormat
+import app.clothescast.core.domain.model.PrecipTimeFormat
 import app.clothescast.core.domain.model.BottomsFormat
 import app.clothescast.core.domain.model.ClothesClause
 import app.clothescast.core.domain.model.ClothesFormat
@@ -135,6 +136,7 @@ internal fun FormatPage(viewModel: SettingsViewModel, onBack: () -> Unit) {
             clothesFormat = state.clothesFormat,
             bottomsFormat = state.bottomsFormat,
             accessoriesFormat = state.accessoriesFormat,
+            precipTimeFormat = state.precipTimeFormat,
             deltaThresholdC = state.deltaThresholdC,
             deltaFormat = state.deltaFormat,
             clothesMentionMode = state.clothesMentionMode,
@@ -148,6 +150,7 @@ internal fun FormatPage(viewModel: SettingsViewModel, onBack: () -> Unit) {
             onSetClothesFormat = viewModel::setClothesFormat,
             onSetBottomsFormat = viewModel::setBottomsFormat,
             onSetAccessoriesFormat = viewModel::setAccessoriesFormat,
+            onSetPrecipTimeFormat = viewModel::setPrecipTimeFormat,
             onSetDeltaThresholdC = viewModel::setDeltaThresholdC,
             onSetDeltaFormat = viewModel::setDeltaFormat,
             onSetClothesMentionMode = viewModel::setClothesMentionMode,
@@ -163,6 +166,7 @@ internal fun FormatContent(
     clothesFormat: ClothesFormat,
     bottomsFormat: BottomsFormat,
     accessoriesFormat: AccessoriesFormat,
+    precipTimeFormat: PrecipTimeFormat,
     deltaThresholdC: Double?,
     deltaFormat: DeltaFormat,
     clothesMentionMode: ClothesMentionMode,
@@ -176,6 +180,7 @@ internal fun FormatContent(
     onSetClothesFormat: (ClothesFormat) -> Unit,
     onSetBottomsFormat: (BottomsFormat) -> Unit,
     onSetAccessoriesFormat: (AccessoriesFormat) -> Unit,
+    onSetPrecipTimeFormat: (PrecipTimeFormat) -> Unit,
     onSetDeltaThresholdC: (Double?) -> Unit,
     onSetDeltaFormat: (DeltaFormat) -> Unit,
     onSetClothesMentionMode: (ClothesMentionMode) -> Unit,
@@ -200,6 +205,7 @@ internal fun FormatContent(
                 clothesFormat,
                 bottomsFormat,
                 accessoriesFormat,
+                precipTimeFormat,
                 deltaThresholdC,
                 deltaFormat,
                 clothesMentionMode,
@@ -216,6 +222,7 @@ internal fun FormatContent(
                 clothesFormat,
                 bottomsFormat,
                 accessoriesFormat,
+                precipTimeFormat,
             )
             SectionCard(title = stringResource(R.string.settings_format_what_to_say)) {
                 // Ordered to match the insight itself: lead-in, then the
@@ -281,6 +288,13 @@ internal fun FormatContent(
                     optionLabel = { stringResource(accessoriesFormatLabel(it)) },
                     onSelect = onSetAccessoriesFormat,
                 )
+                FormatDropdownRow(
+                    label = stringResource(R.string.settings_format_precip_time_label),
+                    options = PrecipTimeFormat.entries,
+                    selected = precipTimeFormat,
+                    optionLabel = { stringResource(precipTimeFormatLabel(it)) },
+                    onSelect = onSetPrecipTimeFormat,
+                )
             }
         }
     }
@@ -308,6 +322,11 @@ private fun accessoriesFormatLabel(format: AccessoriesFormat): Int = when (forma
     AccessoriesFormat.NEVER -> R.string.settings_format_accessories_never
 }
 
+private fun precipTimeFormatLabel(format: PrecipTimeFormat): Int = when (format) {
+    PrecipTimeFormat.NONE -> R.string.settings_format_precip_time_none
+    PrecipTimeFormat.PEAK_HOUR -> R.string.settings_format_precip_time_peak_hour
+}
+
 private fun preambleVisibilityLabel(visibility: PreambleVisibility): Int = when (visibility) {
     PreambleVisibility.ALWAYS -> R.string.settings_format_preamble_always
     PreambleVisibility.SPEECH_ONLY -> R.string.settings_format_preamble_speech_only
@@ -322,6 +341,7 @@ private fun PreviewCard(
     clothesFormat: ClothesFormat,
     bottomsFormat: BottomsFormat,
     accessoriesFormat: AccessoriesFormat,
+    precipTimeFormat: PrecipTimeFormat,
     deltaThresholdC: Double?,
     deltaFormat: DeltaFormat,
     clothesMentionMode: ClothesMentionMode,
@@ -331,11 +351,11 @@ private fun PreviewCard(
     val context = LocalContext.current
     val formatter = remember(
         context, region, temperatureUnit, rangeFormat, clothesFormat, bottomsFormat,
-        accessoriesFormat, periodPreamble, wearPreamble,
+        accessoriesFormat, precipTimeFormat, periodPreamble, wearPreamble,
     ) {
         InsightFormatter.forRegion(
             context, region, temperatureUnit, rangeFormat, clothesFormat, bottomsFormat,
-            accessoriesFormat, periodPreamble, wearPreamble,
+            accessoriesFormat, precipTimeFormat, periodPreamble, wearPreamble,
         )
     }
     // Drop the delta clause when the selected threshold is above the sample's
@@ -416,15 +436,16 @@ private fun CurrentForecastPreviewCard(
     clothesFormat: ClothesFormat,
     bottomsFormat: BottomsFormat,
     accessoriesFormat: AccessoriesFormat,
+    precipTimeFormat: PrecipTimeFormat,
 ) {
     val context = LocalContext.current
     val formatter = remember(
         context, region, temperatureUnit, rangeFormat, clothesFormat, bottomsFormat,
-        accessoriesFormat, periodPreamble, wearPreamble,
+        accessoriesFormat, precipTimeFormat, periodPreamble, wearPreamble,
     ) {
         InsightFormatter.forRegion(
             context, region, temperatureUnit, rangeFormat, clothesFormat, bottomsFormat,
-            accessoriesFormat, periodPreamble, wearPreamble,
+            accessoriesFormat, precipTimeFormat, periodPreamble, wearPreamble,
         )
     }
     SectionCard(title = stringResource(R.string.settings_format_preview_current_title)) {

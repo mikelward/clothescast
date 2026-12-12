@@ -320,6 +320,7 @@ class RenderInsightSummaryTest {
         out.shouldNotBeNull()
         out!!.condition shouldBe WeatherCondition.RAIN
         out.time shouldBe LocalTime.of(15, 0)
+        out.hourKnown shouldBe true
     }
 
     @Test
@@ -333,6 +334,42 @@ class RenderInsightSummaryTest {
         out.shouldNotBeNull()
         out!!.condition shouldBe WeatherCondition.DRIZZLE
         out.time shouldBe LocalTime.NOON
+        // Noon is a stand-in, so the prose must not speak it as the peak hour.
+        out.hourKnown shouldBe false
+    }
+
+    @Test
+    fun `precip clause marks separate wet spells all day but not whole period`() {
+        val today = mildToday.copy(
+            precipitationProbabilityMaxPct = 70.0,
+            condition = WeatherCondition.RAIN,
+            hourly = (6..21).map { h ->
+                val wet = h == 8 || h == 9 || h == 17 || h == 18
+                HourlyForecast(
+                    LocalTime.of(h, 0), 18.0, 18.0, if (wet) 70.0 else 0.0,
+                    if (wet) WeatherCondition.RAIN else WeatherCondition.CLOUDY,
+                )
+            },
+        )
+        val out = subject(today, yesterday, emptyList()).precip
+        out.shouldNotBeNull()
+        out!!.allDay shouldBe true
+        out.wholePeriod shouldBe false
+    }
+
+    @Test
+    fun `precip clause marks rain across most hours as the whole period`() {
+        val today = mildToday.copy(
+            precipitationProbabilityMaxPct = 80.0,
+            condition = WeatherCondition.RAIN,
+            hourly = (6..21).map { h ->
+                HourlyForecast(LocalTime.of(h, 0), 18.0, 18.0, 80.0, WeatherCondition.RAIN)
+            },
+        )
+        val out = subject(today, yesterday, emptyList()).precip
+        out.shouldNotBeNull()
+        out!!.allDay shouldBe true
+        out.wholePeriod shouldBe true
     }
 
     @Test

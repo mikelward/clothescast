@@ -1205,6 +1205,13 @@ is unchanged; only the displayed label localizes.
     <string name="insight_delta_warmer_lead">będzie o %1$d° cieplej niż wczoraj.</string>
     <string name="insight_lead_continues">%1$s, %2$s</string>
     <string name="insight_precip_chance_with_accessory">Możliwe %1$s, weź %2$s.</string>
+    <string name="insight_precip_timed">%1$s %2$s.</string>
+    <string name="insight_precip_timed_chance">Możliwy %1$s %2$s.</string>
+    <string name="insight_precip_timed_with_accessory">%1$s %2$s, weź %3$s.</string>
+    <string name="insight_precip_timed_chance_with_accessory">Możliwe %1$s %2$s, weź %3$s.</string>
+    <string name="insight_precip_at_time">o %1$s</string>
+    <string name="insight_precip_all_day">cały dzień</string>
+    <string name="insight_precip_all_night">całą noc</string>
     <string name="insight_precip_with_accessory">%1$s, weź %2$s.</string>
     <string name="insight_time_am">o %1$d</string>
     <string name="insight_time_am_minutes">o %1$d:%2$02d</string>

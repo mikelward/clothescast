@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import app.clothescast.core.domain.model.AlertNotifyLevel
 import app.clothescast.core.domain.model.Garment
 import app.clothescast.core.domain.model.AccessoriesFormat
+import app.clothescast.core.domain.model.PrecipTimeFormat
 import app.clothescast.core.domain.model.BottomsFormat
 import app.clothescast.core.domain.model.DeltaFormat
 import app.clothescast.core.domain.model.ClothesMentionMode
@@ -590,6 +591,17 @@ class SettingsRepositoryTest {
 
         subject.setAccessoriesFormat(AccessoriesFormat.ALWAYS)
         subject.preferences.first().accessoriesFormat shouldBe AccessoriesFormat.ALWAYS
+    }
+
+    @Test
+    fun `precipTimeFormat defaults to NONE and round-trips all values`() = runTest {
+        subject.preferences.first().precipTimeFormat shouldBe PrecipTimeFormat.NONE
+
+        subject.setPrecipTimeFormat(PrecipTimeFormat.PEAK_HOUR)
+        subject.preferences.first().precipTimeFormat shouldBe PrecipTimeFormat.PEAK_HOUR
+
+        subject.setPrecipTimeFormat(PrecipTimeFormat.NONE)
+        subject.preferences.first().precipTimeFormat shouldBe PrecipTimeFormat.NONE
     }
 
     @Test

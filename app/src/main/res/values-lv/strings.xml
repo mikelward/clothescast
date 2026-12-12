@@ -1099,6 +1099,13 @@ informal "tu"-form throughout ("Apģērb …", "Paņem … līdzi").
     <string name="insight_delta_warmer_lead">būs %1$d° siltāks nekā vakar.</string>
     <string name="insight_lead_continues">%1$s, %2$s</string>
     <string name="insight_precip_chance_with_accessory">Iespējams %1$s, paņem %2$s.</string>
+    <string name="insight_precip_timed">%1$s %2$s.</string>
+    <string name="insight_precip_timed_chance">Iespējams %1$s %2$s.</string>
+    <string name="insight_precip_timed_with_accessory">%1$s %2$s, paņem %3$s.</string>
+    <string name="insight_precip_timed_chance_with_accessory">Iespējams %1$s %2$s, paņem %3$s.</string>
+    <string name="insight_precip_at_time">plkst. %1$s</string>
+    <string name="insight_precip_all_day">visu dienu</string>
+    <string name="insight_precip_all_night">visu nakti</string>
     <string name="insight_precip_with_accessory">%1$s, paņem %2$s.</string>
     <string name="insight_time_am">plkst. %1$d</string>
     <string name="insight_time_am_minutes">plkst. %1$d.%2$02d</string>

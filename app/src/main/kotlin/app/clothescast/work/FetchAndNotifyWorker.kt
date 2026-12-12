@@ -2097,6 +2097,7 @@ class FetchAndNotifyWorker(
             prefs.clothesFormat,
             prefs.bottomsFormat,
             prefs.accessoriesFormat,
+            prefs.precipTimeFormat,
             prefs.periodPreamble,
             prefs.wearPreamble,
         ).format(insight.summary, alerts = insightAlerts(applicationContext, prefs, insight))
@@ -2122,6 +2123,7 @@ class FetchAndNotifyWorker(
             clothesFormat = prefs.clothesFormat,
             bottomsFormat = prefs.bottomsFormat,
             accessoriesFormat = prefs.accessoriesFormat,
+            precipTimeFormat = prefs.precipTimeFormat,
             periodPreamble = prefs.periodPreamble,
             wearPreamble = prefs.wearPreamble,
             holidayTheme = theme,

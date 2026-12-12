@@ -4,6 +4,7 @@ import app.clothescast.core.data.weather.AlertsCoverage
 import app.clothescast.data.SignedInGoogleAccount
 import app.clothescast.data.WeatherAlertsState
 import app.clothescast.core.domain.model.AccessoriesFormat
+import app.clothescast.core.domain.model.PrecipTimeFormat
 import app.clothescast.core.domain.model.AlertNotifyLevel
 import app.clothescast.core.domain.model.BottomsFormat
 import app.clothescast.core.domain.model.ClothesFormat
@@ -73,6 +74,7 @@ data class SettingsState(
     val clothesFormat: ClothesFormat = ClothesFormat.ITEMS,
     val bottomsFormat: BottomsFormat = BottomsFormat.IF_GARMENTS,
     val accessoriesFormat: AccessoriesFormat = AccessoriesFormat.ALWAYS,
+    val precipTimeFormat: PrecipTimeFormat = PrecipTimeFormat.NONE,
     val periodPreamble: PreambleVisibility = PreambleVisibility.ALWAYS,
     val wearPreamble: PreambleVisibility = PreambleVisibility.ALWAYS,
     val deltaThresholdC: Double? = 3.0,

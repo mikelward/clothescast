@@ -19,6 +19,7 @@ import app.clothescast.core.domain.model.InsightSummary
 import app.clothescast.core.domain.model.PreambleVisibility
 import app.clothescast.core.domain.model.PrecipClause
 import app.clothescast.core.domain.model.PrecipLikelihood
+import app.clothescast.core.domain.model.PrecipTimeFormat
 import app.clothescast.core.domain.model.RangeFormat
 import app.clothescast.core.domain.model.Region
 import app.clothescast.core.domain.model.TemperatureBand
@@ -30,6 +31,7 @@ import app.clothescast.core.domain.usecase.RelevantAlert
 import io.kotest.assertions.withClue
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldEndWith
 import io.kotest.matchers.string.shouldNotContain
 import org.junit.Test
@@ -1218,18 +1220,174 @@ class InsightFormatterTest {
         ja.format(overnight) shouldEndWith "今夜は夜通し雨。"
     }
 
+    // ---------------------------------------------------------------------
+    // Precipitation time = Peak hour.
+    // ---------------------------------------------------------------------
+
+    private val peakHourSubject =
+        InsightFormatter.forContext(context, Locale.ENGLISH, precipTimeFormat = PrecipTimeFormat.PEAK_HOUR)
+
+    @Test
+    fun `peak hour names when rain is most likely`() {
+        peakHourSubject.format(summary(precip = PrecipClause(WeatherCondition.RAIN, LocalTime.of(14, 0)))) shouldEndWith
+            "Rain at 2pm."
+        peakHourSubject.format(
+            summary(precip = PrecipClause(WeatherCondition.SNOW, LocalTime.of(15, 30), PrecipLikelihood.POSSIBLE)),
+        ) shouldEndWith "Chance of snow at 3:30pm."
+    }
+
+    @Test
+    fun `peak hour keeps the umbrella after the time`() {
+        peakHourSubject.format(
+            summary(
+                precip = PrecipClause(WeatherCondition.RAIN, LocalTime.of(14, 0)),
+                carriedAccessories = listOf("umbrella"),
+            ),
+        ) shouldEndWith "Rain at 2pm, bring an umbrella."
+        peakHourSubject.format(
+            summary(
+                precip = PrecipClause(WeatherCondition.DRIZZLE, LocalTime.of(14, 0), PrecipLikelihood.POSSIBLE),
+                carriedAccessories = listOf("umbrella"),
+            ),
+        ) shouldEndWith "Chance of drizzle at 2pm, bring an umbrella."
+    }
+
+    @Test
+    fun `peak hour says all day, all night or overnight instead of an hour`() {
+        peakHourSubject.format(
+            summary(
+                precip = PrecipClause(WeatherCondition.RAIN, LocalTime.of(14, 0), allDay = true, wholePeriod = true),
+            ),
+        ) shouldEndWith "Rain all day."
+        peakHourSubject.format(
+            summary(
+                period = ForecastPeriod.TONIGHT,
+                precip = PrecipClause(WeatherCondition.RAIN, LocalTime.of(22, 0), allDay = true, wholePeriod = true),
+            ),
+        ) shouldEndWith "Rain all night."
+        peakHourSubject.format(
+            summary(period = ForecastPeriod.TONIGHT, precip = PrecipClause(WeatherCondition.RAIN, LocalTime.of(2, 0))),
+        ) shouldEndWith "Rain overnight."
+    }
+
+    @Test
+    fun `peak hour names the evening rain's hour`() {
+        peakHourSubject.format(
+            summary(eveningEventExtras = EveningEventExtrasClause(items = listOf("jacket"), rainTime = LocalTime.of(21, 0))),
+        ) shouldEndWith "Tonight, rain at 9pm, bring a jacket."
+        peakHourSubject.format(
+            summary(
+                eveningEventExtras = EveningEventExtrasClause(
+                    rainTime = LocalTime.of(21, 0),
+                    allDay = true,
+                    rainWholePeriod = true,
+                ),
+            ),
+        ) shouldEndWith "Tonight, rain all night."
+        peakHourSubject.format(
+            summary(eveningEventExtras = EveningEventExtrasClause(rainTime = LocalTime.of(1, 0))),
+        ) shouldEndWith "Tonight, rain overnight."
+    }
+
+    @Test
+    fun `peak hour leaves separate spells untimed`() {
+        // Two wet spells with a dry gap: neither "at 2pm" nor "all day" fits.
+        peakHourSubject.format(
+            summary(precip = PrecipClause(WeatherCondition.RAIN, LocalTime.of(14, 0), allDay = true)),
+        ) shouldEndWith "Today, it will be 21°. Rain."
+        peakHourSubject.format(
+            summary(eveningEventExtras = EveningEventExtrasClause(rainTime = LocalTime.of(21, 0), allDay = true)),
+        ) shouldEndWith "Tonight, rain."
+    }
+
+    @Test
+    fun `peak hour never speaks a stand-in hour`() {
+        // No hourly entry backed the daily chance, so noon is a placeholder.
+        peakHourSubject.format(
+            summary(
+                precip = PrecipClause(
+                    WeatherCondition.DRIZZLE, LocalTime.NOON, PrecipLikelihood.POSSIBLE, hourKnown = false,
+                ),
+            ),
+        ) shouldEndWith "Chance of drizzle."
+        peakHourSubject.format(
+            summary(
+                eveningEventExtras = EveningEventExtrasClause(
+                    items = listOf("jacket"),
+                    rainTime = LocalTime.NOON,
+                    rainHourKnown = false,
+                ),
+            ),
+        ) shouldEndWith "Tonight, rain, bring a jacket."
+    }
+
+    @Test
+    fun `off keeps rain untimed`() {
+        subject.format(summary(precip = PrecipClause(WeatherCondition.RAIN, LocalTime.of(14, 0)))) shouldEndWith "Rain."
+        subject.format(
+            summary(eveningEventExtras = EveningEventExtrasClause(items = listOf("jacket"), rainTime = LocalTime.of(21, 0))),
+        ) shouldEndWith "Tonight, rain, bring a jacket."
+    }
+
+    @Test
+    fun `fr — peak hour names the hour in French`() {
+        val fr = InsightFormatter.forContext(context, Locale.FRENCH, precipTimeFormat = PrecipTimeFormat.PEAK_HOUR)
+        fr.format(summary(eveningEventExtras = EveningEventExtrasClause(rainTime = LocalTime.of(21, 0)))) shouldEndWith
+            "Ce soir, pluie à 21h."
+    }
+
+    @Test
+    fun `every translation names the peak hour when asked, and only then`() {
+        for ((tag, locale) in translatedLocales()) {
+            val off = InsightFormatter.forContext(context, locale)
+            val on = InsightFormatter.forContext(context, locale, precipTimeFormat = PrecipTimeFormat.PEAK_HOUR)
+            val hourWord = context.createConfigurationContext(
+                Configuration(context.resources.configuration).apply { setLocale(locale) },
+            ).resources.getString(R.string.insight_time_hour, 14)
+            for (likelihood in PrecipLikelihood.entries) {
+                for (accessories in listOf(emptyList(), listOf("umbrella"))) {
+                    val day = summary(
+                        precip = PrecipClause(WeatherCondition.RAIN, LocalTime.of(14, 0), likelihood),
+                        carriedAccessories = accessories,
+                    )
+                    val evening = summary(
+                        eveningEventExtras = EveningEventExtrasClause(
+                            items = listOf("jacket"),
+                            rainTime = LocalTime.of(14, 0),
+                            likelihood = likelihood,
+                        ),
+                    )
+                    withClue("$tag $likelihood accessories=$accessories") {
+                        for (s in listOf(day, evening)) {
+                            if (tag != "en") {
+                                on.format(s) shouldContain hourWord
+                                off.format(s) shouldNotContain hourWord
+                            }
+                            on.format(s) shouldNotContain "  "
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun translatedLocales(): List<Pair<String, Locale>> =
+        java.io.File("src/main/res").listFiles()!!
+            .filter { java.io.File(it, "strings.xml").let { f -> f.isFile && f.readText().contains("name=\"insight_precip_overnight\"") } }
+            .map { dir ->
+                val tag = dir.name.removePrefix("values").removePrefix("-")
+                    .let { if (it.startsWith("b+")) it.removePrefix("b+").replace('+', '-') else it.replace("-r", "-") }
+                    .ifEmpty { "en" }
+                tag to Locale.forLanguageTag(tag)
+            }
+
     @Test
     fun `every translation names a post-midnight evening rain peak, and only that one`() {
         // Each locale's templates carry the qualifier slot, so a 02:00 peak adds
         // the overnight word that a 21:00 one leaves out, with no stray gap.
-        val dirs = java.io.File("src/main/res").listFiles()!!
-            .filter { java.io.File(it, "strings.xml").let { f -> f.isFile && f.readText().contains("name=\"insight_precip_overnight\"") } }
-        dirs.size shouldBeGreaterThan 40
-        for (dir in dirs) {
-            val tag = dir.name.removePrefix("values").removePrefix("-")
-                .let { if (it.startsWith("b+")) it.removePrefix("b+").replace('+', '-') else it.replace("-r", "-") }
-                .ifEmpty { "en" }
-            val locale = Locale.forLanguageTag(tag)
+        val locales = translatedLocales()
+        locales.size shouldBeGreaterThan 40
+        for ((tag, locale) in locales) {
             val formatter = InsightFormatter.forContext(context, locale)
             val word = context.createConfigurationContext(Configuration(context.resources.configuration).apply { setLocale(locale) })
                 .resources.getString(R.string.insight_precip_overnight).trim()

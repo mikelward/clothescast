@@ -395,6 +395,8 @@ class DeriveInsight(
             likelihood = precip?.likelihood ?: PrecipLikelihood.LIKELY,
             precipCondition = precip?.condition,
             allDay = precip?.allDay ?: false,
+            rainHourKnown = precip?.hourKnown ?: true,
+            rainWholePeriod = precip?.wholePeriod ?: false,
         )
     }
 

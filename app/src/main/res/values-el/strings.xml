@@ -1277,6 +1277,13 @@ zh-CN) is unchanged; only the displayed label localizes.
     <string name="insight_delta_warmer_lead">θα είναι %1$d° πιο ζεστά από χθες.</string>
     <string name="insight_lead_continues">%1$s, %2$s</string>
     <string name="insight_precip_chance_with_accessory">Πιθανότητα για %1$s, πάρε %2$s.</string>
+    <string name="insight_precip_timed">%1$s %2$s.</string>
+    <string name="insight_precip_timed_chance">Πιθανότητα %1$s %2$s.</string>
+    <string name="insight_precip_timed_with_accessory">%1$s %2$s, πάρε %3$s.</string>
+    <string name="insight_precip_timed_chance_with_accessory">Πιθανότητα για %1$s %2$s, πάρε %3$s.</string>
+    <string name="insight_precip_at_time">στις %1$s</string>
+    <string name="insight_precip_all_day">όλη μέρα</string>
+    <string name="insight_precip_all_night">όλη νύχτα</string>
     <string name="insight_precip_with_accessory">%1$s, πάρε %2$s.</string>
     <string name="insight_time_am">στις %1$d</string>
     <string name="insight_time_am_minutes">στις %1$d:%2$02d</string>

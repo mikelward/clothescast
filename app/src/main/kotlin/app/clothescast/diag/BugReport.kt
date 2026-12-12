@@ -11,6 +11,7 @@ import app.clothescast.BuildConfig
 import app.clothescast.ClothesCastApplication
 import app.clothescast.R
 import app.clothescast.core.domain.model.AccessoriesFormat
+import app.clothescast.core.domain.model.PrecipTimeFormat
 import app.clothescast.core.domain.model.BottomsFormat
 import app.clothescast.core.domain.model.ClothesFormat
 import app.clothescast.core.domain.model.ClothesRule
@@ -333,10 +334,11 @@ object BugReport {
             val clothesFormat = prefs?.clothesFormat ?: ClothesFormat.ITEMS
             val bottomsFormat = prefs?.bottomsFormat ?: BottomsFormat.IF_GARMENTS
             val accessoriesFormat = prefs?.accessoriesFormat ?: AccessoriesFormat.ALWAYS
+            val precipTimeFormat = prefs?.precipTimeFormat ?: PrecipTimeFormat.NONE
             val periodPreamble = prefs?.periodPreamble ?: PreambleVisibility.ALWAYS
             val wearPreamble = prefs?.wearPreamble ?: PreambleVisibility.ALWAYS
-            appendInsight("This period", thisPeriod, thisSnapshot, prefs, context, region, tempUnit, rangeFormat, clothesFormat, bottomsFormat, accessoriesFormat, periodPreamble, wearPreamble)
-            appendInsight("Next period", nextPeriod, nextSnapshot, prefs, context, region, tempUnit, rangeFormat, clothesFormat, bottomsFormat, accessoriesFormat, periodPreamble, wearPreamble)
+            appendInsight("This period", thisPeriod, thisSnapshot, prefs, context, region, tempUnit, rangeFormat, clothesFormat, bottomsFormat, accessoriesFormat, precipTimeFormat, periodPreamble, wearPreamble)
+            appendInsight("Next period", nextPeriod, nextSnapshot, prefs, context, region, tempUnit, rangeFormat, clothesFormat, bottomsFormat, accessoriesFormat, precipTimeFormat, periodPreamble, wearPreamble)
         }
         return assembleSection(head)
     }
@@ -416,6 +418,7 @@ object BugReport {
         appendLine("Range format: ${prefs.rangeFormat}")
         appendLine("Bottoms format: ${prefs.bottomsFormat}")
         appendLine("Accessories format: ${prefs.accessoriesFormat}")
+        appendLine("Precipitation time: ${prefs.precipTimeFormat}")
         appendLine("Delta threshold: ${prefs.deltaThresholdC?.let { "${it}C" } ?: "off"}")
         appendLine("Delta format: ${prefs.deltaFormat}")
         appendLine("Delivery (morning): ${prefs.deliveryMode}")
@@ -562,6 +565,7 @@ object BugReport {
         clothesFormat: ClothesFormat,
         bottomsFormat: BottomsFormat,
         accessoriesFormat: AccessoriesFormat,
+        precipTimeFormat: PrecipTimeFormat,
         periodPreamble: PreambleVisibility,
         wearPreamble: PreambleVisibility,
     ) {
@@ -570,7 +574,7 @@ object BugReport {
             appendLine("  (no cached insight)")
         } else {
             val prose = runCatching {
-                InsightFormatter.forRegion(context, region, temperatureUnit, rangeFormat, clothesFormat, bottomsFormat, accessoriesFormat, periodPreamble, wearPreamble)
+                InsightFormatter.forRegion(context, region, temperatureUnit, rangeFormat, clothesFormat, bottomsFormat, accessoriesFormat, precipTimeFormat, periodPreamble, wearPreamble)
                     .format(insight.summary)
             }
                 .getOrElse { "(prose render failed: ${it.javaClass.simpleName})" }

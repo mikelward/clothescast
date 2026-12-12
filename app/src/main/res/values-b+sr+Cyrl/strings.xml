@@ -1135,6 +1135,13 @@ surfaces.
     <string name="insight_delta_warmer_lead">биће %1$d° топлије него јуче.</string>
     <string name="insight_lead_continues">%1$s, %2$s</string>
     <string name="insight_precip_chance_with_accessory">Могућ %1$s, понеси %2$s.</string>
+    <string name="insight_precip_timed">%1$s %2$s.</string>
+    <string name="insight_precip_timed_chance">Могућа %1$s %2$s.</string>
+    <string name="insight_precip_timed_with_accessory">%1$s %2$s, понеси %3$s.</string>
+    <string name="insight_precip_timed_chance_with_accessory">Могућ %1$s %2$s, понеси %3$s.</string>
+    <string name="insight_precip_at_time">у %1$s</string>
+    <string name="insight_precip_all_day">цео дан</string>
+    <string name="insight_precip_all_night">целу ноћ</string>
     <string name="insight_precip_with_accessory">%1$s, понеси %2$s.</string>
     <string name="insight_time_am">у %1$d х</string>
     <string name="insight_time_am_minutes">у %1$d:%2$02d</string>

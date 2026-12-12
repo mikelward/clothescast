@@ -10,6 +10,7 @@ import app.clothescast.core.data.weather.AlertsCoverage
 import app.clothescast.core.data.weather.GoogleWeatherProbe
 import app.clothescast.core.domain.model.CalendarEvent
 import app.clothescast.core.domain.model.AccessoriesFormat
+import app.clothescast.core.domain.model.PrecipTimeFormat
 import app.clothescast.core.domain.model.AlertNotifyLevel
 import app.clothescast.core.domain.model.BottomsFormat
 import app.clothescast.core.domain.model.ClothesFormat
@@ -309,6 +310,7 @@ class SettingsViewModel(
                         clothesFormat = prefs.clothesFormat,
                         bottomsFormat = prefs.bottomsFormat,
                         accessoriesFormat = prefs.accessoriesFormat,
+                        precipTimeFormat = prefs.precipTimeFormat,
                         periodPreamble = prefs.periodPreamble,
                         wearPreamble = prefs.wearPreamble,
                         deltaThresholdC = prefs.deltaThresholdC,
@@ -1384,6 +1386,10 @@ class SettingsViewModel(
 
     fun setAccessoriesFormat(format: AccessoriesFormat) {
         viewModelScope.launch { settingsRepository.setAccessoriesFormat(format) }
+    }
+
+    fun setPrecipTimeFormat(format: PrecipTimeFormat) {
+        viewModelScope.launch { settingsRepository.setPrecipTimeFormat(format) }
     }
 
 

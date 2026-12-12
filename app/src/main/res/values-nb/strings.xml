@@ -1186,6 +1186,13 @@ native names for all locales (e.g. "Tysk (Tyskland)", "Fransk (Frankrike)").
     <string name="insight_delta_warmer_lead">det blir %1$d° varmere enn i går.</string>
     <string name="insight_lead_continues">%1$s, %2$s</string>
     <string name="insight_precip_chance_with_accessory">Sjanse for %1$s, ta med %2$s.</string>
+    <string name="insight_precip_timed">%1$s %2$s.</string>
+    <string name="insight_precip_timed_chance">Sjanse for %1$s %2$s.</string>
+    <string name="insight_precip_timed_with_accessory">%1$s %2$s, ta med %3$s.</string>
+    <string name="insight_precip_timed_chance_with_accessory">Sjanse for %1$s %2$s, ta med %3$s.</string>
+    <string name="insight_precip_at_time">klokken %1$s</string>
+    <string name="insight_precip_all_day">hele dagen</string>
+    <string name="insight_precip_all_night">hele natten</string>
     <string name="insight_precip_with_accessory">%1$s, ta med %2$s.</string>
     <string name="insight_time_am">kl. %1$d</string>
     <string name="insight_time_am_minutes">kl. %1$d:%2$02d</string>

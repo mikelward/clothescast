@@ -387,6 +387,7 @@ private fun settingsViewModelFactory(app: ClothesCastApplication) =
                 prefs.clothesFormat,
                 prefs.bottomsFormat,
                 prefs.accessoriesFormat,
+                prefs.precipTimeFormat,
                 prefs.periodPreamble,
                 prefs.wearPreamble,
             )

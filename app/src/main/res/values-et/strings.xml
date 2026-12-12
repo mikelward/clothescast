@@ -1101,6 +1101,13 @@ Tone is informal "sina"-form throughout ("Pane … selga", "Võta … kaasa",
     <string name="insight_delta_warmer_lead">tuleb %1$d° soojem kui eile.</string>
     <string name="insight_lead_continues">%1$s, %2$s</string>
     <string name="insight_precip_chance_with_accessory">Võimalik %1$s, võta kaasa %2$s.</string>
+    <string name="insight_precip_timed">%1$s %2$s.</string>
+    <string name="insight_precip_timed_chance">Vihma võimalus: %1$s %2$s.</string>
+    <string name="insight_precip_timed_with_accessory">%1$s %2$s, võta kaasa %3$s.</string>
+    <string name="insight_precip_timed_chance_with_accessory">Võimalik %1$s %2$s, võta kaasa %3$s.</string>
+    <string name="insight_precip_at_time">kell %1$s</string>
+    <string name="insight_precip_all_day">kogu päeva</string>
+    <string name="insight_precip_all_night">kogu öö</string>
     <string name="insight_precip_with_accessory">%1$s, võta kaasa %2$s.</string>
     <string name="insight_time_am">kell %1$d</string>
     <string name="insight_time_am_minutes">kell %1$d.%2$02d</string>

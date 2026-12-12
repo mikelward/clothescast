@@ -1156,6 +1156,13 @@ to values/strings.xml (English).
     <string name="insight_delta_warmer_lead">akan %1$d° lebih hangat dari kemarin.</string>
     <string name="insight_lead_continues">%1$s, %2$s</string>
     <string name="insight_precip_chance_with_accessory">Kemungkinan %1$s, bawa %2$s.</string>
+    <string name="insight_precip_timed">%1$s %2$s.</string>
+    <string name="insight_precip_timed_chance">Kemungkinan %1$s %2$s.</string>
+    <string name="insight_precip_timed_with_accessory">%1$s %2$s, bawa %3$s.</string>
+    <string name="insight_precip_timed_chance_with_accessory">Kemungkinan %1$s %2$s, bawa %3$s.</string>
+    <string name="insight_precip_at_time">pukul %1$s</string>
+    <string name="insight_precip_all_day">sepanjang hari</string>
+    <string name="insight_precip_all_night">sepanjang malam</string>
     <string name="insight_precip_with_accessory">%1$s, bawa %2$s.</string>
     <string name="insight_time_am">pukul %1$d pagi</string>
     <string name="insight_time_am_minutes">pukul %1$d.%2$02d pagi</string>

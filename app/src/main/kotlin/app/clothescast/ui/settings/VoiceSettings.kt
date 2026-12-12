@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import app.clothescast.R
 import app.clothescast.core.domain.model.BandClause
 import app.clothescast.core.domain.model.AccessoriesFormat
+import app.clothescast.core.domain.model.PrecipTimeFormat
 import app.clothescast.core.domain.model.BottomsFormat
 import app.clothescast.core.domain.model.ClothesClause
 import app.clothescast.core.domain.model.ClothesFormat
@@ -87,6 +88,7 @@ internal fun VoiceContent(
     clothesFormat: ClothesFormat,
     bottomsFormat: BottomsFormat,
     accessoriesFormat: AccessoriesFormat,
+    precipTimeFormat: PrecipTimeFormat,
     periodPreamble: PreambleVisibility,
     wearPreamble: PreambleVisibility,
     // A TODAY-period InsightSummary picked from whichever cache slot holds a
@@ -190,6 +192,7 @@ internal fun VoiceContent(
                     clothesFormat = clothesFormat,
                     bottomsFormat = bottomsFormat,
                     accessoriesFormat = accessoriesFormat,
+                    precipTimeFormat = precipTimeFormat,
                     periodPreamble = periodPreamble,
                     wearPreamble = wearPreamble,
                     summary = currentInsight,
@@ -757,6 +760,7 @@ internal suspend fun runTtsPreview(
     clothesFormat: ClothesFormat = ClothesFormat.ITEMS,
     bottomsFormat: BottomsFormat = BottomsFormat.IF_GARMENTS,
     accessoriesFormat: AccessoriesFormat = AccessoriesFormat.ALWAYS,
+    precipTimeFormat: PrecipTimeFormat = PrecipTimeFormat.NONE,
     periodPreamble: PreambleVisibility = PreambleVisibility.ALWAYS,
     wearPreamble: PreambleVisibility = PreambleVisibility.ALWAYS,
     summary: InsightSummary? = null,
@@ -777,6 +781,7 @@ internal suspend fun runTtsPreview(
             clothesFormat = clothesFormat,
             bottomsFormat = bottomsFormat,
             accessoriesFormat = accessoriesFormat,
+            precipTimeFormat = precipTimeFormat,
             periodPreamble = periodPreamble,
             wearPreamble = wearPreamble,
         )

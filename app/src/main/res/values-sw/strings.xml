@@ -1126,6 +1126,13 @@ The rest of the UI falls through to values/strings.xml (English).
     <string name="insight_delta_warmer_lead">itakuwa moto zaidi kwa %1$d° kuliko jana.</string>
     <string name="insight_lead_continues">%1$s, %2$s</string>
     <string name="insight_precip_chance_with_accessory">Uwezekano wa %1$s, beba %2$s.</string>
+    <string name="insight_precip_timed">%1$s %2$s.</string>
+    <string name="insight_precip_timed_chance">Uwezekano wa %1$s %2$s.</string>
+    <string name="insight_precip_timed_with_accessory">%1$s %2$s, beba %3$s.</string>
+    <string name="insight_precip_timed_chance_with_accessory">Uwezekano wa %1$s %2$s, beba %3$s.</string>
+    <string name="insight_precip_at_time">saa %1$s</string>
+    <string name="insight_precip_all_day">siku nzima</string>
+    <string name="insight_precip_all_night">usiku kucha</string>
     <string name="insight_precip_with_accessory">%1$s, beba %2$s.</string>
     <string name="insight_time_am">saa %1$d asubuhi</string>
     <string name="insight_time_am_minutes">saa %1$d:%2$02d asubuhi</string>

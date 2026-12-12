@@ -51,6 +51,7 @@ class TelemetryPrivacyContractTest {
         "tonight_notify_only_on_events", "daily_mention_evening_events",
         "clothes_mention_mode",
         "range_format", "clothes_format", "bottoms_format", "accessories_format",
+        "precip_time_format",
         "delta_threshold_c",
         "delta_format",
         "use_calendar_events",

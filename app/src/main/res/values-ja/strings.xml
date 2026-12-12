@@ -1305,6 +1305,13 @@ the displayed label localizes.
     <string name="insight_delta_warmer_lead">昨日より%1$d°高くなります。</string>
     <string name="insight_lead_continues">%1$s, %2$s</string>
     <string name="insight_precip_chance_with_accessory">%1$sの可能性、%2$sを持って。</string>
+    <string name="insight_precip_timed">%1$s（%2$s）。</string>
+    <string name="insight_precip_timed_chance">%1$sの可能性（%2$s）。</string>
+    <string name="insight_precip_timed_with_accessory">%2$s%1$s、%3$sを持って。</string>
+    <string name="insight_precip_timed_chance_with_accessory">%2$s%1$sの可能性、%3$sを持って。</string>
+    <string name="insight_precip_at_time">%1$s頃</string>
+    <string name="insight_precip_all_day">一日中</string>
+    <string name="insight_precip_all_night">一晩中</string>
     <string name="insight_precip_with_accessory">%1$s、%2$sを持って。</string>
     <string name="insight_time_am">%1$d時</string>
     <string name="insight_time_am_minutes">%1$d時%2$02d分</string>

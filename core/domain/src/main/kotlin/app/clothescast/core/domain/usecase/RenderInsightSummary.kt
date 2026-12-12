@@ -139,7 +139,7 @@ class RenderInsightSummary {
             band = bandClause(today),
             delta = if (period == ForecastPeriod.TODAY) deltaClause(todayForDelta, yesterday, deltaThresholdC, deltaFormat, diagLog) else null,
             clothes = clothesClause(todayItems, period, clothesMentionMode, yesterdayTriggeredItems),
-            precip = peak?.let { PrecipClause(it.condition, it.time, it.likelihood, it.allDay) },
+            precip = peak?.let { PrecipClause(it.condition, it.time, it.likelihood, it.allDay, it.hourKnown, it.wholePeriod) },
             // Calendar extras only fires on TONIGHT — pairing the precip peak
             // with an event the listener hasn't yet attended ("Bring an
             // umbrella.") is the case where it adds value. Event titles and
@@ -345,8 +345,11 @@ class RenderInsightSummary {
         val time: LocalTime
         val baseCondition: WeatherCondition
         val peakProb: Double
-        if (peak == null || peak.precipitationProbabilityPct < POSSIBLE_THRESHOLD) {
+        val hourKnown = peak != null && peak.precipitationProbabilityPct >= POSSIBLE_THRESHOLD
+        if (!hourKnown) {
             if (today.precipitationProbabilityMaxPct < POSSIBLE_THRESHOLD) return null
+            // No hourly entry backs the daily chance: noon stands in, flagged so
+            // the prose never speaks it as the peak hour.
             time = LocalTime.NOON
             baseCondition = today.condition
             peakProb = today.precipitationProbabilityMaxPct
@@ -370,12 +373,14 @@ class RenderInsightSummary {
         // that only ever nudges 10–49% still names its single peak hour. The base
         // hourly list is already in window order, so adjacency in the list is
         // adjacency in time (no LocalTime midnight-wrap aliasing).
-        val allDay = isAllDayRain(today.hourly.map { it.precipitationProbabilityPct >= LIKELY_THRESHOLD })
+        val likelyByHour = today.hourly.map { it.precipitationProbabilityPct >= LIKELY_THRESHOLD }
+        val allDay = isAllDayRain(likelyByHour)
+        val wholePeriod = allDay && coversPeriod(likelyByHour)
         // Grade by the blended-consensus chance of rain: a confident "Rain" only
         // at/above LIKELY (≥ 50%), a hedged "Chance of rain" in the 10–49% band.
         val likelihood =
             if (peakProb >= LIKELY_THRESHOLD) PrecipLikelihood.LIKELY else PrecipLikelihood.POSSIBLE
-        return PeakPrecip(time, condition, likelihood, allDay)
+        return PeakPrecip(time, condition, likelihood, allDay, hourKnown, wholePeriod)
     }
 
     private fun calendarExtrasClause(
@@ -420,7 +425,7 @@ class RenderInsightSummary {
         val total = likelyByHour.size
         val wet = likelyByHour.count { it }
         if (wet < 2) return false
-        val coverage = wet.toDouble() / total >= ALL_DAY_COVERAGE_FRACTION
+        val coverage = coversPeriod(likelyByHour)
         var runs = 0
         var inRun = false
         for (likely in likelyByHour) {
@@ -430,10 +435,17 @@ class RenderInsightSummary {
         return coverage || runs >= 2
     }
 
+    /** The coverage half of [isAllDayRain]: most of the period's hours are wet. */
+    private fun coversPeriod(likelyByHour: List<Boolean>): Boolean =
+        likelyByHour.isNotEmpty() &&
+            likelyByHour.count { it }.toDouble() / likelyByHour.size >= ALL_DAY_COVERAGE_FRACTION
+
     private data class PeakPrecip(
         val time: LocalTime,
         val condition: WeatherCondition,
         val likelihood: PrecipLikelihood,
         val allDay: Boolean = false,
+        val hourKnown: Boolean = true,
+        val wholePeriod: Boolean = false,
     )
 }

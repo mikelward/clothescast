@@ -1286,6 +1286,13 @@ they diverge from BR ("Polonês" → "Polaco", "Holandês" →
     <string name="insight_delta_warmer_lead">estará %1$d° mais quente do que ontem.</string>
     <string name="insight_lead_continues">%1$s, %2$s</string>
     <string name="insight_precip_chance_with_accessory">Possibilidade de %1$s, leva %2$s.</string>
+    <string name="insight_precip_timed">%1$s %2$s.</string>
+    <string name="insight_precip_timed_chance">Possibilidade de %1$s %2$s.</string>
+    <string name="insight_precip_timed_with_accessory">%1$s %2$s, leva %3$s.</string>
+    <string name="insight_precip_timed_chance_with_accessory">Possibilidade de %1$s %2$s, leva %3$s.</string>
+    <string name="insight_precip_at_time">às %1$s</string>
+    <string name="insight_precip_all_day">o dia todo</string>
+    <string name="insight_precip_all_night">a noite toda</string>
     <string name="insight_precip_with_accessory">%1$s, leva %2$s.</string>
     <string name="insight_time_am">às %1$d h</string>
     <string name="insight_time_am_minutes">às %1$d:%2$02d</string>

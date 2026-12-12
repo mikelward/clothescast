@@ -138,6 +138,7 @@ import app.clothescast.core.domain.model.consensusSunshineHours
 import app.clothescast.core.domain.model.consensusSunshineHoursFor
 import app.clothescast.core.domain.model.sunshineFraction
 import app.clothescast.core.domain.model.AccessoriesFormat
+import app.clothescast.core.domain.model.PrecipTimeFormat
 import app.clothescast.core.domain.model.BottomsFormat
 import app.clothescast.core.domain.model.ClothesFormat
 import app.clothescast.core.domain.model.PreambleVisibility
@@ -1431,6 +1432,7 @@ private fun TodayPage(
                     clothesFormat = state.clothesFormat,
                     bottomsFormat = state.bottomsFormat,
                     accessoriesFormat = state.accessoriesFormat,
+                    precipTimeFormat = state.precipTimeFormat,
                     periodPreamble = state.periodPreamble,
                     wearPreamble = state.wearPreamble,
                     // The warnings this page's strip shows that cover this
@@ -2795,6 +2797,7 @@ internal fun InsightCard(
      * [AccessoriesFormat.ALWAYS] so existing previews stay byte-identical.
      */
     accessoriesFormat: AccessoriesFormat = AccessoriesFormat.ALWAYS,
+    precipTimeFormat: PrecipTimeFormat = PrecipTimeFormat.NONE,
     /**
      * Where the period / wear preambles survive. Both default to
      * [PreambleVisibility.ALWAYS] (full prose) until the drop is translated
@@ -2857,11 +2860,11 @@ internal fun InsightCard(
     val context = LocalContext.current
     val formatter = remember(
         context, region, temperatureUnit, rangeFormat, clothesFormat, bottomsFormat,
-        accessoriesFormat, periodPreamble, wearPreamble,
+        accessoriesFormat, precipTimeFormat, periodPreamble, wearPreamble,
     ) {
         InsightFormatter.forRegion(
             context, region, temperatureUnit, rangeFormat, clothesFormat, bottomsFormat,
-            accessoriesFormat, periodPreamble, wearPreamble,
+            accessoriesFormat, precipTimeFormat, periodPreamble, wearPreamble,
         )
     }
     // A page past this period's day (tomorrow, tomorrow night) heads and leads

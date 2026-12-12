@@ -712,6 +712,13 @@ zh-CN) is unchanged; only the displayed label localizes.
     <!-- Precip + accessory carry: "Regen, denk an Regenschirm." %1$s = condition, %2$s = accessory. -->
     <string name="insight_precip_with_accessory">%1$s, denk an %2$s.</string>
     <string name="insight_precip_chance_with_accessory">Evtl. %1$s, denk an %2$s.</string>
+    <string name="insight_precip_timed">%1$s %2$s.</string>
+    <string name="insight_precip_timed_chance">Evtl. %1$s %2$s.</string>
+    <string name="insight_precip_timed_with_accessory">%1$s %2$s, denk an %3$s.</string>
+    <string name="insight_precip_timed_chance_with_accessory">Evtl. %1$s %2$s, denk an %3$s.</string>
+    <string name="insight_precip_at_time">um %1$s</string>
+    <string name="insight_precip_all_day">den ganzen Tag</string>
+    <string name="insight_precip_all_night">die ganze Nacht</string>
 
     <!-- Device-incompatibility error screen. -->
     <string name="error_device_incompatible">ClothesCast kann auf diesem Gerät nicht ausgeführt werden — deinem Android-Build fehlt eine Funktion, die die App-Oberfläche benötigt (Configuration.fontWeightAdjustment, erwartet ab Android 12 aufwärts). Bitte wende dich an deinen Gerätehersteller für ein System-Update.</string>

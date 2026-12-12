@@ -1309,6 +1309,13 @@ displayed label localizes.
     <string name="insight_delta_warmer_lead">어제보다 %1$d° 더 따뜻합니다.</string>
     <string name="insight_lead_continues">%1$s, %2$s</string>
     <string name="insight_precip_chance_with_accessory">%1$s 가능성, %2$s을 챙겨.</string>
+    <string name="insight_precip_timed">%1$s %2$s.</string>
+    <string name="insight_precip_timed_chance">%1$s 가능성 %2$s.</string>
+    <string name="insight_precip_timed_with_accessory">%2$s %1$s, %3$s을 챙겨.</string>
+    <string name="insight_precip_timed_chance_with_accessory">%2$s %1$s 가능성, %3$s을 챙겨.</string>
+    <string name="insight_precip_at_time">%1$s경에</string>
+    <string name="insight_precip_all_day">하루 종일</string>
+    <string name="insight_precip_all_night">밤새</string>
     <string name="insight_precip_with_accessory">%1$s, %2$s을 챙겨.</string>
     <string name="insight_time_am">%1$d시</string>
     <string name="insight_time_am_minutes">%1$d시 %2$02d분</string>

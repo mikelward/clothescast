@@ -1243,6 +1243,13 @@ zh-CN) is unchanged; only the displayed label localizes.
     <string name="insight_delta_warmer_lead">ficará %1$d° mais quente que ontem.</string>
     <string name="insight_lead_continues">%1$s, %2$s</string>
     <string name="insight_precip_chance_with_accessory">Chance de %1$s, leve %2$s.</string>
+    <string name="insight_precip_timed">%1$s %2$s.</string>
+    <string name="insight_precip_timed_chance">Chance de %1$s %2$s.</string>
+    <string name="insight_precip_timed_with_accessory">%1$s %2$s, leve %3$s.</string>
+    <string name="insight_precip_timed_chance_with_accessory">Chance de %1$s %2$s, leve %3$s.</string>
+    <string name="insight_precip_at_time">às %1$s</string>
+    <string name="insight_precip_all_day">o dia todo</string>
+    <string name="insight_precip_all_night">a noite toda</string>
     <string name="insight_precip_with_accessory">%1$s, leve %2$s.</string>
     <string name="insight_time_am">às %1$d h</string>
     <string name="insight_time_am_minutes">às %1$d:%2$02d</string>

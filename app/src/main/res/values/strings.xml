@@ -914,6 +914,11 @@
     <string name="settings_format_accessories_label">Accessories</string>
     <string name="settings_format_accessories_always">Always</string>
     <string name="settings_format_accessories_never">Never</string>
+    <!-- Precipitation-time picker: whether the prose says when rain (or snow)
+         is most likely. Off: "Rain." Peak hour: "Rain at 2pm." -->
+    <string name="settings_format_precip_time_label">Precipitation time</string>
+    <string name="settings_format_precip_time_none">Off</string>
+    <string name="settings_format_precip_time_peak_hour">Peak hour</string>
     <!-- Preamble pickers (PreambleVisibility), shared option labels. The period
          lead-in is the "Today, it will be …" intro; the wear lead-in is the
          "Wear a …" intro before the clothes. "Speech only" keeps it spoken but
@@ -1422,6 +1427,23 @@
     %1$s = condition (downcased), %2$s = accessory phrase.
     -->
     <string name="insight_precip_chance_with_accessory">Chance of %1$s, bring %2$s.</string>
+    <!--
+    The four templates above with a time phrase, used when Format →
+    Precipitation time is Peak hour ("Rain at 2pm."). %1$s = condition (downcased
+    in the chance forms), %2$s = time phrase: insight_precip_at_time,
+    insight_precip_all_day / _all_night, or insight_precip_overnight without its
+    separator. %3$s = accessory phrase ("an umbrella").
+    -->
+    <string name="insight_precip_timed">%1$s %2$s.</string>
+    <string name="insight_precip_timed_chance">Chance of %1$s %2$s.</string>
+    <string name="insight_precip_timed_with_accessory">%1$s %2$s, bring %3$s.</string>
+    <string name="insight_precip_timed_chance_with_accessory">Chance of %1$s %2$s, bring %3$s.</string>
+    <!-- The hour precipitation is most likely: %1$s = spoken time ("2pm"). -->
+    <string name="insight_precip_at_time">at %1$s</string>
+    <!-- Replaces the hour when precipitation runs the whole day: "Rain all day." -->
+    <string name="insight_precip_all_day">all day</string>
+    <!-- Night counterpart of insight_precip_all_day: "Rain all night." -->
+    <string name="insight_precip_all_night">all night</string>
     <!-- Timing qualifier for the morning insight's evening rain extras,
          appended after the condition noun ("Tonight, rain overnight, …") only
          when the precip peak falls post-midnight (00:00–04:59). Evening peaks

@@ -789,6 +789,13 @@
     <string name="insight_delta_cooler_lead">do të jetë %1$d° më ftohtë se dje.</string>
     <string name="insight_precip_with_accessory">%1$s, merr %2$s.</string>
     <string name="insight_precip_chance_with_accessory">Mundësi për %1$s, merr %2$s.</string>
+    <string name="insight_precip_timed">%1$s %2$s.</string>
+    <string name="insight_precip_timed_chance">Mundësi për %1$s %2$s.</string>
+    <string name="insight_precip_timed_with_accessory">%1$s %2$s, merr %3$s.</string>
+    <string name="insight_precip_timed_chance_with_accessory">Mundësi për %1$s %2$s, merr %3$s.</string>
+    <string name="insight_precip_at_time">në %1$s</string>
+    <string name="insight_precip_all_day">gjithë ditën</string>
+    <string name="insight_precip_all_night">gjithë natën</string>
     <string name="insight_time_midnight">mesnatë</string>
     <string name="insight_time_noon">mesditë</string>
     <string name="insight_time_am">%1$d paradite</string>

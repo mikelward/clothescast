@@ -12,11 +12,13 @@ import app.clothescast.core.domain.model.EveningEventExtrasClause
 import app.clothescast.core.domain.model.ForecastPeriod
 import app.clothescast.core.domain.model.Garment
 import app.clothescast.core.domain.model.InsightSummary
+import app.clothescast.core.domain.model.HourlyForecast
 import app.clothescast.core.domain.model.PrecipClause
 import app.clothescast.core.domain.model.PrecipLikelihood
 import app.clothescast.core.domain.model.PrecipProbability.ALL_DAY_COVERAGE_FRACTION
 import app.clothescast.core.domain.model.PrecipProbability.LIKELY_THRESHOLD
 import app.clothescast.core.domain.model.PrecipProbability.POSSIBLE_THRESHOLD
+import app.clothescast.core.domain.model.PrecipSpell
 import app.clothescast.core.domain.model.TemperatureBand
 import app.clothescast.core.domain.model.WeatherCondition
 import app.clothescast.core.domain.model.isPrecipitation
@@ -139,7 +141,7 @@ class RenderInsightSummary {
             band = bandClause(today),
             delta = if (period == ForecastPeriod.TODAY) deltaClause(todayForDelta, yesterday, deltaThresholdC, deltaFormat, diagLog) else null,
             clothes = clothesClause(todayItems, period, clothesMentionMode, yesterdayTriggeredItems),
-            precip = peak?.let { PrecipClause(it.condition, it.time, it.likelihood, it.allDay, it.hourKnown, it.wholePeriod) },
+            precip = peak?.let { PrecipClause(it.condition, it.time, it.likelihood, it.allDay, it.hourKnown, it.wholePeriod, it.spells) },
             // Calendar extras only fires on TONIGHT — pairing the precip peak
             // with an event the listener hasn't yet attended ("Bring an
             // umbrella.") is the case where it adds value. Event titles and
@@ -380,7 +382,7 @@ class RenderInsightSummary {
         // at/above LIKELY (≥ 50%), a hedged "Chance of rain" in the 10–49% band.
         val likelihood =
             if (peakProb >= LIKELY_THRESHOLD) PrecipLikelihood.LIKELY else PrecipLikelihood.POSSIBLE
-        return PeakPrecip(time, condition, likelihood, allDay, hourKnown, wholePeriod)
+        return PeakPrecip(time, condition, likelihood, allDay, hourKnown, wholePeriod, likelySpells(today.hourly))
     }
 
     private fun calendarExtrasClause(
@@ -435,6 +437,33 @@ class RenderInsightSummary {
         return coverage || runs >= 2
     }
 
+    /**
+     * Groups [hourly] into runs of adjacent entries at or above the LIKELY bar.
+     * Each run ends an hour after its last wet entry. The list is in window
+     * order, but entries can be missing (the mapper drops malformed hours), so
+     * a run also ends where the next entry isn't the following hour.
+     */
+    private fun likelySpells(hourly: List<HourlyForecast>): List<PrecipSpell> {
+        val spells = mutableListOf<PrecipSpell>()
+        var start: LocalTime? = null
+        var last: LocalTime? = null
+        for (hour in hourly) {
+            if (hour.precipitationProbabilityPct >= LIKELY_THRESHOLD) {
+                if (start != null && last != null && hour.time != last.plusHours(1)) {
+                    spells += PrecipSpell(start, last.plusHours(1))
+                    start = null
+                }
+                if (start == null) start = hour.time
+                last = hour.time
+            } else if (start != null && last != null) {
+                spells += PrecipSpell(start, last.plusHours(1))
+                start = null
+            }
+        }
+        if (start != null && last != null) spells += PrecipSpell(start, last.plusHours(1))
+        return spells
+    }
+
     /** The coverage half of [isAllDayRain]: most of the period's hours are wet. */
     private fun coversPeriod(likelyByHour: List<Boolean>): Boolean =
         likelyByHour.isNotEmpty() &&
@@ -447,5 +476,6 @@ class RenderInsightSummary {
         val allDay: Boolean = false,
         val hourKnown: Boolean = true,
         val wholePeriod: Boolean = false,
+        val spells: List<PrecipSpell> = emptyList(),
     )
 }

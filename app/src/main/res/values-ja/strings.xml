@@ -1310,6 +1310,10 @@ the displayed label localizes.
     <string name="insight_precip_timed_with_accessory">%2$s%1$s、%3$sを持って。</string>
     <string name="insight_precip_timed_chance_with_accessory">%2$s%1$sの可能性、%3$sを持って。</string>
     <string name="insight_precip_at_time">%1$s頃</string>
+    <string name="insight_precip_from_to">%1$sから%2$sまで</string>
+    <string name="insight_precip_at_two_times">%1$sと%2$s頃</string>
+    <string name="insight_precip_and">%1$sと%2$s</string>
+    <string name="insight_precip_on_and_off">%1$sから%2$sまで断続的に</string>
     <string name="insight_precip_all_day">一日中</string>
     <string name="insight_precip_all_night">一晩中</string>
     <string name="insight_precip_with_accessory">%1$s、%2$sを持って。</string>

@@ -1186,6 +1186,10 @@ What is NOT overridden, by design:
     <string name="insight_precip_timed_with_accessory">%1$s %2$s, vezmi si %3$s.</string>
     <string name="insight_precip_timed_chance_with_accessory">Možný %1$s %2$s, vezmi si %3$s.</string>
     <string name="insight_precip_at_time">o %1$s</string>
+    <string name="insight_precip_from_to">od %1$s do %2$s</string>
+    <string name="insight_precip_at_two_times">o %1$s a o %2$s</string>
+    <string name="insight_precip_and">%1$s a %2$s</string>
+    <string name="insight_precip_on_and_off">s prestávkami od %1$s do %2$s</string>
     <string name="insight_precip_all_day">celý deň</string>
     <string name="insight_precip_all_night">celú noc</string>
     <string name="insight_precip_with_accessory">%1$s, vezmi si %2$s.</string>

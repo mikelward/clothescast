@@ -1149,6 +1149,10 @@ informal "ti"-form throughout, mirroring the Croatian / Serbian pass.
     <string name="insight_precip_timed_with_accessory">%1$s %2$s, vzemi %3$s.</string>
     <string name="insight_precip_timed_chance_with_accessory">Možen %1$s %2$s, vzemi %3$s.</string>
     <string name="insight_precip_at_time">ob %1$s</string>
+    <string name="insight_precip_from_to">od %1$s do %2$s</string>
+    <string name="insight_precip_at_two_times">ob %1$s in ob %2$s</string>
+    <string name="insight_precip_and">%1$s in %2$s</string>
+    <string name="insight_precip_on_and_off">občasno od %1$s do %2$s</string>
     <string name="insight_precip_all_day">ves dan</string>
     <string name="insight_precip_all_night">vso noč</string>
     <string name="insight_precip_with_accessory">%1$s, vzemi %2$s.</string>

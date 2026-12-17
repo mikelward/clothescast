@@ -199,6 +199,11 @@ voice and the Google Weather proxy.
 
 ## Forecast & alerts
 
+- [ ] **Let the user set the rain threshold.** Format → Precipitation time
+      times the hours at 50% or more (`LIKELY_THRESHOLD`); let the user pick
+      the chance that counts, and decide whether the umbrella rule, the
+      conditions strip and "Rain" vs "Chance of rain" follow it, so one
+      number still drives every rain surface (maintainer, 2026-12-17).
 - [x] **Severe weather alerts.** Proposal, sources, costs and strings in
       [docs/ALERTS.md](docs/ALERTS.md): Google `publicAlerts:lookup` through
       the proxy first, free government feeds by cron if it needs to scale.

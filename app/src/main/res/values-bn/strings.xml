@@ -1234,6 +1234,10 @@ West Bengal vocabulary differences in a future PR.
     <string name="insight_precip_timed_with_accessory">%1$s %2$s, %3$s নিয়ে যাও।</string>
     <string name="insight_precip_timed_chance_with_accessory">%1$s এর সম্ভাবনা %2$s, %3$s নিয়ে যাও।</string>
     <string name="insight_precip_at_time">%1$s-এ</string>
+    <string name="insight_precip_from_to">%1$s থেকে %2$s পর্যন্ত</string>
+    <string name="insight_precip_at_two_times">%1$s ও %2$s-এ</string>
+    <string name="insight_precip_and">%1$s ও %2$s</string>
+    <string name="insight_precip_on_and_off">%1$s থেকে %2$s পর্যন্ত থেমে থেমে</string>
     <string name="insight_precip_all_day">সারা দিন</string>
     <string name="insight_precip_all_night">সারা রাত</string>
     <string name="insight_precip_with_accessory">%1$s, %2$s নিয়ে যাও।</string>

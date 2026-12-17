@@ -191,7 +191,20 @@ data class PrecipClause(
      * day". Separate spells have no single hour or span to name.
      */
     val wholePeriod: Boolean = false,
+    /**
+     * The runs of consecutive hours at or above the LIKELY bar, in order.
+     * Empty when no hour reaches it (the POSSIBLE tier) or no hourly data
+     * backed the clause.
+     */
+    val spells: List<PrecipSpell> = emptyList(),
 )
+
+/**
+ * One run of consecutive likely-wet hours: from [start] (the first wet hour)
+ * to [end] (the hour after the last wet one), so a single wet hour at 2pm is
+ * 14:00–15:00.
+ */
+data class PrecipSpell(val start: LocalTime, val end: LocalTime)
 
 /**
  * Confidence tier for [PrecipClause]. The two values map to two prose forms:
@@ -265,6 +278,8 @@ data class EveningEventExtrasClause(
     val rainHourKnown: Boolean = true,
     /** [PrecipClause.wholePeriod] for the evening slice. */
     val rainWholePeriod: Boolean = false,
+    /** [PrecipClause.spells] for the evening slice. */
+    val rainSpells: List<PrecipSpell> = emptyList(),
 )
 
 /**

@@ -1210,6 +1210,10 @@ is unchanged; only the displayed label localizes.
     <string name="insight_precip_timed_with_accessory">%1$s %2$s, weź %3$s.</string>
     <string name="insight_precip_timed_chance_with_accessory">Możliwe %1$s %2$s, weź %3$s.</string>
     <string name="insight_precip_at_time">o %1$s</string>
+    <string name="insight_precip_from_to">od %1$s do %2$s</string>
+    <string name="insight_precip_at_two_times">o %1$s i %2$s</string>
+    <string name="insight_precip_and">%1$s i %2$s</string>
+    <string name="insight_precip_on_and_off">z przerwami od %1$s do %2$s</string>
     <string name="insight_precip_all_day">cały dzień</string>
     <string name="insight_precip_all_night">całą noc</string>
     <string name="insight_precip_with_accessory">%1$s, weź %2$s.</string>

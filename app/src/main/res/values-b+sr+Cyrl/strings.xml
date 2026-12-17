@@ -1140,6 +1140,10 @@ surfaces.
     <string name="insight_precip_timed_with_accessory">%1$s %2$s, понеси %3$s.</string>
     <string name="insight_precip_timed_chance_with_accessory">Могућ %1$s %2$s, понеси %3$s.</string>
     <string name="insight_precip_at_time">у %1$s</string>
+    <string name="insight_precip_from_to">од %1$s до %2$s</string>
+    <string name="insight_precip_at_two_times">у %1$s и %2$s</string>
+    <string name="insight_precip_and">%1$s и %2$s</string>
+    <string name="insight_precip_on_and_off">с прекидима од %1$s до %2$s</string>
     <string name="insight_precip_all_day">цео дан</string>
     <string name="insight_precip_all_night">целу ноћ</string>
     <string name="insight_precip_with_accessory">%1$s, понеси %2$s.</string>

@@ -1217,6 +1217,10 @@ only the displayed label localizes.
     <string name="insight_precip_timed_with_accessory">%1$s %2$s, возьми %3$s.</string>
     <string name="insight_precip_timed_chance_with_accessory">Возможен %1$s %2$s, возьми %3$s.</string>
     <string name="insight_precip_at_time">в %1$s</string>
+    <string name="insight_precip_from_to">с %1$s до %2$s</string>
+    <string name="insight_precip_at_two_times">в %1$s и %2$s</string>
+    <string name="insight_precip_and">%1$s и %2$s</string>
+    <string name="insight_precip_on_and_off">с перерывами с %1$s до %2$s</string>
     <string name="insight_precip_all_day">весь день</string>
     <string name="insight_precip_all_night">всю ночь</string>
     <string name="insight_precip_with_accessory">%1$s, возьми %2$s.</string>

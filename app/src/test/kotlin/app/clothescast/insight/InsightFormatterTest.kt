@@ -19,6 +19,7 @@ import app.clothescast.core.domain.model.InsightSummary
 import app.clothescast.core.domain.model.PreambleVisibility
 import app.clothescast.core.domain.model.PrecipClause
 import app.clothescast.core.domain.model.PrecipLikelihood
+import app.clothescast.core.domain.model.PrecipSpell
 import app.clothescast.core.domain.model.PrecipTimeFormat
 import app.clothescast.core.domain.model.RangeFormat
 import app.clothescast.core.domain.model.Region
@@ -1221,11 +1222,11 @@ class InsightFormatterTest {
     }
 
     // ---------------------------------------------------------------------
-    // Precipitation time = Peak hour.
+    // Precipitation time = On.
     // ---------------------------------------------------------------------
 
     private val peakHourSubject =
-        InsightFormatter.forContext(context, Locale.ENGLISH, precipTimeFormat = PrecipTimeFormat.PEAK_HOUR)
+        InsightFormatter.forContext(context, Locale.ENGLISH, precipTimeFormat = PrecipTimeFormat.WINDOW)
 
     @Test
     fun `peak hour names when rain is most likely`() {
@@ -1289,15 +1290,51 @@ class InsightFormatterTest {
         ) shouldEndWith "Tonight, rain overnight."
     }
 
+    private fun spell(from: Int, to: Int) = PrecipSpell(LocalTime.of(from, 0), LocalTime.of(to % 24, 0))
+
+    private fun rainIn(vararg spells: PrecipSpell) = summary(
+        precip = PrecipClause(WeatherCondition.RAIN, spells.first().start, spells = spells.toList()),
+    )
+
     @Test
-    fun `peak hour leaves separate spells untimed`() {
-        // Two wet spells with a dry gap: neither "at 2pm" nor "all day" fits.
+    fun `window names one hour or one stretch`() {
+        peakHourSubject.format(rainIn(spell(14, 15))) shouldEndWith "Rain at 2pm."
+        peakHourSubject.format(rainIn(spell(14, 18))) shouldEndWith "Rain from 2 to 6pm."
+        peakHourSubject.format(rainIn(spell(10, 14))) shouldEndWith "Rain from 10am to 2pm."
+        peakHourSubject.format(rainIn(spell(9, 12))) shouldEndWith "Rain from 9am to noon."
+        peakHourSubject.format(rainIn(spell(21, 24))) shouldEndWith "Rain from 9pm to midnight."
+    }
+
+    @Test
+    fun `window joins two spells`() {
+        peakHourSubject.format(rainIn(spell(14, 15), spell(18, 19))) shouldEndWith "Rain at 2 and 6pm."
+        peakHourSubject.format(rainIn(spell(9, 10), spell(18, 19))) shouldEndWith "Rain at 9am and 6pm."
+        peakHourSubject.format(rainIn(spell(8, 10), spell(18, 19))) shouldEndWith "Rain from 8 to 10am and at 6pm."
+    }
+
+    @Test
+    fun `window says on and off for three or more spells`() {
+        peakHourSubject.format(rainIn(spell(8, 9), spell(12, 13), spell(17, 18))) shouldEndWith
+            "Rain on and off from 8am to 6pm."
+    }
+
+    @Test
+    fun `window says overnight for early-hours spells and times the evening`() {
         peakHourSubject.format(
-            summary(precip = PrecipClause(WeatherCondition.RAIN, LocalTime.of(14, 0), allDay = true)),
-        ) shouldEndWith "Today, it will be 21°. Rain."
+            summary(
+                period = ForecastPeriod.TONIGHT,
+                precip = PrecipClause(WeatherCondition.RAIN, LocalTime.of(2, 0), spells = listOf(spell(1, 4))),
+            ),
+        ) shouldEndWith "Rain overnight."
         peakHourSubject.format(
-            summary(eveningEventExtras = EveningEventExtrasClause(rainTime = LocalTime.of(21, 0), allDay = true)),
-        ) shouldEndWith "Tonight, rain."
+            summary(
+                eveningEventExtras = EveningEventExtrasClause(
+                    items = listOf("jacket"),
+                    rainTime = LocalTime.of(19, 0),
+                    rainSpells = listOf(spell(19, 21)),
+                ),
+            ),
+        ) shouldEndWith "Tonight, rain from 7 to 9pm, bring a jacket."
     }
 
     @Test
@@ -1330,8 +1367,14 @@ class InsightFormatterTest {
     }
 
     @Test
+    fun `de — window speaks both 24h times`() {
+        val de = InsightFormatter.forContext(context, Locale.GERMAN, precipTimeFormat = PrecipTimeFormat.WINDOW)
+        de.format(rainIn(spell(14, 18))) shouldEndWith "Regen von 14 Uhr bis 18 Uhr."
+    }
+
+    @Test
     fun `fr — peak hour names the hour in French`() {
-        val fr = InsightFormatter.forContext(context, Locale.FRENCH, precipTimeFormat = PrecipTimeFormat.PEAK_HOUR)
+        val fr = InsightFormatter.forContext(context, Locale.FRENCH, precipTimeFormat = PrecipTimeFormat.WINDOW)
         fr.format(summary(eveningEventExtras = EveningEventExtrasClause(rainTime = LocalTime.of(21, 0)))) shouldEndWith
             "Ce soir, pluie à 21h."
     }
@@ -1340,7 +1383,7 @@ class InsightFormatterTest {
     fun `every translation names the peak hour when asked, and only then`() {
         for ((tag, locale) in translatedLocales()) {
             val off = InsightFormatter.forContext(context, locale)
-            val on = InsightFormatter.forContext(context, locale, precipTimeFormat = PrecipTimeFormat.PEAK_HOUR)
+            val on = InsightFormatter.forContext(context, locale, precipTimeFormat = PrecipTimeFormat.WINDOW)
             val hourWord = context.createConfigurationContext(
                 Configuration(context.resources.configuration).apply { setLocale(locale) },
             ).resources.getString(R.string.insight_time_hour, 14)
@@ -1366,6 +1409,32 @@ class InsightFormatterTest {
                             on.format(s) shouldNotContain "  "
                         }
                     }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `every translation speaks both ends of each window`() {
+        for ((tag, locale) in translatedLocales()) {
+            if (tag == "en") continue
+            val on = InsightFormatter.forContext(context, locale, precipTimeFormat = PrecipTimeFormat.WINDOW)
+            val res = context.createConfigurationContext(
+                Configuration(context.resources.configuration).apply { setLocale(locale) },
+            ).resources
+            val hour = { h: Int -> res.getString(R.string.insight_time_hour, h) }
+            val cases = mapOf(
+                rainIn(spell(14, 18)) to listOf(14, 18),
+                rainIn(spell(9, 10), spell(18, 19)) to listOf(9, 18),
+                rainIn(spell(8, 10), spell(18, 19)) to listOf(8, 10, 18),
+                rainIn(spell(8, 9), spell(12, 13), spell(17, 18)) to listOf(8, 18),
+            )
+            for ((s, hours) in cases) {
+                val out = on.format(s)
+                withClue("$tag $out") {
+                    hours.forEach { out shouldContain hour(it) }
+                    out shouldNotContain "%"
+                    out shouldNotContain "  "
                 }
             }
         }

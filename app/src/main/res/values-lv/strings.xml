@@ -1104,6 +1104,10 @@ informal "tu"-form throughout ("Apģērb …", "Paņem … līdzi").
     <string name="insight_precip_timed_with_accessory">%1$s %2$s, paņem %3$s.</string>
     <string name="insight_precip_timed_chance_with_accessory">Iespējams %1$s %2$s, paņem %3$s.</string>
     <string name="insight_precip_at_time">plkst. %1$s</string>
+    <string name="insight_precip_from_to">no plkst. %1$s līdz %2$s</string>
+    <string name="insight_precip_at_two_times">plkst. %1$s un %2$s</string>
+    <string name="insight_precip_and">%1$s un %2$s</string>
+    <string name="insight_precip_on_and_off">ar pārtraukumiem no plkst. %1$s līdz %2$s</string>
     <string name="insight_precip_all_day">visu dienu</string>
     <string name="insight_precip_all_night">visu nakti</string>
     <string name="insight_precip_with_accessory">%1$s, paņem %2$s.</string>

@@ -305,14 +305,17 @@ enum class AccessoriesFormat { ALWAYS, NEVER }
  *  - [NONE] (default) names the condition only: "Rain." / "Tonight, rain,
  *    bring a jacket." A single forecast hour can claim more precision than the
  *    hourly data backs, so this stays the default.
- *  - [PEAK_HOUR] adds the hour the chance peaks: "Rain at 2pm.", "Tonight,
- *    rain at 9pm, bring a jacket." Rain that runs the whole period says "all
- *    day" / "all night" instead, and an early-hours peak (00:00–04:59) says
- *    "overnight" rather than "at 2am".
+ *  - [WINDOW] says when, from the hours at or above the LIKELY bar (50%):
+ *    one hour "at 2pm", one stretch "from 2 to 6pm", two spells "at 2 and
+ *    6pm" (or "from 8 to 10am and at 6pm"), three or more "on and off from
+ *    8am to 6pm", most of the period "all day" / "all night". Rain that never
+ *    reaches 50% names its peak hour ("Chance of rain at 2pm."); rain only in
+ *    the early hours (00:00–04:59) says "overnight".
  *
  * The post-midnight "overnight" on the evening rain heads-up shows either way.
+ * [WINDOW] was stored as `PEAK_HOUR` before it covered more than the peak.
  */
-enum class PrecipTimeFormat { NONE, PEAK_HOUR }
+enum class PrecipTimeFormat { NONE, WINDOW }
 
 /**
  * Controls whether the morning insight's spoken clothes clause ("Wear a

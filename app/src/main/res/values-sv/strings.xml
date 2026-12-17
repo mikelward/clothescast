@@ -1191,6 +1191,10 @@ native names for all locales (e.g. "Tyska (Tyskland)", "Franska (Frankrike)").
     <string name="insight_precip_timed_with_accessory">%1$s %2$s, ta med %3$s.</string>
     <string name="insight_precip_timed_chance_with_accessory">Risk för %1$s %2$s, ta med %3$s.</string>
     <string name="insight_precip_at_time">klockan %1$s</string>
+    <string name="insight_precip_from_to">från klockan %1$s till %2$s</string>
+    <string name="insight_precip_at_two_times">klockan %1$s och %2$s</string>
+    <string name="insight_precip_and">%1$s och %2$s</string>
+    <string name="insight_precip_on_and_off">periodvis från klockan %1$s till %2$s</string>
     <string name="insight_precip_all_day">hela dagen</string>
     <string name="insight_precip_all_night">hela natten</string>
     <string name="insight_precip_with_accessory">%1$s, ta med %2$s.</string>

@@ -1317,6 +1317,8 @@ class SettingsRepository(
             ?.let { runCatching { AccessoriesFormat.valueOf(it) }.getOrNull() }
             ?: AccessoriesFormat.ALWAYS
         val precipTimeFormat = this[INSIGHT_PRECIP_TIME_FORMAT]
+            // PEAK_HOUR is WINDOW's name from before it covered more than the peak.
+            ?.let { if (it == "PEAK_HOUR") PrecipTimeFormat.WINDOW.name else it }
             ?.let { runCatching { PrecipTimeFormat.valueOf(it) }.getOrNull() }
             ?: PrecipTimeFormat.NONE
         val periodPreamble = this[INSIGHT_PERIOD_PREAMBLE]

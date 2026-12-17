@@ -1130,6 +1130,10 @@ The rest of the UI falls through to values/strings.xml (English).
     <string name="insight_precip_timed_with_accessory">%1$s %2$s፣ %3$s ይዘህ ሂድ።</string>
     <string name="insight_precip_timed_chance_with_accessory">የ%1$s ዕድል %2$s፣ %3$s ይዘህ ሂድ።</string>
     <string name="insight_precip_at_time">%1$s ሰዓት</string>
+    <string name="insight_precip_from_to">ከ%1$s እስከ %2$s</string>
+    <string name="insight_precip_at_two_times">%1$s እና %2$s ሰዓት</string>
+    <string name="insight_precip_and">%1$s እና %2$s</string>
+    <string name="insight_precip_on_and_off">ከ%1$s እስከ %2$s አልፎ አልፎ</string>
     <string name="insight_precip_all_day">ቀኑን ሙሉ</string>
     <string name="insight_precip_all_night">ሌሊቱን ሙሉ</string>
     <string name="insight_precip_with_accessory">%1$s፣ %2$s ይዘህ ሂድ።</string>

@@ -794,6 +794,10 @@
     <string name="insight_precip_timed_with_accessory">%1$s %2$s, merr %3$s.</string>
     <string name="insight_precip_timed_chance_with_accessory">Mundësi për %1$s %2$s, merr %3$s.</string>
     <string name="insight_precip_at_time">në %1$s</string>
+    <string name="insight_precip_from_to">nga %1$s deri në %2$s</string>
+    <string name="insight_precip_at_two_times">në %1$s dhe në %2$s</string>
+    <string name="insight_precip_and">%1$s dhe %2$s</string>
+    <string name="insight_precip_on_and_off">me ndërprerje nga %1$s deri në %2$s</string>
     <string name="insight_precip_all_day">gjithë ditën</string>
     <string name="insight_precip_all_night">gjithë natën</string>
     <string name="insight_time_midnight">mesnatë</string>

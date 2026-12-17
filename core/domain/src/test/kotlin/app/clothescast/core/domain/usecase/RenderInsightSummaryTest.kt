@@ -9,6 +9,7 @@ import app.clothescast.core.domain.model.EveningEventExtrasClause
 import app.clothescast.core.domain.model.ForecastPeriod
 import app.clothescast.core.domain.model.HourlyForecast
 import app.clothescast.core.domain.model.PrecipLikelihood
+import app.clothescast.core.domain.model.PrecipSpell
 import app.clothescast.core.domain.model.TemperatureBand
 import app.clothescast.core.domain.model.WeatherCondition
 import io.kotest.matchers.collections.shouldContainExactly
@@ -321,6 +322,7 @@ class RenderInsightSummaryTest {
         out!!.condition shouldBe WeatherCondition.RAIN
         out.time shouldBe LocalTime.of(15, 0)
         out.hourKnown shouldBe true
+        out.spells shouldBe listOf(PrecipSpell(LocalTime.of(15, 0), LocalTime.of(16, 0)))
     }
 
     @Test
@@ -355,6 +357,28 @@ class RenderInsightSummaryTest {
         out.shouldNotBeNull()
         out!!.allDay shouldBe true
         out.wholePeriod shouldBe false
+        out.spells shouldBe listOf(
+            PrecipSpell(LocalTime.of(8, 0), LocalTime.of(10, 0)),
+            PrecipSpell(LocalTime.of(17, 0), LocalTime.of(19, 0)),
+        )
+    }
+
+    @Test
+    fun `precip clause splits spells where an hour is missing`() {
+        val today = mildToday.copy(
+            precipitationProbabilityMaxPct = 70.0,
+            condition = WeatherCondition.RAIN,
+            hourly = listOf(
+                HourlyForecast(LocalTime.of(8, 0), 18.0, 18.0, 70.0, WeatherCondition.RAIN),
+                // 09:00–13:00 missing from the feed.
+                HourlyForecast(LocalTime.of(14, 0), 18.0, 18.0, 70.0, WeatherCondition.RAIN),
+                HourlyForecast(LocalTime.of(15, 0), 18.0, 18.0, 0.0, WeatherCondition.CLOUDY),
+            ),
+        )
+        subject(today, yesterday, emptyList()).precip!!.spells shouldBe listOf(
+            PrecipSpell(LocalTime.of(8, 0), LocalTime.of(9, 0)),
+            PrecipSpell(LocalTime.of(14, 0), LocalTime.of(15, 0)),
+        )
     }
 
     @Test

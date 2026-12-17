@@ -324,7 +324,7 @@ private fun accessoriesFormatLabel(format: AccessoriesFormat): Int = when (forma
 
 private fun precipTimeFormatLabel(format: PrecipTimeFormat): Int = when (format) {
     PrecipTimeFormat.NONE -> R.string.settings_format_precip_time_none
-    PrecipTimeFormat.PEAK_HOUR -> R.string.settings_format_precip_time_peak_hour
+    PrecipTimeFormat.WINDOW -> R.string.settings_format_precip_time_on
 }
 
 private fun preambleVisibilityLabel(visibility: PreambleVisibility): Int = when (visibility) {

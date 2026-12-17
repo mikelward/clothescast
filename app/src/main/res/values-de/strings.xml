@@ -717,6 +717,10 @@ zh-CN) is unchanged; only the displayed label localizes.
     <string name="insight_precip_timed_with_accessory">%1$s %2$s, denk an %3$s.</string>
     <string name="insight_precip_timed_chance_with_accessory">Evtl. %1$s %2$s, denk an %3$s.</string>
     <string name="insight_precip_at_time">um %1$s</string>
+    <string name="insight_precip_from_to">von %1$s bis %2$s</string>
+    <string name="insight_precip_at_two_times">um %1$s und %2$s</string>
+    <string name="insight_precip_and">%1$s und %2$s</string>
+    <string name="insight_precip_on_and_off">zeitweise von %1$s bis %2$s</string>
     <string name="insight_precip_all_day">den ganzen Tag</string>
     <string name="insight_precip_all_night">die ganze Nacht</string>
 

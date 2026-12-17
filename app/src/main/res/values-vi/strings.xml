@@ -1223,6 +1223,10 @@ Skipped intentionally: app_name (brand), insight_time_am/pm/midnight/noon
     <string name="insight_precip_timed_with_accessory">%1$s %2$s, mang theo %3$s.</string>
     <string name="insight_precip_timed_chance_with_accessory">Có khả năng %1$s %2$s, mang theo %3$s.</string>
     <string name="insight_precip_at_time">lúc %1$s</string>
+    <string name="insight_precip_from_to">từ %1$s đến %2$s</string>
+    <string name="insight_precip_at_two_times">lúc %1$s và %2$s</string>
+    <string name="insight_precip_and">%1$s và %2$s</string>
+    <string name="insight_precip_on_and_off">lúc có lúc không từ %1$s đến %2$s</string>
     <string name="insight_precip_all_day">cả ngày</string>
     <string name="insight_precip_all_night">cả đêm</string>
     <string name="insight_precip_with_accessory">%1$s, mang theo %2$s.</string>

@@ -1282,6 +1282,10 @@ zh-CN) is unchanged; only the displayed label localizes.
     <string name="insight_precip_timed_with_accessory">%1$s %2$s, πάρε %3$s.</string>
     <string name="insight_precip_timed_chance_with_accessory">Πιθανότητα για %1$s %2$s, πάρε %3$s.</string>
     <string name="insight_precip_at_time">στις %1$s</string>
+    <string name="insight_precip_from_to">από τις %1$s έως τις %2$s</string>
+    <string name="insight_precip_at_two_times">στις %1$s και στις %2$s</string>
+    <string name="insight_precip_and">%1$s και %2$s</string>
+    <string name="insight_precip_on_and_off">με διακοπές από τις %1$s έως τις %2$s</string>
     <string name="insight_precip_all_day">όλη μέρα</string>
     <string name="insight_precip_all_night">όλη νύχτα</string>
     <string name="insight_precip_with_accessory">%1$s, πάρε %2$s.</string>

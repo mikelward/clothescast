@@ -594,11 +594,17 @@ class SettingsRepositoryTest {
     }
 
     @Test
+    fun `precipTimeFormat reads the old PEAK_HOUR value as WINDOW`() = runTest {
+        dataStore.edit { it[stringPreferencesKey("insight_precip_time_format")] = "PEAK_HOUR" }
+        subject.preferences.first().precipTimeFormat shouldBe PrecipTimeFormat.WINDOW
+    }
+
+    @Test
     fun `precipTimeFormat defaults to NONE and round-trips all values`() = runTest {
         subject.preferences.first().precipTimeFormat shouldBe PrecipTimeFormat.NONE
 
-        subject.setPrecipTimeFormat(PrecipTimeFormat.PEAK_HOUR)
-        subject.preferences.first().precipTimeFormat shouldBe PrecipTimeFormat.PEAK_HOUR
+        subject.setPrecipTimeFormat(PrecipTimeFormat.WINDOW)
+        subject.preferences.first().precipTimeFormat shouldBe PrecipTimeFormat.WINDOW
 
         subject.setPrecipTimeFormat(PrecipTimeFormat.NONE)
         subject.preferences.first().precipTimeFormat shouldBe PrecipTimeFormat.NONE

@@ -397,6 +397,7 @@ class DeriveInsight(
             allDay = precip?.allDay ?: false,
             rainHourKnown = precip?.hourKnown ?: true,
             rainWholePeriod = precip?.wholePeriod ?: false,
+            rainSpells = precip?.spells.orEmpty(),
         )
     }
 

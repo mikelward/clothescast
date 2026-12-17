@@ -1155,6 +1155,10 @@ locale (Angol (Egyesült Államok), Francia (Franciaország), Német
     <string name="insight_precip_timed_with_accessory">%1$s %2$s, vigyél %3$s.</string>
     <string name="insight_precip_timed_chance_with_accessory">Esély a(z) %1$s-re %2$s, vigyél %3$s.</string>
     <string name="insight_precip_at_time">%1$s órakor</string>
+    <string name="insight_precip_from_to">%1$s és %2$s óra között</string>
+    <string name="insight_precip_at_two_times">%1$s és %2$s órakor</string>
+    <string name="insight_precip_and">%1$s és %2$s</string>
+    <string name="insight_precip_on_and_off">időnként %1$s és %2$s óra között</string>
     <string name="insight_precip_all_day">egész nap</string>
     <string name="insight_precip_all_night">egész éjjel</string>
     <string name="insight_precip_with_accessory">%1$s, vigyél %2$s.</string>

@@ -19,6 +19,7 @@ import app.clothescast.core.domain.model.InsightSummary
 import app.clothescast.core.domain.model.PreambleVisibility
 import app.clothescast.core.domain.model.PrecipClause
 import app.clothescast.core.domain.model.PrecipLikelihood
+import app.clothescast.core.domain.model.PrecipSpell
 import app.clothescast.core.domain.model.RangeFormat
 import app.clothescast.core.domain.model.Region
 import app.clothescast.core.domain.model.TemperatureBand
@@ -117,9 +118,9 @@ class InsightFormatter(
     private val accessoriesFormat: AccessoriesFormat = AccessoriesFormat.ALWAYS,
     /**
      * Whether the prose says when precipitation is most likely. See
-     * [PrecipTimeFormat]. [PrecipTimeFormat.PEAK_HOUR] adds the peak hour to
-     * the precip clause ("Rain at 2pm.") and the evening heads-up ("Tonight,
-     * rain at 9pm, …"); the default names the condition only.
+     * [PrecipTimeFormat]. [PrecipTimeFormat.WINDOW] adds when to the precip
+     * clause ("Rain from 2 to 6pm.") and the evening heads-up ("Tonight, rain
+     * at 9pm, …"); the default names the condition only.
      */
     private val precipTimeFormat: PrecipTimeFormat = PrecipTimeFormat.NONE,
     /**
@@ -718,13 +719,10 @@ class InsightFormatter(
     // in the prose.
     private fun formatPrecip(precip: PrecipClause, accessoryKey: String?, period: ForecastPeriod): String {
         val rawType = resources.getString(conditionRes(precip.condition))
-        // Separate spells (allDay without wholePeriod) stay untimed: neither
-        // one hour nor "all day" describes them.
-        val timePhrase = when {
-            precipTimeFormat != PrecipTimeFormat.PEAK_HOUR -> null
-            precip.wholePeriod -> precipTimePhrase(precip.time, allDay = true, period)
-            precip.allDay || !precip.hourKnown -> null
-            else -> precipTimePhrase(precip.time, allDay = false, period)
+        val timePhrase = if (precipTimeFormat == PrecipTimeFormat.WINDOW) {
+            precipWindowPhrase(precip.spells, precip.time, precip.hourKnown, precip.wholePeriod, period)
+        } else {
+            null
         }
         if (timePhrase != null) return formatTimedPrecip(precip, rawType, timePhrase, accessoryKey)
         // The accessory is rain-keyed by name ("Rain accessory: Umbrella");
@@ -793,16 +791,77 @@ class InsightFormatter(
         }
     }
 
-    // When the precipitation is most likely, as a bare phrase: "all day" /
-    // "all night" when it runs the whole period (a single hour would undersell
-    // it), "overnight" for an early-hours peak ("at 2am" sounds robotic and the
-    // user is asleep), otherwise "at 2pm".
-    private fun precipTimePhrase(time: LocalTime, allDay: Boolean, period: ForecastPeriod): String = when {
-        allDay -> resources.getString(
-            if (period == ForecastPeriod.TONIGHT) R.string.insight_precip_all_night else R.string.insight_precip_all_day,
-        )
-        time.hour in OVERNIGHT_HOURS -> resources.getString(R.string.insight_precip_overnight).trim()
-        else -> resources.getString(R.string.insight_precip_at_time, spokenTime(time))
+    // When precipitation is expected, as a bare phrase, from the likely (≥ 50%)
+    // spells: "all day" / "all night" when it covers most of the period;
+    // "overnight" when it falls only in the early hours ("at 2am" sounds
+    // robotic and the user is asleep); "at 2pm" for one hour, "from 2 to 6pm"
+    // for one stretch; two spells joined ("at 2 and 6pm", "from 8 to 10am and
+    // at 6pm"); and "on and off from 8am to 6pm" for three or more. With no
+    // likely hour, the peak hour ("Chance of rain at 2pm."), unless no hourly
+    // entry backed it (null: untimed).
+    private fun precipWindowPhrase(
+        spells: List<PrecipSpell>,
+        peak: LocalTime,
+        hourKnown: Boolean,
+        wholePeriod: Boolean,
+        period: ForecastPeriod,
+    ): String? {
+        val overnight = resources.getString(R.string.insight_precip_overnight).trim()
+        return when {
+            wholePeriod -> resources.getString(
+                if (period == ForecastPeriod.TONIGHT) R.string.insight_precip_all_night else R.string.insight_precip_all_day,
+            )
+            spells.isEmpty() -> when {
+                !hourKnown -> null
+                peak.hour in OVERNIGHT_HOURS -> overnight
+                else -> resources.getString(R.string.insight_precip_at_time, spokenTime(peak))
+            }
+            spells.all { it.isOvernight() } -> overnight
+            spells.size == 1 -> spellPhrase(spells.single())
+            spells.size == 2 -> {
+                val (first, second) = spells
+                if (first.isOneHour() && second.isOneHour()) {
+                    val (a, b) = spokenTimePair(first.start, second.start)
+                    resources.getString(R.string.insight_precip_at_two_times, a, b)
+                } else {
+                    resources.getString(R.string.insight_precip_and, spellPhrase(first), spellPhrase(second))
+                }
+            }
+            else -> {
+                val (a, b) = spokenTimePair(spells.first().start, spells.last().end)
+                resources.getString(R.string.insight_precip_on_and_off, a, b)
+            }
+        }
+    }
+
+    private fun spellPhrase(spell: PrecipSpell): String = if (spell.isOneHour()) {
+        resources.getString(R.string.insight_precip_at_time, spokenTime(spell.start))
+    } else {
+        val (a, b) = spokenTimePair(spell.start, spell.end)
+        resources.getString(R.string.insight_precip_from_to, a, b)
+    }
+
+    private fun PrecipSpell.isOneHour(): Boolean = end == start.plusHours(1)
+
+    // Entirely within the early hours: starts 00:00–04:59 and is over by 5am
+    // without wrapping past midnight.
+    private fun PrecipSpell.isOvernight(): Boolean =
+        start.hour in OVERNIGHT_HOURS && end > start && end <= LocalTime.of(OVERNIGHT_HOURS.last + 1, 0)
+
+    /**
+     * Two times for one phrase ("from 2 to 6pm", "at 2 and 6pm"). In English
+     * the first drops its am/pm when both share it, as people say it;
+     * "midnight" and "noon" stay whole. Other locales speak 24h times, so
+     * both render in full.
+     */
+    private fun spokenTimePair(first: LocalTime, second: LocalTime): Pair<String, String> {
+        val named = { t: LocalTime -> t.minute == 0 && (t.hour == 0 || t.hour == 12) }
+        if (locale.language != "en" || named(first) || named(second) || (first.hour < 12) != (second.hour < 12)) {
+            return spokenTime(first) to spokenTime(second)
+        }
+        val h12 = ((first.hour + 11) % 12) + 1
+        val bare = if (first.minute == 0) h12.toString() else String.format(Locale.ROOT, "%d:%02d", h12, first.minute)
+        return bare to spokenTime(second)
     }
 
     /**
@@ -921,19 +980,19 @@ class InsightFormatter(
     // stray gap), and each locale picks its own side for it: " overnight"
     // after the noun, "밤새 " before it, none in ja / zh / th.
     //
-    // With Precipitation time = Peak hour, an evening peak gets its hour too
-    // ("Tonight, rain at 9pm, …") and a wet-all-evening one "all night",
-    // separated the same way the locale separates "overnight".
+    // With Precipitation time on, the evening rain gets its window too
+    // ("Tonight, rain from 7 to 9pm, …", see [precipWindowPhrase]), separated
+    // the same way the locale separates "overnight".
     private fun eveningRainQualifier(extras: EveningEventExtrasClause): String {
         val time = extras.rainTime ?: return ""
         val overnight = resources.getString(R.string.insight_precip_overnight)
-        val peakHour = precipTimeFormat == PrecipTimeFormat.PEAK_HOUR
-        val phrase = when {
-            peakHour && extras.rainWholePeriod -> resources.getString(R.string.insight_precip_all_night)
-            time.hour in OVERNIGHT_HOURS -> return overnight
-            peakHour && extras.rainHourKnown && !extras.allDay -> resources.getString(R.string.insight_precip_at_time, spokenTime(time))
-            else -> return ""
+        if (precipTimeFormat != PrecipTimeFormat.WINDOW) {
+            return if (time.hour in OVERNIGHT_HOURS) overnight else ""
         }
+        val phrase = precipWindowPhrase(
+            extras.rainSpells, time, extras.rainHourKnown, extras.rainWholePeriod, ForecastPeriod.TONIGHT,
+        ) ?: return ""
+        if (phrase == overnight.trim()) return overnight
         return when {
             overnight.startsWith(" ") -> " $phrase"
             overnight.endsWith(" ") -> "$phrase "

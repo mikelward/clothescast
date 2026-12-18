@@ -1,7 +1,7 @@
 ---
 trigger: always_on
 alwaysApply: true
-last_modified: 2026-12-10
+last_modified: 2026-12-18
 ---
 
 # ClothesCast
@@ -26,8 +26,13 @@ Shared by every mikelward repo and the user-level agent config; canonical in mik
 ### Talking to the user
 
 - **Questions**. One at a time; wait for the answer.
-- **Messages**. Send one only for a question, a blocker, something to act on, or a change
-  of plan. No progress reports or narrating events.
+- **Before editing**. Before your first edit, git write, or PR for a request (including
+  after a resume), output a 1–3 line summary of the concrete changes you're about to make,
+  then proceed without waiting for confirmation.
+- **Mistakes**. Don't apologize; state what prevents it from happening again.
+- **Messages**. Beyond that pre-edit summary, send a message only for a question, a
+  blocker, something to act on, or a change of plan. No progress reports or narrating
+  steps.
 - **Claude Code**. It reliably shows only a turn's last message; put everything there.
 - **Replies**. Short, key point first, ending with open PR links and any pending
   question.
@@ -158,6 +163,8 @@ Shared by every mikelward repo and the user-level agent config; canonical in mik
   nothing else changed — then one bullet) and anything the range added then undid. Range
   above, one line below naming what was omitted.
 - **UI**. 4dp grid, symmetric, concise copy, standard Material icons.
+- **Screenshots**. Every UI change includes screenshots of the changed UI in both chat and
+  the PR comments.
 - **Weather**. Use feels-like temperature. One chance-of-rain number drives every rain
   surface; snow never calls for rain gear.
 - **Layers**. `:core:domain` stays pure Kotlin; `:app` owns Android and the Gemini model.

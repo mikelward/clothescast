@@ -24,14 +24,14 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
 /**
- * A back swipe peeks at the page underneath instead of scrubbing the pop slide
- * (`NavTransitions`): mid-swipe, the page being left is shrunk and the one it
- * returns to is already on screen beneath it.
+ * A back swipe draws the same close as the back button (`NavTransitions`):
+ * mid-swipe, the page being left has slid a little toward the end at full
+ * size, and the one it returns to is already on screen beneath it.
  *
  * Driven through the activity's real `OnBackPressedDispatcher`, which is what
  * the platform feeds a predictive-back gesture into, so the NavHost's own
  * handler seeks its transition exactly as it does on a device. Robolectric
- * can't show what the peek looks like; a device check owns that.
+ * can't show what the swipe looks like; a device check owns that.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [33])
@@ -70,8 +70,10 @@ class PredictiveBackTransitionTest {
 
     private fun subWidth() = composeRule.onNodeWithTag(SUB).getBoundsInRoot().width.value
 
+    private fun subLeft() = composeRule.onNodeWithTag(SUB).getBoundsInRoot().left.value
+
     @Test
-    fun `mid-swipe the page shrinks and the one beneath shows`() {
+    fun `mid-swipe the page slides a little at full size and the one beneath shows`() {
         setUp()
         val full = subWidth()
 
@@ -81,27 +83,12 @@ class PredictiveBackTransitionTest {
         }
         composeRule.waitForIdle()
 
-        // Shrunk toward the peek scale, not slid away at full size.
-        subWidth() shouldBeLessThan full
-        subWidth() shouldBeGreaterThan full * PREDICTIVE_BACK_SCALE - 1f
-        // The page being returned to is already there to peek at.
+        // Not shrunk, and moved toward the end by no more than the short slide.
+        subWidth() shouldBe full
+        subLeft() shouldBeGreaterThan 0f
+        subLeft() shouldBeLessThan full / PAGE_SLIDE_PARTS + 1f
+        // The page being returned to is already there.
         composeRule.onNodeWithTag(ROOT).assertExists()
-    }
-
-    @Test
-    fun `a long drag holds the page at the peek rather than taking it away`() {
-        setUp()
-        val full = subWidth()
-
-        composeRule.runOnUiThread {
-            dispatcher.dispatchOnBackStarted(swipe(0f))
-            dispatcher.dispatchOnBackProgressed(swipe(0.95f))
-        }
-        composeRule.waitForIdle()
-
-        // Still the page, still on screen, shrunk no further than the peek.
-        subWidth() shouldBeGreaterThan full * PREDICTIVE_BACK_SCALE - 1f
-        composeRule.onNodeWithTag(SUB).assertExists()
     }
 
     @Test
@@ -132,6 +119,24 @@ class PredictiveBackTransitionTest {
         }
         composeRule.waitForIdle()
 
+        composeRule.onNodeWithTag(SUB).assertDoesNotExist()
+        composeRule.onNodeWithTag(ROOT).assertExists()
+    }
+
+    @Test
+    fun `the back button closes the page in the short slide, not the 700 ms default`() {
+        setUp()
+        composeRule.mainClock.autoAdvance = false
+
+        composeRule.runOnUiThread { nav.popBackStack() }
+        composeRule.mainClock.advanceTimeByFrame()
+        // Mid-close both pages are on screen.
+        composeRule.mainClock.advanceTimeBy(PAGE_CLOSE_MILLIS / 2L)
+        composeRule.onNodeWithTag(SUB).assertExists()
+        composeRule.onNodeWithTag(ROOT).assertExists()
+
+        // A few frames' slack for the clock's frame rounding.
+        composeRule.mainClock.advanceTimeBy(PAGE_CLOSE_MILLIS / 2L + 100L)
         composeRule.onNodeWithTag(SUB).assertDoesNotExist()
         composeRule.onNodeWithTag(ROOT).assertExists()
     }

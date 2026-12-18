@@ -1574,4 +1574,14 @@ label localizes.
     <string name="settings_format_precip_time_label">降水时间</string>
     <string name="settings_format_precip_time_none">关闭</string>
     <string name="settings_format_precip_time_on">开启</string>
+    <string name="settings_sync_title">同步设置</string>
+    <string name="settings_sync_off">让每台设备上的单位、格式和穿衣规则保持一致</string>
+    <string name="settings_sync_syncing">正在同步…</string>
+    <string name="settings_sync_synced">已于 %1$s 同步</string>
+    <string name="settings_sync_newer_device">请更新 ClothesCast 以与其他设备同步</string>
+    <string name="settings_sync_offline">无法连接同步服务器</string>
+    <string name="settings_sync_sign_in">请重新登录以同步</string>
+    <string name="settings_sync_not_saved">无法保存此设置</string>
+    <string name="settings_sync_failed">无法同步，稍后将重试</string>
+    <string name="settings_sync_on">开启</string>
 </resources>

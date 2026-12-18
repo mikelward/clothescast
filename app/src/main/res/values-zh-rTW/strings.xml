@@ -1589,4 +1589,14 @@ label localises.
     <string name="settings_format_precip_time_label">降雨時間</string>
     <string name="settings_format_precip_time_none">關閉</string>
     <string name="settings_format_precip_time_on">開啟</string>
+    <string name="settings_sync_title">同步設定</string>
+    <string name="settings_sync_off">讓每部裝置上的單位、格式和穿搭規則保持一致</string>
+    <string name="settings_sync_syncing">正在同步…</string>
+    <string name="settings_sync_synced">已於 %1$s 同步</string>
+    <string name="settings_sync_newer_device">請更新 ClothesCast 以便與其他裝置同步</string>
+    <string name="settings_sync_offline">無法連線至同步伺服器</string>
+    <string name="settings_sync_sign_in">請重新登入以同步</string>
+    <string name="settings_sync_not_saved">無法儲存這項設定</string>
+    <string name="settings_sync_failed">無法同步，稍後會再試一次</string>
+    <string name="settings_sync_on">開啟</string>
 </resources>

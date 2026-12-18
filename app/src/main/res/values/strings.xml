@@ -2199,4 +2199,16 @@
         <item quantity="one">%d more alert</item>
         <item quantity="other">%d more alerts</item>
     </plurals>
+    <!-- Settings sync's switch, under the signed-in Google account. -->
+    <string name="settings_sync_title">Sync settings</string>
+    <string name="settings_sync_off">Keep units, formats and clothing rules the same on each device</string>
+    <string name="settings_sync_on">On</string>
+    <string name="settings_sync_syncing">Syncing…</string>
+    <!-- %1$s: the time of day, e.g. 2:15 PM. -->
+    <string name="settings_sync_synced">Synced at %1$s</string>
+    <string name="settings_sync_newer_device">Update ClothesCast to sync with your other devices</string>
+    <string name="settings_sync_offline">Couldn\'t reach the sync server</string>
+    <string name="settings_sync_sign_in">Sign in again to sync</string>
+    <string name="settings_sync_not_saved">Couldn\'t save this setting</string>
+    <string name="settings_sync_failed">Couldn\'t sync. Trying again later</string>
 </resources>

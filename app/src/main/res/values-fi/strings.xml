@@ -1432,4 +1432,14 @@ displayed label localizes.
     <string name="settings_format_precip_time_label">Sateen ajankohta</string>
     <string name="settings_format_precip_time_none">Pois</string>
     <string name="settings_format_precip_time_on">Päällä</string>
+    <string name="settings_sync_title">Synkronoi asetukset</string>
+    <string name="settings_sync_off">Pidä yksiköt, muodot ja vaatesäännöt samoina kaikilla laitteilla</string>
+    <string name="settings_sync_syncing">Synkronoidaan…</string>
+    <string name="settings_sync_synced">Synkronoitu klo %1$s</string>
+    <string name="settings_sync_newer_device">Päivitä ClothesCast synkronoidaksesi muiden laitteidesi kanssa</string>
+    <string name="settings_sync_offline">Synkronointipalvelimeen ei saatu yhteyttä</string>
+    <string name="settings_sync_sign_in">Kirjaudu uudelleen synkronoidaksesi</string>
+    <string name="settings_sync_not_saved">Asetusta ei voitu tallentaa</string>
+    <string name="settings_sync_failed">Synkronointi epäonnistui. Yritetään myöhemmin uudelleen</string>
+    <string name="settings_sync_on">Päällä</string>
 </resources>

@@ -8,7 +8,10 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
+import app.clothescast.core.data.sync.FirestoreAuth
+import app.clothescast.core.data.sync.FirestoreAuthResult
 import app.clothescast.diag.DiagLog
+import com.google.firebase.FirebaseNetworkException
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.auth.AuthCredential
@@ -53,6 +56,17 @@ class GoogleAccount(
     private val auth: () -> FirebaseAuth = { FirebaseAuth.getInstance() },
     private val credentialManager: (Context) -> CredentialManager = { CredentialManager.create(it) },
 ) {
+    /**
+     * Deletes what the account keeps beyond Firebase Auth (synced settings) while its ID token still
+     * works; false stops the account delete, so it never leaves data behind. Set once at startup.
+     */
+    @Volatile
+    var deleteAccountData: suspend () -> Boolean = { true }
+
+    /** Runs when an account delete ends, however it ended. Set once at startup. */
+    @Volatile
+    var afterDeleteAccount: () -> Unit = {}
+
     val available: Boolean
         get() = !webClientId.isNullOrBlank() && firebaseAvailable()
 
@@ -69,6 +83,34 @@ class GoogleAccount(
 
     /** Read at the moment of use (the worker), not cached from [account]. */
     fun isSignedIn(): Boolean = available && googleAccountOf(auth().currentUser) != null
+
+    /**
+     * The signed-in Google user's Firestore credentials for settings sync: the project, the uid and
+     * a fresh ID token ([forceRefresh] to skip the cached one). Never logs the uid or the token.
+     */
+    suspend fun firestoreAuth(forceRefresh: Boolean = false): FirestoreAuthResult {
+        if (!available) return FirestoreAuthResult.SignedOut
+        val firebaseAuth = auth()
+        val user = firebaseAuth.currentUser
+        if (googleAccountOf(user) == null || user == null) return FirestoreAuthResult.SignedOut
+        val projectId = firebaseAuth.app.options.projectId ?: run {
+            DiagLog.w(TAG, "Firebase has no project id; settings sync unavailable")
+            return FirestoreAuthResult.Failed(offline = false)
+        }
+        return try {
+            val token = user.getIdToken(forceRefresh).await().token
+                ?: return FirestoreAuthResult.Failed(offline = false)
+            FirestoreAuthResult.Ok(FirestoreAuth(projectId, user.uid, token))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: FirebaseNetworkException) {
+            DiagLog.w(TAG, e, "ID token for settings sync: offline")
+            FirestoreAuthResult.Failed(offline = true)
+        } catch (e: Exception) {
+            DiagLog.w(TAG, e, "ID token for settings sync failed")
+            FirestoreAuthResult.Failed(offline = false)
+        }
+    }
 
     /**
      * Shows the Sign in with Google sheet and signs Firebase in with the
@@ -108,6 +150,10 @@ class GoogleAccount(
     suspend fun deleteAccount(activityContext: Context): GoogleAccountResult {
         val user = auth().currentUser ?: return GoogleAccountResult.Success
         return try {
+            if (!deleteAccountData()) {
+                DiagLog.w(TAG, "Account delete stopped: synced settings not deleted")
+                return GoogleAccountResult.Failed
+            }
             try {
                 user.delete().await()
             } catch (e: FirebaseAuthRecentLoginRequiredException) {
@@ -126,6 +172,8 @@ class GoogleAccount(
         } catch (e: Exception) {
             DiagLog.w(TAG, e, "Account delete failed")
             GoogleAccountResult.Failed
+        } finally {
+            afterDeleteAccount()
         }
     }
 

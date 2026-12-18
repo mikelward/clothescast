@@ -13,6 +13,16 @@ Code TODOs in source files are linked from here when they exist.
 - [x] **Pick a stable product name.** Settled on "ClothesCast" (user-visible
       strings, icon, and applicationId all updated to `app.clothescast`).
 
+- [ ] **Settings sync: Play Data safety and rules.** Before the release
+      with settings sync (docs/settings-sync.md) rolls out: deploy
+      `firestore.rules` (`make deploy PROJECT=clothescast-ecce9`) and declare
+      "App info and performance → Other app-generated data" (or "App
+      activity → Other actions") as collected, optional, for app
+      functionality, stored, deletable, in the Data safety form.
+- [ ] **Shared sync library.** stopdash and ClothesCast now carry the same
+      sync engine (`Sync.kt`, `SyncRun.kt`, the Firestore client); extract it
+      to a `mikelward/*` library.
+
 ## Distribution
 
 - [x] **Firebase App Distribution — set up, then removed.** It shipped the

@@ -1417,4 +1417,14 @@ default English (matching values-pl / values-uk).
     <string name="settings_format_precip_time_label">Vreme padavina</string>
     <string name="settings_format_precip_time_none">Isključeno</string>
     <string name="settings_format_precip_time_on">Uključeno</string>
+    <string name="settings_sync_title">Sinhronizuj podešavanja</string>
+    <string name="settings_sync_off">Iste jedinice, formati i pravila oblačenja na svakom uređaju</string>
+    <string name="settings_sync_syncing">Sinhronizacija…</string>
+    <string name="settings_sync_synced">Sinhronizovano u %1$s</string>
+    <string name="settings_sync_newer_device">Ažurirajte ClothesCast da biste sinhronizovali sa drugim uređajima</string>
+    <string name="settings_sync_offline">Server za sinhronizaciju nije dostupan</string>
+    <string name="settings_sync_sign_in">Prijavite se ponovo za sinhronizaciju</string>
+    <string name="settings_sync_not_saved">Ovo podešavanje nije sačuvano</string>
+    <string name="settings_sync_failed">Sinhronizacija nije uspela. Ponovni pokušaj kasnije</string>
+    <string name="settings_sync_on">Uključeno</string>
 </resources>

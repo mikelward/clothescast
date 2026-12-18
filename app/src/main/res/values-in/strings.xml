@@ -1426,4 +1426,14 @@ to values/strings.xml (English).
     <string name="settings_format_precip_time_label">Waktu presipitasi</string>
     <string name="settings_format_precip_time_none">Nonaktif</string>
     <string name="settings_format_precip_time_on">Aktif</string>
+    <string name="settings_sync_title">Sinkronkan setelan</string>
+    <string name="settings_sync_off">Satuan, format, dan aturan pakaian tetap sama di setiap perangkat</string>
+    <string name="settings_sync_syncing">Menyinkronkan…</string>
+    <string name="settings_sync_synced">Disinkronkan pukul %1$s</string>
+    <string name="settings_sync_newer_device">Update ClothesCast untuk menyinkronkan dengan perangkat lain</string>
+    <string name="settings_sync_offline">Tidak dapat menjangkau server sinkronisasi</string>
+    <string name="settings_sync_sign_in">Login lagi untuk menyinkronkan</string>
+    <string name="settings_sync_not_saved">Tidak dapat menyimpan setelan ini</string>
+    <string name="settings_sync_failed">Tidak dapat menyinkronkan. Akan dicoba lagi nanti</string>
+    <string name="settings_sync_on">Aktif</string>
 </resources>

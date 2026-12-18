@@ -1454,4 +1454,14 @@ native names for all locales (e.g. "Tysk (Tyskland)", "Fransk (Frankrike)").
     <string name="settings_format_precip_time_label">Tidspunkt for nedbør</string>
     <string name="settings_format_precip_time_none">Av</string>
     <string name="settings_format_precip_time_on">På</string>
+    <string name="settings_sync_title">Synkroniser innstillinger</string>
+    <string name="settings_sync_off">Hold enheter, formater og klesregler like på alle enheter</string>
+    <string name="settings_sync_syncing">Synkroniserer…</string>
+    <string name="settings_sync_synced">Synkronisert kl. %1$s</string>
+    <string name="settings_sync_newer_device">Oppdater ClothesCast for å synkronisere med de andre enhetene dine</string>
+    <string name="settings_sync_offline">Fikk ikke kontakt med synkroniseringsserveren</string>
+    <string name="settings_sync_sign_in">Logg på igjen for å synkronisere</string>
+    <string name="settings_sync_not_saved">Kunne ikke lagre denne innstillingen</string>
+    <string name="settings_sync_failed">Kunne ikke synkronisere. Prøver igjen senere</string>
+    <string name="settings_sync_on">På</string>
 </resources>

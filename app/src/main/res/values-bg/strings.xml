@@ -1414,4 +1414,14 @@ What is NOT overridden, by design:
     <string name="settings_format_precip_time_label">Час на валежите</string>
     <string name="settings_format_precip_time_none">Изключено</string>
     <string name="settings_format_precip_time_on">Включено</string>
+    <string name="settings_sync_title">Синхронизиране на настройките</string>
+    <string name="settings_sync_off">Еднакви единици, формати и правила за облекло на всяко устройство</string>
+    <string name="settings_sync_syncing">Синхронизиране…</string>
+    <string name="settings_sync_synced">Синхронизирано в %1$s</string>
+    <string name="settings_sync_newer_device">Актуализирайте ClothesCast, за да синхронизирате с другите си устройства</string>
+    <string name="settings_sync_offline">Няма връзка със сървъра за синхронизиране</string>
+    <string name="settings_sync_sign_in">Влезте отново, за да синхронизирате</string>
+    <string name="settings_sync_not_saved">Настройката не можа да се запази</string>
+    <string name="settings_sync_failed">Синхронизирането не успя. Нов опит по-късно</string>
+    <string name="settings_sync_on">Включено</string>
 </resources>

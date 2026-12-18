@@ -1452,4 +1452,14 @@ What is NOT overridden, by design:
     <string name="settings_format_precip_time_label">Čas zrážok</string>
     <string name="settings_format_precip_time_none">Vypnuté</string>
     <string name="settings_format_precip_time_on">Zapnuté</string>
+    <string name="settings_sync_title">Synchronizovať nastavenia</string>
+    <string name="settings_sync_off">Rovnaké jednotky, formáty a pravidlá obliekania na každom zariadení</string>
+    <string name="settings_sync_syncing">Synchronizuje sa…</string>
+    <string name="settings_sync_synced">Synchronizované o %1$s</string>
+    <string name="settings_sync_newer_device">Aktualizujte ClothesCast na synchronizáciu s ostatnými zariadeniami</string>
+    <string name="settings_sync_offline">Synchronizačný server je nedostupný</string>
+    <string name="settings_sync_sign_in">Na synchronizáciu sa znova prihláste</string>
+    <string name="settings_sync_not_saved">Nastavenie sa nepodarilo uložiť</string>
+    <string name="settings_sync_failed">Synchronizácia zlyhala. Skúsi sa to znova neskôr</string>
+    <string name="settings_sync_on">Zapnuté</string>
 </resources>

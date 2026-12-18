@@ -1549,4 +1549,14 @@ zh-CN) is unchanged; only the displayed label localizes.
     <string name="settings_format_precip_time_label">Ώρα υετού</string>
     <string name="settings_format_precip_time_none">Ανενεργό</string>
     <string name="settings_format_precip_time_on">Ενεργό</string>
+    <string name="settings_sync_title">Συγχρονισμός ρυθμίσεων</string>
+    <string name="settings_sync_off">Ίδιες μονάδες, μορφές και κανόνες ένδυσης σε κάθε συσκευή</string>
+    <string name="settings_sync_syncing">Συγχρονισμός…</string>
+    <string name="settings_sync_synced">Συγχρονίστηκε στις %1$s</string>
+    <string name="settings_sync_newer_device">Ενημερώστε το ClothesCast για συγχρονισμό με τις άλλες συσκευές σας</string>
+    <string name="settings_sync_offline">Δεν ήταν δυνατή η σύνδεση με τον διακομιστή συγχρονισμού</string>
+    <string name="settings_sync_sign_in">Συνδεθείτε ξανά για συγχρονισμό</string>
+    <string name="settings_sync_not_saved">Δεν ήταν δυνατή η αποθήκευση της ρύθμισης</string>
+    <string name="settings_sync_failed">Ο συγχρονισμός απέτυχε. Νέα προσπάθεια αργότερα</string>
+    <string name="settings_sync_on">Ενεργό</string>
 </resources>

@@ -1497,4 +1497,14 @@ West Bengal vocabulary differences in a future PR.
     <string name="settings_format_precip_time_label">বৃষ্টিপাতের সময়</string>
     <string name="settings_format_precip_time_none">বন্ধ</string>
     <string name="settings_format_precip_time_on">চালু</string>
+    <string name="settings_sync_title">সেটিংস সিঙ্ক করুন</string>
+    <string name="settings_sync_off">প্রতিটি ডিভাইসে একক, ফরম্যাট ও পোশাকের নিয়ম একই রাখুন</string>
+    <string name="settings_sync_syncing">সিঙ্ক হচ্ছে…</string>
+    <string name="settings_sync_synced">%1$s-এ সিঙ্ক হয়েছে</string>
+    <string name="settings_sync_newer_device">অন্য ডিভাইসের সাথে সিঙ্ক করতে ClothesCast আপডেট করুন</string>
+    <string name="settings_sync_offline">সিঙ্ক সার্ভারে পৌঁছানো যায়নি</string>
+    <string name="settings_sync_sign_in">সিঙ্ক করতে আবার সাইন ইন করুন</string>
+    <string name="settings_sync_not_saved">এই সেটিং সংরক্ষণ করা যায়নি</string>
+    <string name="settings_sync_failed">সিঙ্ক করা যায়নি। পরে আবার চেষ্টা করা হবে</string>
+    <string name="settings_sync_on">চালু</string>
 </resources>

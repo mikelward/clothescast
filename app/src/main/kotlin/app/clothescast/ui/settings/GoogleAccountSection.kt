@@ -31,8 +31,8 @@ import kotlinx.coroutines.launch
 /**
  * Sign in with Google for the free Gemini voice (SPEC.md → "Accounts and
  * the developer-funded paths"). Signed out: why it's needed and the button.
- * Signed in: who, plus sign out and delete account (Play's account-deletion
- * requirement).
+ * Signed in: who, settings sync's switch, plus sign out and delete account
+ * (Play's account-deletion requirement).
  */
 @Composable
 internal fun GoogleAccountSection(
@@ -42,6 +42,7 @@ internal fun GoogleAccountSection(
     onSignIn: () -> Unit,
     onSignOut: () -> Unit,
     onDeleteAccount: () -> Unit,
+    syncSwitch: @Composable () -> Unit = { SettingsSyncSwitch(enabled = enabled) },
 ) {
     var confirmingDelete by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -63,6 +64,7 @@ internal fun GoogleAccountSection(
                     ?: stringResource(R.string.settings_google_signed_in),
                 style = MaterialTheme.typography.bodyMedium,
             )
+            syncSwitch()
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = onSignOut, enabled = enabled) {
                     Text(stringResource(R.string.settings_google_sign_out))

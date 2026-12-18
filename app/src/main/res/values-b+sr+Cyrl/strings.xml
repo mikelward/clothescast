@@ -1405,4 +1405,14 @@ surfaces.
     <string name="settings_format_precip_time_label">Време падавина</string>
     <string name="settings_format_precip_time_none">Искључено</string>
     <string name="settings_format_precip_time_on">Укључено</string>
+    <string name="settings_sync_title">Синхронизуј подешавања</string>
+    <string name="settings_sync_off">Исте јединице, формати и правила облачења на сваком уређају</string>
+    <string name="settings_sync_syncing">Синхронизација…</string>
+    <string name="settings_sync_synced">Синхронизовано у %1$s</string>
+    <string name="settings_sync_newer_device">Ажурирајте ClothesCast да бисте синхронизовали са другим уређајима</string>
+    <string name="settings_sync_offline">Сервер за синхронизацију није доступан</string>
+    <string name="settings_sync_sign_in">Пријавите се поново за синхронизацију</string>
+    <string name="settings_sync_not_saved">Ово подешавање није сачувано</string>
+    <string name="settings_sync_failed">Синхронизација није успела. Поновни покушај касније</string>
+    <string name="settings_sync_on">Укључено</string>
 </resources>

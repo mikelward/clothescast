@@ -19,17 +19,14 @@ import androidx.navigation.toRoute
 import androidx.work.WorkManager
 import app.clothescast.ClothesCastApplication
 import app.clothescast.MainActivity
-import app.clothescast.alerts.WeatherAlertsScheduler
 import app.clothescast.alerts.insightAlerts
 import app.clothescast.alerts.withAlerts
 import app.clothescast.calendar.resolveHolidayTheme
 import app.clothescast.cast.castCurrentInsight
 import app.clothescast.core.data.weather.GoogleWeatherProbe
 import app.clothescast.core.domain.model.ForecastPeriod
-import app.clothescast.diag.DiagLog
 import app.clothescast.core.domain.model.OutfitSuggestion
 import app.clothescast.insight.InsightFormatter
-import app.clothescast.locale.AppLocale
 import app.clothescast.location.LocationResolver
 import app.clothescast.ui.LocalNavigateToAbout
 import app.clothescast.ui.garment.outfitCardHeader
@@ -62,9 +59,7 @@ import app.clothescast.ui.settings.VoicePage
 import app.clothescast.ui.today.TodayScreen
 import app.clothescast.ui.today.TodayViewModel
 import app.clothescast.work.FetchAndNotifyWorker
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.serializer
@@ -359,15 +354,7 @@ private fun settingsViewModelFactory(app: ClothesCastApplication) =
         cancelAlarm = app.dailyAlarmScheduler::cancel,
         geocodingClient = app.geocodingClient,
         voiceEnumerator = app.androidTtsVoiceEnumerator,
-        applyAppLocale = { region ->
-            AppLocale.apply(app, region)
-            // API 31/32 has no LocaleManager to recreate automatically, so the
-            // visible Activity is recreated by hand — resolved *at call time*
-            // (see the factory note above): the VM survives config changes, so
-            // a captured Activity would be the destroyed pre-rotation instance,
-            // whose recreate() is a no-op and the new locale wouldn't show.
-            app.currentResumedActivity()?.recreate()
-        },
+        applyAppLocale = app::applyRegion,
         refreshLocationCache = {
             FetchAndNotifyWorker.enqueueLocationCacheRefresh(app)
         },
@@ -495,23 +482,5 @@ private fun settingsViewModelFactory(app: ClothesCastApplication) =
         },
         weatherAlertsStatus = app.weatherAlertsStore.state,
         alertsCoverage = { app.alertsCoverage() },
-        weatherAlertsChanged = { enabled ->
-            WeatherAlertsScheduler.sync(app, enabled)
-            if (enabled) {
-                WeatherAlertsScheduler.refreshOnScreen(app)
-            } else {
-                // Off: forget the alerts and clear the shade now, not at the
-                // next periodic run (which no longer comes).
-                app.applicationScope.launch {
-                    try {
-                        app.weatherAlertsRefresher.turnedOff()
-                    } catch (c: CancellationException) {
-                        throw c
-                    } catch (e: Exception) {
-                        // The next app start clears them (MainActivity.onStart).
-                        DiagLog.w("Settings", e, "Clearing weather alerts failed")
-                    }
-                }
-            }
-        },
+        weatherAlertsChanged = app::weatherAlertsChanged,
     )

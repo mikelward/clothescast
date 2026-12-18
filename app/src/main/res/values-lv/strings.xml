@@ -1372,4 +1372,14 @@ informal "tu"-form throughout ("Apģērb …", "Paņem … līdzi").
     <string name="settings_format_precip_time_label">Nokrišņu laiks</string>
     <string name="settings_format_precip_time_none">Izslēgts</string>
     <string name="settings_format_precip_time_on">Ieslēgts</string>
+    <string name="settings_sync_title">Sinhronizēt iestatījumus</string>
+    <string name="settings_sync_off">Vienādas mērvienības, formāti un apģērba noteikumi katrā ierīcē</string>
+    <string name="settings_sync_syncing">Sinhronizē…</string>
+    <string name="settings_sync_synced">Sinhronizēts plkst. %1$s</string>
+    <string name="settings_sync_newer_device">Atjauniniet ClothesCast, lai sinhronizētu ar citām ierīcēm</string>
+    <string name="settings_sync_offline">Neizdevās sasniegt sinhronizācijas serveri</string>
+    <string name="settings_sync_sign_in">Pierakstieties vēlreiz, lai sinhronizētu</string>
+    <string name="settings_sync_not_saved">Šo iestatījumu neizdevās saglabāt</string>
+    <string name="settings_sync_failed">Neizdevās sinhronizēt. Mēģinās vēlāk</string>
+    <string name="settings_sync_on">Ieslēgts</string>
 </resources>

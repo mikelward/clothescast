@@ -1496,4 +1496,14 @@ spousal register), matching the existing insight prose ("Ponesi …",
     <string name="settings_format_precip_time_label">Vrijeme oborina</string>
     <string name="settings_format_precip_time_none">Isključeno</string>
     <string name="settings_format_precip_time_on">Uključeno</string>
+    <string name="settings_sync_title">Sinkroniziraj postavke</string>
+    <string name="settings_sync_off">Iste jedinice, formati i pravila odijevanja na svakom uređaju</string>
+    <string name="settings_sync_syncing">Sinkronizacija…</string>
+    <string name="settings_sync_synced">Sinkronizirano u %1$s</string>
+    <string name="settings_sync_newer_device">Ažurirajte ClothesCast za sinkronizaciju s drugim uređajima</string>
+    <string name="settings_sync_offline">Poslužitelj za sinkronizaciju nije dostupan</string>
+    <string name="settings_sync_sign_in">Ponovno se prijavite za sinkronizaciju</string>
+    <string name="settings_sync_not_saved">Postavka nije spremljena</string>
+    <string name="settings_sync_failed">Sinkronizacija nije uspjela. Pokušat će se kasnije</string>
+    <string name="settings_sync_on">Uključeno</string>
 </resources>

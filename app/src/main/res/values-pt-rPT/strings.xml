@@ -1558,4 +1558,14 @@ they diverge from BR ("Polonês" → "Polaco", "Holandês" →
     <string name="settings_format_precip_time_label">Hora da precipitação</string>
     <string name="settings_format_precip_time_none">Inativo</string>
     <string name="settings_format_precip_time_on">Ativo</string>
+    <string name="settings_sync_title">Sincronizar definições</string>
+    <string name="settings_sync_off">Manter unidades, formatos e regras de vestuário iguais em cada dispositivo</string>
+    <string name="settings_sync_syncing">A sincronizar…</string>
+    <string name="settings_sync_synced">Sincronizado às %1$s</string>
+    <string name="settings_sync_newer_device">Atualize o ClothesCast para sincronizar com os seus outros dispositivos</string>
+    <string name="settings_sync_offline">Não foi possível contactar o servidor de sincronização</string>
+    <string name="settings_sync_sign_in">Inicie sessão novamente para sincronizar</string>
+    <string name="settings_sync_not_saved">Não foi possível guardar esta definição</string>
+    <string name="settings_sync_failed">Não foi possível sincronizar. Nova tentativa mais tarde</string>
+    <string name="settings_sync_on">Ativo</string>
 </resources>

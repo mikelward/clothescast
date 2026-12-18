@@ -1433,4 +1433,14 @@ vs "kemungkinan", "padam" vs "hapus").
     <string name="settings_format_precip_time_label">Masa hujan</string>
     <string name="settings_format_precip_time_none">Padam</string>
     <string name="settings_format_precip_time_on">Hidup</string>
+    <string name="settings_sync_title">Segerakkan tetapan</string>
+    <string name="settings_sync_off">Kekalkan unit, format dan peraturan pakaian yang sama pada setiap peranti</string>
+    <string name="settings_sync_syncing">Menyegerak…</string>
+    <string name="settings_sync_synced">Disegerakkan pada %1$s</string>
+    <string name="settings_sync_newer_device">Kemas kini ClothesCast untuk menyegerak dengan peranti lain anda</string>
+    <string name="settings_sync_offline">Tidak dapat mencapai pelayan penyegerakan</string>
+    <string name="settings_sync_sign_in">Log masuk semula untuk menyegerak</string>
+    <string name="settings_sync_not_saved">Tidak dapat menyimpan tetapan ini</string>
+    <string name="settings_sync_failed">Tidak dapat menyegerak. Akan dicuba lagi kemudian</string>
+    <string name="settings_sync_on">Hidup</string>
 </resources>

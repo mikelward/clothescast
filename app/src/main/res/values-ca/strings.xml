@@ -1370,4 +1370,14 @@ the in-app clock is digit-driven and reads consistently across locales.
     <string name="settings_format_precip_time_label">Hora de la precipitació</string>
     <string name="settings_format_precip_time_none">Desactivat</string>
     <string name="settings_format_precip_time_on">Activat</string>
+    <string name="settings_sync_title">Sincronitza la configuració</string>
+    <string name="settings_sync_off">Mantén les unitats, els formats i les regles de roba iguals a cada dispositiu</string>
+    <string name="settings_sync_syncing">S\'està sincronitzant…</string>
+    <string name="settings_sync_synced">Sincronitzat a les %1$s</string>
+    <string name="settings_sync_newer_device">Actualitza ClothesCast per sincronitzar amb els altres dispositius</string>
+    <string name="settings_sync_offline">No s\'ha pogut connectar amb el servidor de sincronització</string>
+    <string name="settings_sync_sign_in">Torna a iniciar la sessió per sincronitzar</string>
+    <string name="settings_sync_not_saved">No s\'ha pogut desar aquesta opció</string>
+    <string name="settings_sync_failed">No s\'ha pogut sincronitzar. Es tornarà a provar més tard</string>
+    <string name="settings_sync_on">Activat</string>
 </resources>

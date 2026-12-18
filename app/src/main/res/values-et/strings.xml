@@ -1369,4 +1369,14 @@ Tone is informal "sina"-form throughout ("Pane … selga", "Võta … kaasa",
     <string name="settings_format_precip_time_label">Sademete aeg</string>
     <string name="settings_format_precip_time_none">Väljas</string>
     <string name="settings_format_precip_time_on">Sees</string>
+    <string name="settings_sync_title">Sünkrooni seaded</string>
+    <string name="settings_sync_off">Hoia ühikud, vormingud ja riietusreeglid igas seadmes samad</string>
+    <string name="settings_sync_syncing">Sünkroonimine…</string>
+    <string name="settings_sync_synced">Sünkroonitud kell %1$s</string>
+    <string name="settings_sync_newer_device">Teiste seadmetega sünkroonimiseks värskenda ClothesCasti</string>
+    <string name="settings_sync_offline">Sünkroonimisserveriga ei saanud ühendust</string>
+    <string name="settings_sync_sign_in">Sünkroonimiseks logi uuesti sisse</string>
+    <string name="settings_sync_not_saved">Seadet ei saanud salvestada</string>
+    <string name="settings_sync_failed">Sünkroonimine ebaõnnestus. Proovitakse hiljem uuesti</string>
+    <string name="settings_sync_on">Sees</string>
 </resources>

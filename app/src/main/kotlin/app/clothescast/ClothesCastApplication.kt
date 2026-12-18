@@ -1,6 +1,7 @@
 package app.clothescast
 
 import android.app.Activity
+import androidx.annotation.MainThread
 import android.app.Application
 import android.content.Context
 import android.os.Bundle
@@ -27,6 +28,7 @@ import app.clothescast.core.data.weather.ServedAlertsClient
 import app.clothescast.core.data.weather.ZonedHourlySeries
 import app.clothescast.core.domain.model.ForecastModel
 import app.clothescast.core.domain.model.ForecastPeriod
+import app.clothescast.core.domain.model.Region
 import app.clothescast.core.domain.model.Location
 import app.clothescast.core.domain.model.effectiveForecastModels
 import app.clothescast.core.domain.repository.CachingWeatherRepository
@@ -45,6 +47,7 @@ import app.clothescast.data.InsightCache
 import app.clothescast.data.SecureKeyStore
 import app.clothescast.data.SettingsRepository
 import app.clothescast.diag.DiagLog
+import app.clothescast.sync.SettingsSync
 import app.clothescast.diag.logRecentProcessExits
 import app.clothescast.notification.WeatherAlertNotifier
 import app.clothescast.work.FetchAndNotifyWorker
@@ -602,6 +605,42 @@ class ClothesCastApplication : Application() {
     fun currentResumedActivity(): Activity? = resumedActivity?.get()
 
     /**
+     * A new region takes effect: the app's locale, and the visible Activity recreated in it, as API 31/32
+     * has no LocaleManager to recreate it. On the main thread. Settings calls it before saving the region,
+     * and settings sync after taking one in from another device.
+     */
+    @MainThread
+    fun applyRegion(region: Region) {
+        AppLocale.apply(this, region)
+        // Resolved at call time: a captured Activity could be a destroyed pre-rotation instance, whose
+        // recreate() is a no-op.
+        currentResumedActivity()?.recreate()
+    }
+
+    /**
+     * Weather alerts were turned on or off, from Settings or by settings sync: the hourly check starts or
+     * stops, and turning them off forgets the alerts and clears the shade now rather than at a next
+     * periodic run that no longer comes.
+     */
+    fun weatherAlertsChanged(enabled: Boolean) {
+        WeatherAlertsScheduler.sync(this, enabled)
+        if (enabled) {
+            WeatherAlertsScheduler.refreshOnScreen(this)
+        } else {
+            applicationScope.launch {
+                try {
+                    weatherAlertsRefresher.turnedOff()
+                } catch (c: CancellationException) {
+                    throw c
+                } catch (e: Exception) {
+                    // The next app start clears them (MainActivity.onStart).
+                    DiagLog.w(TAG, e, "Clearing weather alerts failed")
+                }
+            }
+        }
+    }
+
+    /**
      * Resolves the Google forecaster's contribution to one consensus blend.
      *
      * The full 7-day walk ([GoogleWeatherModelClient.EXTENDED_HOURS]) is
@@ -664,7 +703,9 @@ class ClothesCastApplication : Application() {
                 if (resumedActivity?.get() === activity) resumedActivity = null
             }
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
-            override fun onActivityStarted(activity: Activity) {}
+            override fun onActivityStarted(activity: Activity) {
+                SettingsSync.onForeground(this@ClothesCastApplication, applicationScope)
+            }
             override fun onActivityStopped(activity: Activity) {}
             override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
             override fun onActivityDestroyed(activity: Activity) {}
@@ -676,6 +717,9 @@ class ClothesCastApplication : Application() {
         applicationScope.launch(Dispatchers.IO) { logRecentProcessExits(this@ClothesCastApplication) }
         initAppCheck()
         googleAccount.start()
+        googleAccount.deleteAccountData = { SettingsSync.deleteRemoteData(this) }
+        googleAccount.afterDeleteAccount = { SettingsSync.resumeAfterAccountDeletion() }
+        SettingsSync.start(this, applicationScope)
         // Bridge the user's Privacy toggle to Firebase. No-ops on builds
         // assembled without google-services.json (CI). Crashlytics's own
         // UncaughtExceptionHandler is auto-installed by FirebaseInitProvider

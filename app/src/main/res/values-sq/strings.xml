@@ -1285,4 +1285,14 @@
     <string name="settings_format_precip_time_label">Ora e reshjeve</string>
     <string name="settings_format_precip_time_none">Joaktiv</string>
     <string name="settings_format_precip_time_on">Aktiv</string>
+    <string name="settings_sync_title">Sinkronizo cilësimet</string>
+    <string name="settings_sync_off">Të njëjtat njësi, formate dhe rregulla veshjeje në çdo pajisje</string>
+    <string name="settings_sync_syncing">Po sinkronizohet…</string>
+    <string name="settings_sync_synced">U sinkronizua në %1$s</string>
+    <string name="settings_sync_newer_device">Përditëso ClothesCast për të sinkronizuar me pajisjet e tjera</string>
+    <string name="settings_sync_offline">Serveri i sinkronizimit nuk u arrit</string>
+    <string name="settings_sync_sign_in">Identifikohu sërish për të sinkronizuar</string>
+    <string name="settings_sync_not_saved">Ky cilësim nuk u ruajt</string>
+    <string name="settings_sync_failed">Sinkronizimi dështoi. Do të provohet më vonë</string>
+    <string name="settings_sync_on">Aktiv</string>
 </resources>

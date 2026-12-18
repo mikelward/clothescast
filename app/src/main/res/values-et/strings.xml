@@ -1366,4 +1366,7 @@ Tone is informal "sina"-form throughout ("Pane … selga", "Võta … kaasa",
         <item quantity="one">Veel %d hoiatus</item>
         <item quantity="other">Veel %d hoiatust</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Sademete aeg</string>
+    <string name="settings_format_precip_time_none">Väljas</string>
+    <string name="settings_format_precip_time_on">Sees</string>
 </resources>

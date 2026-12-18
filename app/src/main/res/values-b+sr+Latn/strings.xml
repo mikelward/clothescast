@@ -1414,4 +1414,7 @@ default English (matching values-pl / values-uk).
         <item quantity="few">Još %d upozorenja</item>
         <item quantity="other">Još %d upozorenja</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Vreme padavina</string>
+    <string name="settings_format_precip_time_none">Isključeno</string>
+    <string name="settings_format_precip_time_on">Uključeno</string>
 </resources>

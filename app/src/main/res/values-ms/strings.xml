@@ -1430,4 +1430,7 @@ vs "kemungkinan", "padam" vs "hapus").
     <plurals name="weather_alert_more">
         <item quantity="other">%d amaran lagi</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Masa hujan</string>
+    <string name="settings_format_precip_time_none">Padam</string>
+    <string name="settings_format_precip_time_on">Hidup</string>
 </resources>

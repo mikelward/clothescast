@@ -1419,4 +1419,7 @@ locale (Angol (Egyesült Államok), Francia (Franciaország), Német
         <item quantity="one">%d további figyelmeztetés</item>
         <item quantity="other">%d további figyelmeztetés</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Csapadék időpontja</string>
+    <string name="settings_format_precip_time_none">Kikapcsolva</string>
+    <string name="settings_format_precip_time_on">Bekapcsolva</string>
 </resources>

@@ -1402,4 +1402,7 @@ surfaces.
         <item quantity="few">Још %d упозорења</item>
         <item quantity="other">Још %d упозорења</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Време падавина</string>
+    <string name="settings_format_precip_time_none">Искључено</string>
+    <string name="settings_format_precip_time_on">Укључено</string>
 </resources>

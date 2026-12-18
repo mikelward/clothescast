@@ -1494,4 +1494,7 @@ West Bengal vocabulary differences in a future PR.
         <item quantity="one">আরও %dটি সতর্কতা</item>
         <item quantity="other">আরও %dটি সতর্কতা</item>
     </plurals>
+    <string name="settings_format_precip_time_label">বৃষ্টিপাতের সময়</string>
+    <string name="settings_format_precip_time_none">বন্ধ</string>
+    <string name="settings_format_precip_time_on">চালু</string>
 </resources>

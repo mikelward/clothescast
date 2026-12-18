@@ -1474,4 +1474,7 @@ is unchanged; only the displayed label localizes.
         <item quantity="many">Jeszcze %d ostrzeżeń</item>
         <item quantity="other">Jeszcze %d ostrzeżenia</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Pora opadów</string>
+    <string name="settings_format_precip_time_none">Wyłączone</string>
+    <string name="settings_format_precip_time_on">Włączone</string>
 </resources>

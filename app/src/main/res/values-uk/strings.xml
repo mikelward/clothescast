@@ -1424,4 +1424,7 @@ only the displayed label localizes.
         <item quantity="many">Ще %d попереджень</item>
         <item quantity="other">Ще %d попередження</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Час опадів</string>
+    <string name="settings_format_precip_time_none">Вимкнено</string>
+    <string name="settings_format_precip_time_on">Увімкнено</string>
 </resources>

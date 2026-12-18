@@ -1423,4 +1423,7 @@ to values/strings.xml (English).
     <plurals name="weather_alert_more">
         <item quantity="other">%d peringatan lainnya</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Waktu presipitasi</string>
+    <string name="settings_format_precip_time_none">Nonaktif</string>
+    <string name="settings_format_precip_time_on">Aktif</string>
 </resources>

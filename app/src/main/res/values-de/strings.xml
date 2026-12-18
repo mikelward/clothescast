@@ -1577,4 +1577,7 @@ zh-CN) is unchanged; only the displayed label localizes.
         <item quantity="one">%d weitere Warnung</item>
         <item quantity="other">%d weitere Warnungen</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Niederschlagszeit</string>
+    <string name="settings_format_precip_time_none">Aus</string>
+    <string name="settings_format_precip_time_on">An</string>
 </resources>

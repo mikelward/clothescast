@@ -1586,4 +1586,7 @@ label localises.
     <plurals name="weather_alert_more">
         <item quantity="other">還有 %d 則特報</item>
     </plurals>
+    <string name="settings_format_precip_time_label">降雨時間</string>
+    <string name="settings_format_precip_time_none">關閉</string>
+    <string name="settings_format_precip_time_on">開啟</string>
 </resources>

@@ -1470,4 +1470,7 @@ the displayed label localizes.
         <item quantity="one">Nog %d waarschuwing</item>
         <item quantity="other">Nog %d waarschuwingen</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Tijdstip van neerslag</string>
+    <string name="settings_format_precip_time_none">Uit</string>
+    <string name="settings_format_precip_time_on">Aan</string>
 </resources>

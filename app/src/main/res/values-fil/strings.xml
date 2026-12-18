@@ -1477,4 +1477,7 @@ The rest of the UI falls through to values/strings.xml (English).
         <item quantity="one">%d pang babala</item>
         <item quantity="other">%d pang babala</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Oras ng ulan</string>
+    <string name="settings_format_precip_time_none">Off</string>
+    <string name="settings_format_precip_time_on">On</string>
 </resources>

@@ -1539,4 +1539,7 @@ zh-CN) is unchanged; only the displayed label localizes.
         <item quantity="many">Altre %d allerte</item>
         <item quantity="other">Altre %d allerte</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Ora delle precipitazioni</string>
+    <string name="settings_format_precip_time_none">Inattivo</string>
+    <string name="settings_format_precip_time_on">Attivo</string>
 </resources>

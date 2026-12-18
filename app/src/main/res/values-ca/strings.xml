@@ -1367,4 +1367,7 @@ the in-app clock is digit-driven and reads consistently across locales.
         <item quantity="many">%d avisos més</item>
         <item quantity="other">%d avisos més</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Hora de la precipitació</string>
+    <string name="settings_format_precip_time_none">Desactivat</string>
+    <string name="settings_format_precip_time_on">Activat</string>
 </resources>

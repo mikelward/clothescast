@@ -1393,4 +1393,14 @@ The rest of the UI falls through to values/strings.xml (English).
     <string name="settings_format_precip_time_label">የዝናብ ሰዓት</string>
     <string name="settings_format_precip_time_none">ጠፍቷል</string>
     <string name="settings_format_precip_time_on">ነቅቷል</string>
+    <string name="settings_sync_title">ቅንብሮችን አመሳስል</string>
+    <string name="settings_sync_off">አሃዶች፣ ቅርጸቶች እና የልብስ ደንቦች በእያንዳንዱ መሣሪያ ላይ አንድ አይነት ይሁኑ</string>
+    <string name="settings_sync_syncing">በማመሳሰል ላይ…</string>
+    <string name="settings_sync_synced">በ%1$s ተመሳስሏል</string>
+    <string name="settings_sync_newer_device">ከሌሎች መሣሪያዎችዎ ጋር ለማመሳሰል ClothesCastን ያዘምኑ</string>
+    <string name="settings_sync_offline">ከማመሳሰያ አገልጋዩ ጋር መገናኘት አልተቻለም</string>
+    <string name="settings_sync_sign_in">ለማመሳሰል እንደገና ይግቡ</string>
+    <string name="settings_sync_not_saved">ይህን ቅንብር ማስቀመጥ አልተቻለም</string>
+    <string name="settings_sync_failed">ማመሳሰል አልተቻለም። በኋላ እንደገና ይሞከራል</string>
+    <string name="settings_sync_on">ነቅቷል</string>
 </resources>

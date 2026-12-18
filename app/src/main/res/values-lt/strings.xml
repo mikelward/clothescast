@@ -1421,4 +1421,14 @@ What is NOT overridden, by design:
     <string name="settings_format_precip_time_label">Kritulių laikas</string>
     <string name="settings_format_precip_time_none">Išjungta</string>
     <string name="settings_format_precip_time_on">Įjungta</string>
+    <string name="settings_sync_title">Sinchronizuoti nustatymus</string>
+    <string name="settings_sync_off">Vienodi vienetai, formatai ir aprangos taisyklės kiekviename įrenginyje</string>
+    <string name="settings_sync_syncing">Sinchronizuojama…</string>
+    <string name="settings_sync_synced">Sinchronizuota %1$s</string>
+    <string name="settings_sync_newer_device">Atnaujinkite ClothesCast, kad sinchronizuotumėte su kitais įrenginiais</string>
+    <string name="settings_sync_offline">Nepavyko pasiekti sinchronizavimo serverio</string>
+    <string name="settings_sync_sign_in">Prisijunkite iš naujo, kad sinchronizuotumėte</string>
+    <string name="settings_sync_not_saved">Nepavyko išsaugoti šio nustatymo</string>
+    <string name="settings_sync_failed">Nepavyko sinchronizuoti. Bus bandoma vėliau</string>
+    <string name="settings_sync_on">Įjungta</string>
 </resources>

@@ -1429,4 +1429,14 @@ displayed label localizes.
     <string name="settings_format_precip_time_label">Yağış saati</string>
     <string name="settings_format_precip_time_none">Kapalı</string>
     <string name="settings_format_precip_time_on">Açık</string>
+    <string name="settings_sync_title">Ayarları senkronize et</string>
+    <string name="settings_sync_off">Birimler, biçimler ve kıyafet kuralları her cihazda aynı kalsın</string>
+    <string name="settings_sync_syncing">Senkronize ediliyor…</string>
+    <string name="settings_sync_synced">%1$s itibarıyla senkronize edildi</string>
+    <string name="settings_sync_newer_device">Diğer cihazlarınızla senkronize etmek için ClothesCast\'i güncelleyin</string>
+    <string name="settings_sync_offline">Senkronizasyon sunucusuna ulaşılamadı</string>
+    <string name="settings_sync_sign_in">Senkronize etmek için yeniden oturum açın</string>
+    <string name="settings_sync_not_saved">Bu ayar kaydedilemedi</string>
+    <string name="settings_sync_failed">Senkronize edilemedi. Daha sonra tekrar denenecek</string>
+    <string name="settings_sync_on">Açık</string>
 </resources>

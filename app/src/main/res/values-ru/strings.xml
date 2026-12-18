@@ -1483,4 +1483,14 @@ only the displayed label localizes.
     <string name="settings_format_precip_time_label">Время осадков</string>
     <string name="settings_format_precip_time_none">Выкл.</string>
     <string name="settings_format_precip_time_on">Вкл.</string>
+    <string name="settings_sync_title">Синхронизировать настройки</string>
+    <string name="settings_sync_off">Одинаковые единицы, форматы и правила одежды на всех устройствах</string>
+    <string name="settings_sync_syncing">Синхронизация…</string>
+    <string name="settings_sync_synced">Синхронизировано в %1$s</string>
+    <string name="settings_sync_newer_device">Обновите ClothesCast, чтобы синхронизировать с другими устройствами</string>
+    <string name="settings_sync_offline">Не удалось связаться с сервером синхронизации</string>
+    <string name="settings_sync_sign_in">Войдите снова для синхронизации</string>
+    <string name="settings_sync_not_saved">Не удалось сохранить настройку</string>
+    <string name="settings_sync_failed">Не удалось синхронизировать. Повторим позже</string>
+    <string name="settings_sync_on">Вкл.</string>
 </resources>

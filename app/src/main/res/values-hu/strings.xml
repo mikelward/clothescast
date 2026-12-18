@@ -1422,4 +1422,14 @@ locale (Angol (Egyesült Államok), Francia (Franciaország), Német
     <string name="settings_format_precip_time_label">Csapadék időpontja</string>
     <string name="settings_format_precip_time_none">Kikapcsolva</string>
     <string name="settings_format_precip_time_on">Bekapcsolva</string>
+    <string name="settings_sync_title">Beállítások szinkronizálása</string>
+    <string name="settings_sync_off">Azonos mértékegységek, formátumok és öltözködési szabályok minden eszközön</string>
+    <string name="settings_sync_syncing">Szinkronizálás…</string>
+    <string name="settings_sync_synced">Szinkronizálva: %1$s</string>
+    <string name="settings_sync_newer_device">Frissítsd a ClothesCastot a többi eszközzel való szinkronizáláshoz</string>
+    <string name="settings_sync_offline">A szinkronizálási szerver nem érhető el</string>
+    <string name="settings_sync_sign_in">Jelentkezz be újra a szinkronizáláshoz</string>
+    <string name="settings_sync_not_saved">A beállítást nem sikerült menteni</string>
+    <string name="settings_sync_failed">A szinkronizálás sikertelen. Később újrapróbálja</string>
+    <string name="settings_sync_on">Bekapcsolva</string>
 </resources>

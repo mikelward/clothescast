@@ -1963,7 +1963,7 @@ class SettingsRepository(
     }
 }
 
-private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(
+internal val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "settings",
     // Schedule migration runs first so it sees the true on-disk state — the
     // cast migration always writes its own sentinel, which would otherwise make

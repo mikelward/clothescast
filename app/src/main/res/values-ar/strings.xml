@@ -1432,4 +1432,14 @@ they work correctly in both the single-band and range templates.
     <string name="settings_format_precip_time_label">وقت الهطول</string>
     <string name="settings_format_precip_time_none">إيقاف</string>
     <string name="settings_format_precip_time_on">تشغيل</string>
+    <string name="settings_sync_title">مزامنة الإعدادات</string>
+    <string name="settings_sync_off">إبقاء الوحدات والتنسيقات وقواعد الملابس متطابقة على كل جهاز</string>
+    <string name="settings_sync_syncing">جارٍ المزامنة…</string>
+    <string name="settings_sync_synced">تمت المزامنة في %1$s</string>
+    <string name="settings_sync_newer_device">حدّث ClothesCast للمزامنة مع أجهزتك الأخرى</string>
+    <string name="settings_sync_offline">تعذّر الوصول إلى خادم المزامنة</string>
+    <string name="settings_sync_sign_in">سجّل الدخول مرة أخرى للمزامنة</string>
+    <string name="settings_sync_not_saved">تعذّر حفظ هذا الإعداد</string>
+    <string name="settings_sync_failed">تعذّرت المزامنة. ستتم المحاولة لاحقًا</string>
+    <string name="settings_sync_on">تشغيل</string>
 </resources>

@@ -1515,4 +1515,14 @@ zh-CN) is unchanged; only the displayed label localizes.
     <string name="settings_format_precip_time_label">Horário da precipitação</string>
     <string name="settings_format_precip_time_none">Desativado</string>
     <string name="settings_format_precip_time_on">Ativado</string>
+    <string name="settings_sync_title">Sincronizar configurações</string>
+    <string name="settings_sync_off">Manter unidades, formatos e regras de roupa iguais em cada dispositivo</string>
+    <string name="settings_sync_syncing">Sincronizando…</string>
+    <string name="settings_sync_synced">Sincronizado às %1$s</string>
+    <string name="settings_sync_newer_device">Atualize o ClothesCast para sincronizar com seus outros dispositivos</string>
+    <string name="settings_sync_offline">Não foi possível acessar o servidor de sincronização</string>
+    <string name="settings_sync_sign_in">Faça login de novo para sincronizar</string>
+    <string name="settings_sync_not_saved">Não foi possível salvar esta configuração</string>
+    <string name="settings_sync_failed">Não foi possível sincronizar. Nova tentativa mais tarde</string>
+    <string name="settings_sync_on">Ativado</string>
 </resources>

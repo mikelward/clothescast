@@ -1408,4 +1408,14 @@ surfaces fall back to default English (matching values-pl / values-uk).
     <string name="settings_format_precip_time_label">Ora precipitațiilor</string>
     <string name="settings_format_precip_time_none">Dezactivat</string>
     <string name="settings_format_precip_time_on">Activat</string>
+    <string name="settings_sync_title">Sincronizează setările</string>
+    <string name="settings_sync_off">Aceleași unități, formate și reguli vestimentare pe fiecare dispozitiv</string>
+    <string name="settings_sync_syncing">Se sincronizează…</string>
+    <string name="settings_sync_synced">Sincronizat la %1$s</string>
+    <string name="settings_sync_newer_device">Actualizează ClothesCast pentru a sincroniza cu celelalte dispozitive</string>
+    <string name="settings_sync_offline">Serverul de sincronizare nu a putut fi contactat</string>
+    <string name="settings_sync_sign_in">Conectează-te din nou pentru a sincroniza</string>
+    <string name="settings_sync_not_saved">Setarea nu a putut fi salvată</string>
+    <string name="settings_sync_failed">Sincronizarea nu a reușit. Se reîncearcă mai târziu</string>
+    <string name="settings_sync_on">Activat</string>
 </resources>

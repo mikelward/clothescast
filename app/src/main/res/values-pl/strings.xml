@@ -1477,4 +1477,14 @@ is unchanged; only the displayed label localizes.
     <string name="settings_format_precip_time_label">Pora opadów</string>
     <string name="settings_format_precip_time_none">Wyłączone</string>
     <string name="settings_format_precip_time_on">Włączone</string>
+    <string name="settings_sync_title">Synchronizuj ustawienia</string>
+    <string name="settings_sync_off">Te same jednostki, formaty i reguły ubioru na każdym urządzeniu</string>
+    <string name="settings_sync_syncing">Synchronizowanie…</string>
+    <string name="settings_sync_synced">Zsynchronizowano o %1$s</string>
+    <string name="settings_sync_newer_device">Zaktualizuj ClothesCast, aby synchronizować z innymi urządzeniami</string>
+    <string name="settings_sync_offline">Nie można połączyć się z serwerem synchronizacji</string>
+    <string name="settings_sync_sign_in">Zaloguj się ponownie, aby synchronizować</string>
+    <string name="settings_sync_not_saved">Nie udało się zapisać tego ustawienia</string>
+    <string name="settings_sync_failed">Nie udało się zsynchronizować. Ponowna próba później</string>
+    <string name="settings_sync_on">Włączone</string>
 </resources>

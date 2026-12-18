@@ -1438,4 +1438,14 @@ locale (Angličtina (USA), Francouzština (Francie), Němčina (Německo), …).
     <string name="settings_format_precip_time_label">Čas srážek</string>
     <string name="settings_format_precip_time_none">Vypnuto</string>
     <string name="settings_format_precip_time_on">Zapnuto</string>
+    <string name="settings_sync_title">Synchronizovat nastavení</string>
+    <string name="settings_sync_off">Stejné jednotky, formáty a pravidla oblékání na každém zařízení</string>
+    <string name="settings_sync_syncing">Synchronizace…</string>
+    <string name="settings_sync_synced">Synchronizováno v %1$s</string>
+    <string name="settings_sync_newer_device">Aktualizujte ClothesCast pro synchronizaci s ostatními zařízeními</string>
+    <string name="settings_sync_offline">Synchronizační server je nedostupný</string>
+    <string name="settings_sync_sign_in">Pro synchronizaci se znovu přihlaste</string>
+    <string name="settings_sync_not_saved">Nastavení se nepodařilo uložit</string>
+    <string name="settings_sync_failed">Synchronizace se nezdařila. Zkusí se to znovu později</string>
+    <string name="settings_sync_on">Zapnuto</string>
 </resources>

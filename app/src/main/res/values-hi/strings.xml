@@ -1456,4 +1456,14 @@ Not overridden by design:
     <string name="settings_format_precip_time_label">वर्षा का समय</string>
     <string name="settings_format_precip_time_none">बंद</string>
     <string name="settings_format_precip_time_on">चालू</string>
+    <string name="settings_sync_title">सेटिंग सिंक करें</string>
+    <string name="settings_sync_off">हर डिवाइस पर इकाइयाँ, फ़ॉर्मैट और कपड़ों के नियम एक जैसे रखें</string>
+    <string name="settings_sync_syncing">सिंक हो रहा है…</string>
+    <string name="settings_sync_synced">%1$s पर सिंक हुआ</string>
+    <string name="settings_sync_newer_device">अपने दूसरे डिवाइस से सिंक करने के लिए ClothesCast अपडेट करें</string>
+    <string name="settings_sync_offline">सिंक सर्वर से कनेक्ट नहीं हो सका</string>
+    <string name="settings_sync_sign_in">सिंक करने के लिए फिर से साइन इन करें</string>
+    <string name="settings_sync_not_saved">यह सेटिंग सेव नहीं हो सकी</string>
+    <string name="settings_sync_failed">सिंक नहीं हो सका। बाद में फिर कोशिश की जाएगी</string>
+    <string name="settings_sync_on">चालू</string>
 </resources>

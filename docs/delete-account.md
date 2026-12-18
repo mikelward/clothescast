@@ -34,6 +34,9 @@ Your ClothesCast account in Firebase Authentication, and with it:
 - your name
 - your profile photo URL
 - your Firebase user ID, and any usage limit set on it
+- your synced settings (units, formats, clothing rules and other
+  preferences), deleted first: if they can't be, the account is kept and the
+  app says so
 
 You're signed out at once. A sign-in still open on another device can use
 the free voice and Google forecast for up to an hour, until its token

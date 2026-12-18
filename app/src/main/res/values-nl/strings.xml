@@ -1473,4 +1473,14 @@ the displayed label localizes.
     <string name="settings_format_precip_time_label">Tijdstip van neerslag</string>
     <string name="settings_format_precip_time_none">Uit</string>
     <string name="settings_format_precip_time_on">Aan</string>
+    <string name="settings_sync_title">Instellingen synchroniseren</string>
+    <string name="settings_sync_off">Eenheden, notaties en kledingregels gelijk houden op elk apparaat</string>
+    <string name="settings_sync_syncing">Synchroniseren…</string>
+    <string name="settings_sync_synced">Gesynchroniseerd om %1$s</string>
+    <string name="settings_sync_newer_device">Update ClothesCast om met je andere apparaten te synchroniseren</string>
+    <string name="settings_sync_offline">Kan de synchronisatieserver niet bereiken</string>
+    <string name="settings_sync_sign_in">Log opnieuw in om te synchroniseren</string>
+    <string name="settings_sync_not_saved">Kan deze instelling niet opslaan</string>
+    <string name="settings_sync_failed">Synchroniseren mislukt. Later opnieuw geprobeerd</string>
+    <string name="settings_sync_on">Aan</string>
 </resources>

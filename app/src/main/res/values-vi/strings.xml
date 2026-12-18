@@ -1488,4 +1488,14 @@ Skipped intentionally: app_name (brand), insight_time_am/pm/midnight/noon
     <string name="settings_format_precip_time_label">Thời điểm mưa</string>
     <string name="settings_format_precip_time_none">Tắt</string>
     <string name="settings_format_precip_time_on">Bật</string>
+    <string name="settings_sync_title">Đồng bộ hóa cài đặt</string>
+    <string name="settings_sync_off">Giữ đơn vị, định dạng và quy tắc trang phục giống nhau trên mọi thiết bị</string>
+    <string name="settings_sync_syncing">Đang đồng bộ hóa…</string>
+    <string name="settings_sync_synced">Đã đồng bộ hóa lúc %1$s</string>
+    <string name="settings_sync_newer_device">Cập nhật ClothesCast để đồng bộ hóa với các thiết bị khác</string>
+    <string name="settings_sync_offline">Không kết nối được với máy chủ đồng bộ hóa</string>
+    <string name="settings_sync_sign_in">Đăng nhập lại để đồng bộ hóa</string>
+    <string name="settings_sync_not_saved">Không lưu được cài đặt này</string>
+    <string name="settings_sync_failed">Không đồng bộ hóa được. Sẽ thử lại sau</string>
+    <string name="settings_sync_on">Bật</string>
 </resources>

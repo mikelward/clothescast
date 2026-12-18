@@ -1425,4 +1425,14 @@ standard in Israeli digital communication.
     <string name="settings_format_precip_time_label">שעת המשקעים</string>
     <string name="settings_format_precip_time_none">כבוי</string>
     <string name="settings_format_precip_time_on">פועל</string>
+    <string name="settings_sync_title">סנכרון הגדרות</string>
+    <string name="settings_sync_off">אותן יחידות, תבניות וכללי לבוש בכל מכשיר</string>
+    <string name="settings_sync_syncing">מסנכרן…</string>
+    <string name="settings_sync_synced">סונכרן ב-%1$s</string>
+    <string name="settings_sync_newer_device">יש לעדכן את ClothesCast כדי לסנכרן עם המכשירים האחרים</string>
+    <string name="settings_sync_offline">לא ניתן להתחבר לשרת הסנכרון</string>
+    <string name="settings_sync_sign_in">יש להתחבר שוב כדי לסנכרן</string>
+    <string name="settings_sync_not_saved">לא ניתן לשמור את ההגדרה</string>
+    <string name="settings_sync_failed">הסנכרון נכשל. ננסה שוב מאוחר יותר</string>
+    <string name="settings_sync_on">פועל</string>
 </resources>

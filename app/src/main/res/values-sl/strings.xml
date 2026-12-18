@@ -1415,4 +1415,14 @@ informal "ti"-form throughout, mirroring the Croatian / Serbian pass.
     <string name="settings_format_precip_time_label">Čas padavin</string>
     <string name="settings_format_precip_time_none">Izklopljeno</string>
     <string name="settings_format_precip_time_on">Vklopljeno</string>
+    <string name="settings_sync_title">Sinhroniziraj nastavitve</string>
+    <string name="settings_sync_off">Enake enote, oblike in pravila oblačenja v vsaki napravi</string>
+    <string name="settings_sync_syncing">Sinhroniziranje…</string>
+    <string name="settings_sync_synced">Sinhronizirano ob %1$s</string>
+    <string name="settings_sync_newer_device">Posodobite ClothesCast za sinhronizacijo z drugimi napravami</string>
+    <string name="settings_sync_offline">Strežnik za sinhronizacijo ni dosegljiv</string>
+    <string name="settings_sync_sign_in">Za sinhronizacijo se znova prijavite</string>
+    <string name="settings_sync_not_saved">Nastavitve ni bilo mogoče shraniti</string>
+    <string name="settings_sync_failed">Sinhronizacija ni uspela. Poskus bo ponovljen pozneje</string>
+    <string name="settings_sync_on">Vklopljeno</string>
 </resources>

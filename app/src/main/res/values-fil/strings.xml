@@ -1480,4 +1480,14 @@ The rest of the UI falls through to values/strings.xml (English).
     <string name="settings_format_precip_time_label">Oras ng ulan</string>
     <string name="settings_format_precip_time_none">Off</string>
     <string name="settings_format_precip_time_on">On</string>
+    <string name="settings_sync_title">I-sync ang mga setting</string>
+    <string name="settings_sync_off">Panatilihing pareho ang mga unit, format at panuntunan sa damit sa bawat device</string>
+    <string name="settings_sync_syncing">Nagsi-sync…</string>
+    <string name="settings_sync_synced">Na-sync nang %1$s</string>
+    <string name="settings_sync_newer_device">I-update ang ClothesCast para mag-sync sa iba mong device</string>
+    <string name="settings_sync_offline">Hindi maabot ang sync server</string>
+    <string name="settings_sync_sign_in">Mag-sign in ulit para mag-sync</string>
+    <string name="settings_sync_not_saved">Hindi ma-save ang setting na ito</string>
+    <string name="settings_sync_failed">Hindi makapag-sync. Susubukan ulit mamaya</string>
+    <string name="settings_sync_on">On</string>
 </resources>

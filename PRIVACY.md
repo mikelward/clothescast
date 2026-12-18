@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: 2026-11-10_
+_Last updated: 2026-12-18_
 
 ClothesCast is a daily weather-insight app for Android. This policy
 describes what data the app handles, where it goes, and what control you
@@ -15,7 +15,9 @@ have over it.
   counts per account. You can sign out or delete that account in
   Settings → Speech or Forecasters at any time; without signing in, the
   app uses the on-device voice (or your own Gemini key) and leaves Google
-  out of the forecast (unless you add your own Google key).
+  out of the forecast (unless you add your own Google key). While signed
+  in, your preferences (never your location, schedule, calendars or keys)
+  sync across your devices; a switch under your account turns that off.
   The app can send anonymous crash reports and aggregate usage analytics
   to a third-party reporting service so the developer can fix bugs and
   decide which features to keep — but **only if you turn that on**.
@@ -440,6 +442,25 @@ Online TTS (the Gemini voice) has two paths.
   proxy involvement, and no sign-in needed. Your key is never shared
   with us or any third party.
 
+### Settings sync _(while signed in with Google)_
+
+Signed in with Google, ClothesCast keeps your preferences the same on each
+of your devices.
+
+- **What's sent:** your units, time format, theme, clothing rules and
+  colours, how the forecast is worded, your voice and its language, which
+  forecasters you use, your weather alert choices, and which holidays you
+  want (by country code), each with when it last changed and a random ID
+  for the device.
+- **What isn't:** your location or home, your schedule, calendars and their
+  events, Smart Home and cast details, the forecast and insights, and any
+  key or password.
+- **Where it goes:** to Cloud Firestore in ClothesCast's Firebase project,
+  stored under your Firebase user ID, readable only by you when signed in.
+- **Turning it off:** the **Sync settings** switch under your account in
+  Settings → Speech (or Forecasters) stops this device syncing. **Delete
+  account** deletes the synced settings before the account.
+
 ### Backup and moving to a new phone
 
 ClothesCast uses Android's own backup. The developer never sees it.
@@ -475,6 +496,7 @@ policies apply to anything they receive:
 | ClothesCast weather proxy (Cloud Function, ClothesCast-operated) | Coarse coordinate, your Firebase sign-in token and a Firebase App Check token | The Google forecaster without a key of your own, while signed in with Google |
 | ClothesCast alert files (a public Google Cloud Storage bucket, ClothesCast-operated), governed by [Google's Privacy Policy](https://policies.google.com/privacy) | Which 1° square's file the app downloads (it's in the address), and the IP address any download carries | Only if you turn on weather alerts on the Alerts page, or open its Current countries and regions list (the index only) |
 | Google Firebase Authentication, governed by [Google's Privacy Policy](https://policies.google.com/privacy) | Your Google sign-in (email address, name, profile photo URL), to create and refresh your Firebase sign-in | Only if you sign in with Google (Settings → Speech or Forecasters), then periodic token refreshes |
+| Google Cloud Firestore (ClothesCast's Firebase project), governed by [Google's Privacy Policy](https://policies.google.com/privacy) | Your synced preferences (see "Settings sync"), under your Firebase user ID | While signed in with Google and **Sync settings** is on |
 | ClothesCast TTS proxy (Cloud Function, ClothesCast-operated) | The short rendered insight sentence, your Firebase sign-in token, a Firebase App Check token, and the Gemini model name | Online TTS with the free voice, while signed in with Google |
 | [Google Gemini API](https://ai.google.dev/gemini-api/terms) | The short rendered insight sentence (forwarded by the proxy, or sent directly when you use your own key) | Online TTS, either path |
 | Your self-hosted MQTT broker (e.g. Mosquitto inside Home Assistant) | The short rendered insight sentence; the outfit-card image, TTS audio, and muxed MP4 on sibling topics; an update timestamp; and a calendar-derived `has_events` boolean (no event titles, times, or locations) — all as retained MQTT messages | Only if you opt in to the Smart Home bridge and configure a broker |
@@ -692,6 +714,11 @@ Open an issue at <https://github.com/mikelward/clothescast/issues> or
 email the address listed on the Play Store listing.
 
 ## Changelog
+
+- **2026-12-18** — Signed in with Google, your preferences (units,
+  formats, clothing rules, voice, forecasters, alerts and holidays) sync
+  across your devices through Cloud Firestore. Your location, schedule,
+  calendars and keys don't. Deleting your account deletes them.
 
 - **2026-11-10** — ClothesCast's settings now go into Android's backup:
   to your Google account, end-to-end encrypted with your screen lock,

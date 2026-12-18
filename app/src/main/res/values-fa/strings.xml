@@ -1416,4 +1416,14 @@ Western Arabic numerals (0-9) are used for TTS compatibility.
     <string name="settings_format_precip_time_label">زمان بارش</string>
     <string name="settings_format_precip_time_none">خاموش</string>
     <string name="settings_format_precip_time_on">روشن</string>
+    <string name="settings_sync_title">همگام‌سازی تنظیمات</string>
+    <string name="settings_sync_off">یکسان نگه داشتن واحدها، قالب‌ها و قوانین پوشش در همه دستگاه‌ها</string>
+    <string name="settings_sync_syncing">در حال همگام‌سازی…</string>
+    <string name="settings_sync_synced">همگام‌سازی‌شده در %1$s</string>
+    <string name="settings_sync_newer_device">برای همگام‌سازی با دستگاه‌های دیگر، ClothesCast را به‌روز کنید</string>
+    <string name="settings_sync_offline">دسترسی به سرور همگام‌سازی ممکن نشد</string>
+    <string name="settings_sync_sign_in">برای همگام‌سازی دوباره وارد شوید</string>
+    <string name="settings_sync_not_saved">این تنظیم ذخیره نشد</string>
+    <string name="settings_sync_failed">همگام‌سازی نشد. بعداً دوباره تلاش می‌شود</string>
+    <string name="settings_sync_on">روشن</string>
 </resources>

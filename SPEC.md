@@ -372,6 +372,21 @@ family access*).
   delete and a web page to request deletion), and Play's App access
   instructions for reviewers. `PRIVACY.md` keeps describing shipped behavior until then.
 
+### Settings sync
+
+Decided 2026-12-18 by the maintainer. Signed in with Google, preferences sync
+across the user's devices through Firestore; design in
+[docs/settings-sync.md](docs/settings-sync.md).
+
+- **What syncs:** how ClothesCast talks and looks: units, formats, clothing
+  rules and colours, voice, forecasters, alerts and holidays.
+- **What stays per device:** the schedule and delivery, because each device is
+  used differently; and the location, calendars, Smart Home, cast and keys,
+  because they're private to or only make sense on that device.
+- **On by default once signed in,** with a switch under the account. The newest
+  change to each setting wins; a first sign-in merges, never overwrites.
+- **Deleting the account deletes the synced settings first.**
+
 ### Roadmap
 
 Near-term product work should focus on recommendation quality and reducing

@@ -1575,4 +1575,14 @@ the displayed label localizes.
     <string name="settings_format_precip_time_label">降水の時間帯</string>
     <string name="settings_format_precip_time_none">オフ</string>
     <string name="settings_format_precip_time_on">オン</string>
+    <string name="settings_sync_title">設定を同期</string>
+    <string name="settings_sync_off">単位・形式・服装ルールをすべてのデバイスで同じにします</string>
+    <string name="settings_sync_syncing">同期中…</string>
+    <string name="settings_sync_synced">%1$sに同期済み</string>
+    <string name="settings_sync_newer_device">他のデバイスと同期するには ClothesCast を更新してください</string>
+    <string name="settings_sync_offline">同期サーバーに接続できませんでした</string>
+    <string name="settings_sync_sign_in">同期するには再度ログインしてください</string>
+    <string name="settings_sync_not_saved">この設定を保存できませんでした</string>
+    <string name="settings_sync_failed">同期できませんでした。後で再試行します</string>
+    <string name="settings_sync_on">オン</string>
 </resources>

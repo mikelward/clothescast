@@ -1395,4 +1395,14 @@ The rest of the UI falls through to values/strings.xml (English).
     <string name="settings_format_precip_time_label">Muda wa mvua</string>
     <string name="settings_format_precip_time_none">Imezimwa</string>
     <string name="settings_format_precip_time_on">Imewashwa</string>
+    <string name="settings_sync_title">Sawazisha mipangilio</string>
+    <string name="settings_sync_off">Weka vipimo, miundo na sheria za mavazi sawa kwenye kila kifaa</string>
+    <string name="settings_sync_syncing">Inasawazisha…</string>
+    <string name="settings_sync_synced">Imesawazishwa saa %1$s</string>
+    <string name="settings_sync_newer_device">Sasisha ClothesCast ili kusawazisha na vifaa vyako vingine</string>
+    <string name="settings_sync_offline">Imeshindwa kufikia seva ya kusawazisha</string>
+    <string name="settings_sync_sign_in">Ingia tena ili kusawazisha</string>
+    <string name="settings_sync_not_saved">Imeshindwa kuhifadhi mipangilio hii</string>
+    <string name="settings_sync_failed">Imeshindwa kusawazisha. Itajaribu tena baadaye</string>
+    <string name="settings_sync_on">Imewashwa</string>
 </resources>

@@ -1427,4 +1427,14 @@ The rest of the UI falls through to values/strings.xml (English).
     <string name="settings_format_precip_time_label">เวลาที่ฝนตก</string>
     <string name="settings_format_precip_time_none">ปิด</string>
     <string name="settings_format_precip_time_on">เปิด</string>
+    <string name="settings_sync_title">ซิงค์การตั้งค่า</string>
+    <string name="settings_sync_off">ให้หน่วย รูปแบบ และกฎการแต่งกายเหมือนกันในทุกอุปกรณ์</string>
+    <string name="settings_sync_syncing">กำลังซิงค์…</string>
+    <string name="settings_sync_synced">ซิงค์แล้วเมื่อ %1$s</string>
+    <string name="settings_sync_newer_device">อัปเดต ClothesCast เพื่อซิงค์กับอุปกรณ์อื่นของคุณ</string>
+    <string name="settings_sync_offline">เชื่อมต่อเซิร์ฟเวอร์ซิงค์ไม่ได้</string>
+    <string name="settings_sync_sign_in">ลงชื่อเข้าใช้อีกครั้งเพื่อซิงค์</string>
+    <string name="settings_sync_not_saved">บันทึกการตั้งค่านี้ไม่ได้</string>
+    <string name="settings_sync_failed">ซิงค์ไม่สำเร็จ จะลองอีกครั้งในภายหลัง</string>
+    <string name="settings_sync_on">เปิด</string>
 </resources>

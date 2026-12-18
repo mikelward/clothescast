@@ -106,6 +106,21 @@ class GoogleAccountTest {
         verify(exactly = 1) { user.delete() }
     }
 
+    @Test
+    fun `an account whose synced settings couldn't be deleted is kept`() = runTest {
+        val user = mockk<FirebaseUser>(relaxed = true)
+        var after = 0
+        val account = accountWith(user, mockk(relaxed = true)).apply {
+            deleteAccountData = { false }
+            afterDeleteAccount = { after++ }
+        }
+
+        account.deleteAccount(ApplicationProvider.getApplicationContext()) shouldBe GoogleAccountResult.Failed
+
+        verify(exactly = 0) { user.delete() }
+        after shouldBe 1
+    }
+
     private companion object {
         // A well-formed but unsigned JWT for a placeholder account: the
         // credential builder checks the shape, Firebase is mocked.

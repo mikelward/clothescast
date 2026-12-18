@@ -1418,4 +1418,7 @@ What is NOT overridden, by design:
         <item quantity="many">Dar %d įspėjimo</item>
         <item quantity="other">Dar %d įspėjimų</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Kritulių laikas</string>
+    <string name="settings_format_precip_time_none">Išjungta</string>
+    <string name="settings_format_precip_time_on">Įjungta</string>
 </resources>

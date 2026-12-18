@@ -1413,4 +1413,7 @@ Western Arabic numerals (0-9) are used for TTS compatibility.
         <item quantity="one">%d هشدار دیگر</item>
         <item quantity="other">%d هشدار دیگر</item>
     </plurals>
+    <string name="settings_format_precip_time_label">زمان بارش</string>
+    <string name="settings_format_precip_time_none">خاموش</string>
+    <string name="settings_format_precip_time_on">روشن</string>
 </resources>

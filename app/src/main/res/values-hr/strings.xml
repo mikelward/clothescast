@@ -1493,4 +1493,7 @@ spousal register), matching the existing insight prose ("Ponesi …",
         <item quantity="few">Još %d upozorenja</item>
         <item quantity="other">Još %d upozorenja</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Vrijeme oborina</string>
+    <string name="settings_format_precip_time_none">Isključeno</string>
+    <string name="settings_format_precip_time_on">Uključeno</string>
 </resources>

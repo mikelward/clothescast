@@ -1424,4 +1424,7 @@ The rest of the UI falls through to values/strings.xml (English).
     <plurals name="weather_alert_more">
         <item quantity="other">การเตือนภัยอีก %d รายการ</item>
     </plurals>
+    <string name="settings_format_precip_time_label">เวลาที่ฝนตก</string>
+    <string name="settings_format_precip_time_none">ปิด</string>
+    <string name="settings_format_precip_time_on">เปิด</string>
 </resources>

@@ -1426,4 +1426,7 @@ displayed label localizes.
         <item quantity="one">%d uyarı daha</item>
         <item quantity="other">%d uyarı daha</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Yağış saati</string>
+    <string name="settings_format_precip_time_none">Kapalı</string>
+    <string name="settings_format_precip_time_on">Açık</string>
 </resources>

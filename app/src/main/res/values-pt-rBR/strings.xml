@@ -1512,4 +1512,7 @@ zh-CN) is unchanged; only the displayed label localizes.
         <item quantity="many">Mais %d alertas</item>
         <item quantity="other">Mais %d alertas</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Horário da precipitação</string>
+    <string name="settings_format_precip_time_none">Desativado</string>
+    <string name="settings_format_precip_time_on">Ativado</string>
 </resources>

@@ -1392,4 +1392,7 @@ The rest of the UI falls through to values/strings.xml (English).
         <item quantity="one">Tahadhari nyingine %d</item>
         <item quantity="other">Tahadhari nyingine %d</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Muda wa mvua</string>
+    <string name="settings_format_precip_time_none">Imezimwa</string>
+    <string name="settings_format_precip_time_on">Imewashwa</string>
 </resources>

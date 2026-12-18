@@ -1452,4 +1452,7 @@ native names for all locales (e.g. "Tysk (Tyskland)", "Fransk (Frankrig)").
         <item quantity="one">%d varsel mere</item>
         <item quantity="other">%d varsler mere</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Tidspunkt for nedbør</string>
+    <string name="settings_format_precip_time_none">Fra</string>
+    <string name="settings_format_precip_time_on">Til</string>
 </resources>

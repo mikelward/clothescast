@@ -1453,4 +1453,7 @@ Not overridden by design:
         <item quantity="one">%d और चेतावनी</item>
         <item quantity="other">%d और चेतावनियाँ</item>
     </plurals>
+    <string name="settings_format_precip_time_label">वर्षा का समय</string>
+    <string name="settings_format_precip_time_none">बंद</string>
+    <string name="settings_format_precip_time_on">चालू</string>
 </resources>

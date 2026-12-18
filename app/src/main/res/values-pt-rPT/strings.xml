@@ -1555,4 +1555,7 @@ they diverge from BR ("Polonês" → "Polaco", "Holandês" →
         <item quantity="many">Mais %d avisos</item>
         <item quantity="other">Mais %d avisos</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Hora da precipitação</string>
+    <string name="settings_format_precip_time_none">Inativo</string>
+    <string name="settings_format_precip_time_on">Ativo</string>
 </resources>

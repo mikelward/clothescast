@@ -1546,4 +1546,7 @@ zh-CN) is unchanged; only the displayed label localizes.
         <item quantity="one">%d ακόμη προειδοποίηση</item>
         <item quantity="other">%d ακόμη προειδοποιήσεις</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Ώρα υετού</string>
+    <string name="settings_format_precip_time_none">Ανενεργό</string>
+    <string name="settings_format_precip_time_on">Ενεργό</string>
 </resources>

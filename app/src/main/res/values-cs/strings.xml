@@ -1435,4 +1435,7 @@ locale (Angličtina (USA), Francouzština (Francie), Němčina (Německo), …).
         <item quantity="many">Ještě %d výstrahy</item>
         <item quantity="other">Ještě %d výstrah</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Čas srážek</string>
+    <string name="settings_format_precip_time_none">Vypnuto</string>
+    <string name="settings_format_precip_time_on">Zapnuto</string>
 </resources>

@@ -1429,4 +1429,7 @@ displayed label localizes.
         <item quantity="one">%d muu varoitus</item>
         <item quantity="other">%d muuta varoitusta</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Sateen ajankohta</string>
+    <string name="settings_format_precip_time_none">Pois</string>
+    <string name="settings_format_precip_time_on">Päällä</string>
 </resources>

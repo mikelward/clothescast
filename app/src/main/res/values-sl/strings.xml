@@ -1412,4 +1412,7 @@ informal "ti"-form throughout, mirroring the Croatian / Serbian pass.
         <item quantity="few">Še %d opozorila</item>
         <item quantity="other">Še %d opozoril</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Čas padavin</string>
+    <string name="settings_format_precip_time_none">Izklopljeno</string>
+    <string name="settings_format_precip_time_on">Vklopljeno</string>
 </resources>

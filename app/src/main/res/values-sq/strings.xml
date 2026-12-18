@@ -1282,4 +1282,7 @@
         <item quantity="one">Edhe %d paralajmërim</item>
         <item quantity="other">Edhe %d paralajmërime</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Ora e reshjeve</string>
+    <string name="settings_format_precip_time_none">Joaktiv</string>
+    <string name="settings_format_precip_time_on">Aktiv</string>
 </resources>

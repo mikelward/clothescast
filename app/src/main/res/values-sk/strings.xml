@@ -1449,4 +1449,7 @@ What is NOT overridden, by design:
         <item quantity="many">Ešte %d výstrahy</item>
         <item quantity="other">Ešte %d výstrah</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Čas zrážok</string>
+    <string name="settings_format_precip_time_none">Vypnuté</string>
+    <string name="settings_format_precip_time_on">Zapnuté</string>
 </resources>

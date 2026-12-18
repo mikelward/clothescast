@@ -1422,4 +1422,7 @@ standard in Israeli digital communication.
         <item quantity="two">עוד שתי אזהרות</item>
         <item quantity="other">עוד %d אזהרות</item>
     </plurals>
+    <string name="settings_format_precip_time_label">שעת המשקעים</string>
+    <string name="settings_format_precip_time_none">כבוי</string>
+    <string name="settings_format_precip_time_on">פועל</string>
 </resources>

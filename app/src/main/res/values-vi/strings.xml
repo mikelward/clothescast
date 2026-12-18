@@ -1485,4 +1485,7 @@ Skipped intentionally: app_name (brand), insight_time_am/pm/midnight/noon
     <plurals name="weather_alert_more">
         <item quantity="other">%d cảnh báo khác</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Thời điểm mưa</string>
+    <string name="settings_format_precip_time_none">Tắt</string>
+    <string name="settings_format_precip_time_on">Bật</string>
 </resources>

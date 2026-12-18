@@ -1390,4 +1390,7 @@ The rest of the UI falls through to values/strings.xml (English).
         <item quantity="one">%d ተጨማሪ ማስጠንቀቂያ</item>
         <item quantity="other">%d ተጨማሪ ማስጠንቀቂያዎች</item>
     </plurals>
+    <string name="settings_format_precip_time_label">የዝናብ ሰዓት</string>
+    <string name="settings_format_precip_time_none">ጠፍቷል</string>
+    <string name="settings_format_precip_time_on">ነቅቷል</string>
 </resources>

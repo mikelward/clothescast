@@ -1480,4 +1480,7 @@ only the displayed label localizes.
         <item quantity="many">Ещё %d предупреждений</item>
         <item quantity="other">Ещё %d предупреждения</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Время осадков</string>
+    <string name="settings_format_precip_time_none">Выкл.</string>
+    <string name="settings_format_precip_time_on">Вкл.</string>
 </resources>

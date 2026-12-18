@@ -1369,4 +1369,7 @@ informal "tu"-form throughout ("Apģērb …", "Paņem … līdzi").
         <item quantity="one">Vēl %d brīdinājums</item>
         <item quantity="other">Vēl %d brīdinājumi</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Nokrišņu laiks</string>
+    <string name="settings_format_precip_time_none">Izslēgts</string>
+    <string name="settings_format_precip_time_on">Ieslēgts</string>
 </resources>

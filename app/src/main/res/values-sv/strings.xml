@@ -1451,4 +1451,7 @@ native names for all locales (e.g. "Tyska (Tyskland)", "Franska (Frankrike)").
         <item quantity="one">%d varning till</item>
         <item quantity="other">%d varningar till</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Tid för nederbörd</string>
+    <string name="settings_format_precip_time_none">Av</string>
+    <string name="settings_format_precip_time_on">På</string>
 </resources>

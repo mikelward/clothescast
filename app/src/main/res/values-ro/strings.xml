@@ -1405,4 +1405,7 @@ surfaces fall back to default English (matching values-pl / values-uk).
         <item quantity="few">Încă %d avertizări</item>
         <item quantity="other">Încă %d de avertizări</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Ora precipitațiilor</string>
+    <string name="settings_format_precip_time_none">Dezactivat</string>
+    <string name="settings_format_precip_time_on">Activat</string>
 </resources>

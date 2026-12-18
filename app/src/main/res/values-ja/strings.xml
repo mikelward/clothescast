@@ -1572,4 +1572,7 @@ the displayed label localizes.
     <plurals name="weather_alert_more">
         <item quantity="other">ほか%d件の警報</item>
     </plurals>
+    <string name="settings_format_precip_time_label">降水の時間帯</string>
+    <string name="settings_format_precip_time_none">オフ</string>
+    <string name="settings_format_precip_time_on">オン</string>
 </resources>

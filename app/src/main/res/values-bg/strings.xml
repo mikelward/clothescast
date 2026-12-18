@@ -1411,4 +1411,7 @@ What is NOT overridden, by design:
         <item quantity="one">Още %d предупреждение</item>
         <item quantity="other">Още %d предупреждения</item>
     </plurals>
+    <string name="settings_format_precip_time_label">Час на валежите</string>
+    <string name="settings_format_precip_time_none">Изключено</string>
+    <string name="settings_format_precip_time_on">Включено</string>
 </resources>

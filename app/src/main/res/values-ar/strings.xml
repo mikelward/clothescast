@@ -1429,4 +1429,7 @@ they work correctly in both the single-band and range templates.
         <item quantity="many">%d تنبيهًا إضافيًا</item>
         <item quantity="other">%d تنبيه إضافي</item>
     </plurals>
+    <string name="settings_format_precip_time_label">وقت الهطول</string>
+    <string name="settings_format_precip_time_none">إيقاف</string>
+    <string name="settings_format_precip_time_on">تشغيل</string>
 </resources>

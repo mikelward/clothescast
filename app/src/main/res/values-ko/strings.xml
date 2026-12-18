@@ -1576,4 +1576,7 @@ displayed label localizes.
     <plurals name="weather_alert_more">
         <item quantity="other">특보 %d건 더</item>
     </plurals>
+    <string name="settings_format_precip_time_label">강수 시간</string>
+    <string name="settings_format_precip_time_none">꺼짐</string>
+    <string name="settings_format_precip_time_on">켜짐</string>
 </resources>

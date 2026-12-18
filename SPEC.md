@@ -383,8 +383,10 @@ across the user's devices through Firestore; design in
 - **What stays per device:** the schedule and delivery, because each device is
   used differently; and the location, calendars, Smart Home, cast and keys,
   because they're private to or only make sense on that device.
-- **On by default once signed in,** with a switch under the account. The newest
-  change to each setting wins; a first sign-in merges, never overwrites.
+- **On by default once signed in,** with a switch under the account on its own
+  Settings → Account page (Speech and Forecasters still offer sign-in where it's
+  needed). The newest change to each setting wins; a first sign-in merges,
+  never overwrites.
 - **Deleting the account deletes the synced settings first.**
 
 ### Roadmap

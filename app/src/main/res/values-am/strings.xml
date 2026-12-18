@@ -1403,4 +1403,9 @@ The rest of the UI falls through to values/strings.xml (English).
     <string name="settings_sync_not_saved">ይህን ቅንብር ማስቀመጥ አልተቻለም</string>
     <string name="settings_sync_failed">ማመሳሰል አልተቻለም። በኋላ እንደገና ይሞከራል</string>
     <string name="settings_sync_on">ነቅቷል</string>
+    <string name="settings_root_account">መለያ</string>
+    <string name="settings_root_account_subtitle">መግቢያ እና ማመሳሰል</string>
+    <string name="settings_page_account">የመለያ ቅንብሮች</string>
+    <string name="settings_account_google_title">የGoogle መለያ</string>
+    <string name="settings_account_sign_in_reason">ቅንብሮችዎን በመሣሪያዎች መካከል ለማመሳሰል፣ እንዲሁም ለነጻው የGemini ድምፅ እና ለGoogle ትንበያዎች ይግቡ።</string>
 </resources>

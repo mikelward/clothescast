@@ -1466,4 +1466,9 @@ Not overridden by design:
     <string name="settings_sync_not_saved">यह सेटिंग सेव नहीं हो सकी</string>
     <string name="settings_sync_failed">सिंक नहीं हो सका। बाद में फिर कोशिश की जाएगी</string>
     <string name="settings_sync_on">चालू</string>
+    <string name="settings_root_account">खाता</string>
+    <string name="settings_root_account_subtitle">साइन-इन और सिंक</string>
+    <string name="settings_page_account">खाता सेटिंग</string>
+    <string name="settings_account_google_title">Google खाता</string>
+    <string name="settings_account_sign_in_reason">सभी डिवाइसों पर अपनी सेटिंग सिंक करने, और मुफ़्त Gemini आवाज़ और Google पूर्वानुमानों के लिए साइन इन करें।</string>
 </resources>

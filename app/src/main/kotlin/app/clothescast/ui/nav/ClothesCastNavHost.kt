@@ -37,6 +37,7 @@ import app.clothescast.ui.garment.renderOutfitCard
 import app.clothescast.ui.pairing.PairingScreen
 import app.clothescast.ui.pairing.PairingViewModel
 import app.clothescast.ui.settings.AboutPage
+import app.clothescast.ui.settings.AccountPage
 import app.clothescast.ui.settings.AlertsPage
 import app.clothescast.ui.settings.CalendarPage
 import app.clothescast.ui.settings.ClothesPage
@@ -90,6 +91,7 @@ import kotlinx.serialization.serializer
 @Serializable internal object ForecastersDest
 @Serializable internal object SmartHomeDest
 @Serializable internal object PrivacyDest
+@Serializable internal object AccountDest
 @Serializable internal object AboutDest
 @Serializable internal object LicensesDest
 @Serializable internal object DeveloperDest
@@ -183,7 +185,7 @@ private fun NavGraphBuilder.settingsGraph(nav: NavController, app: ClothesCastAp
         composable<SettingsRootDest> { e ->
             SettingsRootPage(
                 viewModel = e.settingsViewModel(nav, app),
-                items = settingsMenu(nav),
+                items = settingsMenu(nav, accountAvailable = app.googleAccount.available),
                 onBack = onBack,
                 onOpenLocation = { nav.navigate(LocationDest) },
             )
@@ -236,6 +238,7 @@ private fun NavGraphBuilder.settingsGraph(nav: NavController, app: ClothesCastAp
                 )
             }
         }
+        composable<AccountDest> { e -> SettingsSubPage(nav, e) { AccountPage(e.settingsViewModel(nav, app), onBack) } }
         composable<PrivacyDest> { e -> SettingsSubPage(nav, e) { PrivacyPage(e.settingsViewModel(nav, app), onBack) } }
         composable<AboutDest> { e ->
             SettingsSubPage(nav, e) {
@@ -290,11 +293,16 @@ private fun SettingsSubPage(
 // this function only attaches each row to its navigation target. Order matches
 // the list the user sees: most-tweaked rules first, set-once config next, data
 // sources last. Root and About aren't in SettingsDest (Root is the menu itself,
-// About is reached only from Today's overflow).
-private fun settingsMenu(nav: NavController): List<SettingsMenuItem> =
-    SettingsDest.entries.map { dest ->
+// About is reached only from Today's overflow). Account is left out of a build
+// without Google sign-in, where its page would have nothing on it.
+private fun settingsMenu(nav: NavController, accountAvailable: Boolean): List<SettingsMenuItem> =
+    settingsMenuDests(accountAvailable).map { dest ->
         SettingsMenuItem(dest.titleRes, dest.subtitleRes) { nav.openSettingsDest(dest) }
     }
+
+/** The Settings root menu's rows, in order: every [SettingsDest], Account only where sign-in is offered. */
+internal fun settingsMenuDests(accountAvailable: Boolean): List<SettingsDest> =
+    SettingsDest.entries.filter { it != SettingsDest.ACCOUNT || accountAvailable }
 
 // Exhaustive `when` over SettingsDest — adding a new enum value here is a
 // compile error until you wire its navigation target, which is the whole point
@@ -311,6 +319,7 @@ private fun NavController.openSettingsDest(dest: SettingsDest) = when (dest) {
     SettingsDest.ALERTS -> navigate(AlertsDest)
     SettingsDest.FORECASTERS -> navigate(ForecastersDest)
     SettingsDest.SMART_HOME -> navigate(SmartHomeDest)
+    SettingsDest.ACCOUNT -> navigate(AccountDest)
     SettingsDest.PRIVACY -> navigate(PrivacyDest)
     SettingsDest.DEVELOPER -> navigate(DeveloperDest)
 }

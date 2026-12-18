@@ -1437,4 +1437,9 @@ The rest of the UI falls through to values/strings.xml (English).
     <string name="settings_sync_not_saved">บันทึกการตั้งค่านี้ไม่ได้</string>
     <string name="settings_sync_failed">ซิงค์ไม่สำเร็จ จะลองอีกครั้งในภายหลัง</string>
     <string name="settings_sync_on">เปิด</string>
+    <string name="settings_root_account">บัญชี</string>
+    <string name="settings_root_account_subtitle">การลงชื่อเข้าใช้และการซิงค์</string>
+    <string name="settings_page_account">การตั้งค่าบัญชี</string>
+    <string name="settings_account_google_title">บัญชี Google</string>
+    <string name="settings_account_sign_in_reason">ลงชื่อเข้าใช้เพื่อซิงค์การตั้งค่าในทุกอุปกรณ์ และเพื่อใช้เสียง Gemini ฟรีและพยากรณ์จาก Google</string>
 </resources>

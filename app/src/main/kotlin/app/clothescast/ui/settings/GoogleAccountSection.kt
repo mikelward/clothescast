@@ -31,8 +31,8 @@ import kotlinx.coroutines.launch
 /**
  * Sign in with Google for the free Gemini voice (SPEC.md → "Accounts and
  * the developer-funded paths"). Signed out: why it's needed and the button.
- * Signed in: who, settings sync's switch, plus sign out and delete account
- * (Play's account-deletion requirement).
+ * Signed in: who, [syncSwitch] (Settings → Account only), plus sign out and
+ * delete account (Play's account-deletion requirement).
  */
 @Composable
 internal fun GoogleAccountSection(
@@ -42,7 +42,8 @@ internal fun GoogleAccountSection(
     onSignIn: () -> Unit,
     onSignOut: () -> Unit,
     onDeleteAccount: () -> Unit,
-    syncSwitch: @Composable () -> Unit = { SettingsSyncSwitch(enabled = enabled) },
+    // Settings → Account passes settings sync's switch; Speech and Forecasters show none.
+    syncSwitch: @Composable () -> Unit = {},
 ) {
     var confirmingDelete by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

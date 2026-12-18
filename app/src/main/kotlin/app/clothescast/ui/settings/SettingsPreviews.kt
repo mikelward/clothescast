@@ -2,7 +2,6 @@ package app.clothescast.ui.settings
 
 import app.clothescast.data.AlertsCheckOutcome
 import app.clothescast.data.SignedInGoogleAccount
-import androidx.compose.foundation.layout.Box
 import java.time.Instant
 import app.clothescast.sync.SettingsSyncView
 import app.clothescast.sync.SettingsSyncStatus
@@ -131,30 +130,27 @@ internal fun SettingsRootPreview() {
     }
 }
 
-@Preview(name = "Settings · signed in, settings synced", widthDp = 360)
+@Preview(name = "Settings · Account, signed in and synced", widthDp = 360)
 @Composable
-internal fun SettingsAccountSyncPreview() {
+internal fun SettingsAccountPreview() {
     SettingsFrame {
-        Box(Modifier.padding(16.dp)) {
-            GoogleAccountSection(
-                account = SignedInGoogleAccount(email = "alice@example.com"),
-                signedOutReason = R.string.settings_google_sign_in,
-                enabled = true,
-                onSignIn = {},
-                onSignOut = {},
-                onDeleteAccount = {},
-                syncSwitch = {
-                    SettingsSyncRow(
-                        view = SettingsSyncView(
-                            on = true,
-                            status = SettingsSyncStatus.Synced(Instant.parse("2026-01-01T14:15:00Z")),
-                        ),
-                        enabled = true,
-                        onChange = {},
-                    )
-                },
-            )
-        }
+        AccountContent(
+            account = SignedInGoogleAccount(email = "alice@example.com"),
+            padding = PaddingValues(0.dp),
+            onSignIn = {},
+            onSignOut = {},
+            onDeleteAccount = {},
+            syncSwitch = {
+                SettingsSyncRow(
+                    view = SettingsSyncView(
+                        on = true,
+                        status = SettingsSyncStatus.Synced(Instant.parse("2026-01-01T14:15:00Z")),
+                    ),
+                    enabled = true,
+                    onChange = {},
+                )
+            },
+        )
     }
 }
 

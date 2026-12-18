@@ -1439,4 +1439,9 @@ displayed label localizes.
     <string name="settings_sync_not_saved">Bu ayar kaydedilemedi</string>
     <string name="settings_sync_failed">Senkronize edilemedi. Daha sonra tekrar denenecek</string>
     <string name="settings_sync_on">Açık</string>
+    <string name="settings_root_account">Hesap</string>
+    <string name="settings_root_account_subtitle">Oturum Açma ve Senkronizasyon</string>
+    <string name="settings_page_account">Hesap ayarları</string>
+    <string name="settings_account_google_title">Google hesabı</string>
+    <string name="settings_account_sign_in_reason">Ayarlarınızı cihazlar arasında senkronize etmek, ücretsiz Gemini sesini ve Google tahminlerini kullanmak için oturum açın.</string>
 </resources>

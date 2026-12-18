@@ -1599,4 +1599,9 @@ label localises.
     <string name="settings_sync_not_saved">無法儲存這項設定</string>
     <string name="settings_sync_failed">無法同步，稍後會再試一次</string>
     <string name="settings_sync_on">開啟</string>
+    <string name="settings_root_account">帳戶</string>
+    <string name="settings_root_account_subtitle">登入與同步</string>
+    <string name="settings_page_account">帳戶設定</string>
+    <string name="settings_account_google_title">Google 帳戶</string>
+    <string name="settings_account_sign_in_reason">登入後即可在多部裝置間同步設定，還能使用免費的 Gemini 語音和 Google 預報。</string>
 </resources>

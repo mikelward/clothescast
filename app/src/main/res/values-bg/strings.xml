@@ -1424,4 +1424,9 @@ What is NOT overridden, by design:
     <string name="settings_sync_not_saved">Настройката не можа да се запази</string>
     <string name="settings_sync_failed">Синхронизирането не успя. Нов опит по-късно</string>
     <string name="settings_sync_on">Включено</string>
+    <string name="settings_root_account">Профил</string>
+    <string name="settings_root_account_subtitle">Вход и синхронизиране</string>
+    <string name="settings_page_account">Настройки на профила</string>
+    <string name="settings_account_google_title">Профил в Google</string>
+    <string name="settings_account_sign_in_reason">Влезте, за да синхронизирате настройките си между устройствата, както и за безплатния глас на Gemini и прогнозите на Google.</string>
 </resources>

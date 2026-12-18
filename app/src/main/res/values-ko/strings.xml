@@ -1589,4 +1589,9 @@ displayed label localizes.
     <string name="settings_sync_not_saved">이 설정을 저장할 수 없음</string>
     <string name="settings_sync_failed">동기화하지 못했습니다. 나중에 다시 시도합니다</string>
     <string name="settings_sync_on">켜짐</string>
+    <string name="settings_root_account">계정</string>
+    <string name="settings_root_account_subtitle">로그인 및 동기화</string>
+    <string name="settings_page_account">계정 설정</string>
+    <string name="settings_account_google_title">Google 계정</string>
+    <string name="settings_account_sign_in_reason">로그인하면 여러 기기에서 설정을 동기화하고 무료 Gemini 음성과 Google 예보를 사용할 수 있습니다.</string>
 </resources>

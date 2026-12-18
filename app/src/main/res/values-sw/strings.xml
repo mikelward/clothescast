@@ -1405,4 +1405,9 @@ The rest of the UI falls through to values/strings.xml (English).
     <string name="settings_sync_not_saved">Imeshindwa kuhifadhi mipangilio hii</string>
     <string name="settings_sync_failed">Imeshindwa kusawazisha. Itajaribu tena baadaye</string>
     <string name="settings_sync_on">Imewashwa</string>
+    <string name="settings_root_account">Akaunti</string>
+    <string name="settings_root_account_subtitle">Kuingia na Kusawazisha</string>
+    <string name="settings_page_account">Mipangilio ya akaunti</string>
+    <string name="settings_account_google_title">Akaunti ya Google</string>
+    <string name="settings_account_sign_in_reason">Ingia ili kusawazisha mipangilio yako kwenye vifaa vyote, na kwa sauti ya bure ya Gemini na utabiri wa Google.</string>
 </resources>

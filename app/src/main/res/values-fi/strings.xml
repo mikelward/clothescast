@@ -1442,4 +1442,9 @@ displayed label localizes.
     <string name="settings_sync_not_saved">Asetusta ei voitu tallentaa</string>
     <string name="settings_sync_failed">Synkronointi epäonnistui. Yritetään myöhemmin uudelleen</string>
     <string name="settings_sync_on">Päällä</string>
+    <string name="settings_root_account">Tili</string>
+    <string name="settings_root_account_subtitle">Kirjautuminen ja synkronointi</string>
+    <string name="settings_page_account">Tilin asetukset</string>
+    <string name="settings_account_google_title">Google-tili</string>
+    <string name="settings_account_sign_in_reason">Kirjaudu sisään, niin asetuksesi synkronoidaan laitteiden välillä ja saat käyttöösi ilmaisen Gemini-äänen ja Googlen ennusteet.</string>
 </resources>

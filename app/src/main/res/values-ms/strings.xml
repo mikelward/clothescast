@@ -1443,4 +1443,9 @@ vs "kemungkinan", "padam" vs "hapus").
     <string name="settings_sync_not_saved">Tidak dapat menyimpan tetapan ini</string>
     <string name="settings_sync_failed">Tidak dapat menyegerak. Akan dicuba lagi kemudian</string>
     <string name="settings_sync_on">Hidup</string>
+    <string name="settings_root_account">Akaun</string>
+    <string name="settings_root_account_subtitle">Log Masuk dan Penyegerakan</string>
+    <string name="settings_page_account">Tetapan akaun</string>
+    <string name="settings_account_google_title">Akaun Google</string>
+    <string name="settings_account_sign_in_reason">Log masuk untuk menyegerakkan tetapan anda merentas peranti, serta untuk suara Gemini percuma dan ramalan Google.</string>
 </resources>

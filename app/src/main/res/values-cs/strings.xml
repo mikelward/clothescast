@@ -1448,4 +1448,9 @@ locale (Angličtina (USA), Francouzština (Francie), Němčina (Německo), …).
     <string name="settings_sync_not_saved">Nastavení se nepodařilo uložit</string>
     <string name="settings_sync_failed">Synchronizace se nezdařila. Zkusí se to znovu později</string>
     <string name="settings_sync_on">Zapnuto</string>
+    <string name="settings_root_account">Účet</string>
+    <string name="settings_root_account_subtitle">Přihlášení a synchronizace</string>
+    <string name="settings_page_account">Nastavení účtu</string>
+    <string name="settings_account_google_title">Účet Google</string>
+    <string name="settings_account_sign_in_reason">Přihlaste se, abyste mohli synchronizovat nastavení mezi zařízeními a používat bezplatný hlas Gemini a předpovědi Google.</string>
 </resources>

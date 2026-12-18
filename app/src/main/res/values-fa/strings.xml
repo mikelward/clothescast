@@ -1426,4 +1426,9 @@ Western Arabic numerals (0-9) are used for TTS compatibility.
     <string name="settings_sync_not_saved">این تنظیم ذخیره نشد</string>
     <string name="settings_sync_failed">همگام‌سازی نشد. بعداً دوباره تلاش می‌شود</string>
     <string name="settings_sync_on">روشن</string>
+    <string name="settings_root_account">حساب</string>
+    <string name="settings_root_account_subtitle">ورود به سیستم و همگام‌سازی</string>
+    <string name="settings_page_account">تنظیمات حساب</string>
+    <string name="settings_account_google_title">حساب Google</string>
+    <string name="settings_account_sign_in_reason">برای همگام‌سازی تنظیمات بین دستگاه‌ها و استفاده از صدای رایگان Gemini و پیش‌بینی‌های Google وارد شوید.</string>
 </resources>

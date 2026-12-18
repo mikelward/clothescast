@@ -1431,4 +1431,9 @@ What is NOT overridden, by design:
     <string name="settings_sync_not_saved">Nepavyko išsaugoti šio nustatymo</string>
     <string name="settings_sync_failed">Nepavyko sinchronizuoti. Bus bandoma vėliau</string>
     <string name="settings_sync_on">Įjungta</string>
+    <string name="settings_root_account">Paskyra</string>
+    <string name="settings_root_account_subtitle">Prisijungimas ir sinchronizavimas</string>
+    <string name="settings_page_account">Paskyros nustatymai</string>
+    <string name="settings_account_google_title">„Google“ paskyra</string>
+    <string name="settings_account_sign_in_reason">Prisijunkite, kad sinchronizuotumėte nustatymus visuose įrenginiuose ir naudotumėte nemokamą „Gemini“ balsą bei „Google“ prognozes.</string>
 </resources>

@@ -1483,4 +1483,9 @@ the displayed label localizes.
     <string name="settings_sync_not_saved">Kan deze instelling niet opslaan</string>
     <string name="settings_sync_failed">Synchroniseren mislukt. Later opnieuw geprobeerd</string>
     <string name="settings_sync_on">Aan</string>
+    <string name="settings_root_account">Account</string>
+    <string name="settings_root_account_subtitle">Inloggen en synchronisatie</string>
+    <string name="settings_page_account">Accountinstellingen</string>
+    <string name="settings_account_google_title">Google-account</string>
+    <string name="settings_account_sign_in_reason">Log in om je instellingen op al je apparaten te synchroniseren, en voor de gratis Gemini-stem en Google-voorspellingen.</string>
 </resources>

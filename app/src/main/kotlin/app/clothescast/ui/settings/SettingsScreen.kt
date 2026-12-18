@@ -75,6 +75,7 @@ internal enum class SettingsDest(
     ALERTS(R.string.settings_root_alerts, R.string.settings_root_alerts_subtitle),
     FORECASTERS(R.string.settings_root_forecasters, R.string.settings_root_forecasters_subtitle),
     SMART_HOME(R.string.settings_root_smart_home, R.string.settings_root_smart_home_subtitle),
+    ACCOUNT(R.string.settings_root_account, R.string.settings_root_account_subtitle),
     PRIVACY(R.string.settings_root_privacy, R.string.settings_root_privacy_subtitle),
     DEVELOPER(R.string.settings_root_developer, R.string.settings_root_developer_subtitle),
 }

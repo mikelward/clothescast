@@ -1464,4 +1464,9 @@ native names for all locales (e.g. "Tysk (Tyskland)", "Fransk (Frankrike)").
     <string name="settings_sync_not_saved">Kunne ikke lagre denne innstillingen</string>
     <string name="settings_sync_failed">Kunne ikke synkronisere. Prøver igjen senere</string>
     <string name="settings_sync_on">På</string>
+    <string name="settings_root_account">Konto</string>
+    <string name="settings_root_account_subtitle">Pålogging og synkronisering</string>
+    <string name="settings_page_account">Kontoinnstillinger</string>
+    <string name="settings_account_google_title">Google-konto</string>
+    <string name="settings_account_sign_in_reason">Logg på for å synkronisere innstillingene dine mellom enheter, og for den gratis Gemini-stemmen og Google-prognoser.</string>
 </resources>

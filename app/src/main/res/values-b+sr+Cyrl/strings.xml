@@ -1415,4 +1415,9 @@ surfaces.
     <string name="settings_sync_not_saved">Ово подешавање није сачувано</string>
     <string name="settings_sync_failed">Синхронизација није успела. Поновни покушај касније</string>
     <string name="settings_sync_on">Укључено</string>
+    <string name="settings_root_account">Налог</string>
+    <string name="settings_root_account_subtitle">Пријављивање и синхронизација</string>
+    <string name="settings_page_account">Подешавања налога</string>
+    <string name="settings_account_google_title">Google налог</string>
+    <string name="settings_account_sign_in_reason">Пријавите се да бисте синхронизовали подешавања на свим уређајима, као и за бесплатни Gemini глас и Google прогнозе.</string>
 </resources>

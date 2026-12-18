@@ -1442,4 +1442,9 @@ they work correctly in both the single-band and range templates.
     <string name="settings_sync_not_saved">تعذّر حفظ هذا الإعداد</string>
     <string name="settings_sync_failed">تعذّرت المزامنة. ستتم المحاولة لاحقًا</string>
     <string name="settings_sync_on">تشغيل</string>
+    <string name="settings_root_account">الحساب</string>
+    <string name="settings_root_account_subtitle">تسجيل الدخول والمزامنة</string>
+    <string name="settings_page_account">إعدادات الحساب</string>
+    <string name="settings_account_google_title">حساب Google</string>
+    <string name="settings_account_sign_in_reason">سجّل الدخول لمزامنة إعداداتك بين الأجهزة، وللحصول على صوت Gemini المجاني وتوقعات Google.</string>
 </resources>

@@ -1418,4 +1418,9 @@ surfaces fall back to default English (matching values-pl / values-uk).
     <string name="settings_sync_not_saved">Setarea nu a putut fi salvată</string>
     <string name="settings_sync_failed">Sincronizarea nu a reușit. Se reîncearcă mai târziu</string>
     <string name="settings_sync_on">Activat</string>
+    <string name="settings_root_account">Cont</string>
+    <string name="settings_root_account_subtitle">Conectare și sincronizare</string>
+    <string name="settings_page_account">Setări cont</string>
+    <string name="settings_account_google_title">Cont Google</string>
+    <string name="settings_account_sign_in_reason">Conectează-te ca să sincronizezi setările pe toate dispozitivele și pentru vocea Gemini gratuită și prognozele Google.</string>
 </resources>

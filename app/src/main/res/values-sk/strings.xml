@@ -1462,4 +1462,9 @@ What is NOT overridden, by design:
     <string name="settings_sync_not_saved">Nastavenie sa nepodarilo uložiť</string>
     <string name="settings_sync_failed">Synchronizácia zlyhala. Skúsi sa to znova neskôr</string>
     <string name="settings_sync_on">Zapnuté</string>
+    <string name="settings_root_account">Účet</string>
+    <string name="settings_root_account_subtitle">Prihlásenie a synchronizácia</string>
+    <string name="settings_page_account">Nastavenia účtu</string>
+    <string name="settings_account_google_title">Účet Google</string>
+    <string name="settings_account_sign_in_reason">Prihláste sa, aby ste mohli synchronizovať nastavenia medzi zariadeniami a používať bezplatný hlas Gemini a predpovede Google.</string>
 </resources>

@@ -1490,4 +1490,9 @@ The rest of the UI falls through to values/strings.xml (English).
     <string name="settings_sync_not_saved">Hindi ma-save ang setting na ito</string>
     <string name="settings_sync_failed">Hindi makapag-sync. Susubukan ulit mamaya</string>
     <string name="settings_sync_on">On</string>
+    <string name="settings_root_account">Account</string>
+    <string name="settings_root_account_subtitle">Pag-sign in at Pag-sync</string>
+    <string name="settings_page_account">Mga setting ng account</string>
+    <string name="settings_account_google_title">Google account</string>
+    <string name="settings_account_sign_in_reason">Mag-sign in para i-sync ang iyong mga setting sa iba\'t ibang device, at para sa libreng boses ng Gemini at mga forecast ng Google.</string>
 </resources>

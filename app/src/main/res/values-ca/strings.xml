@@ -1380,4 +1380,9 @@ the in-app clock is digit-driven and reads consistently across locales.
     <string name="settings_sync_not_saved">No s\'ha pogut desar aquesta opció</string>
     <string name="settings_sync_failed">No s\'ha pogut sincronitzar. Es tornarà a provar més tard</string>
     <string name="settings_sync_on">Activat</string>
+    <string name="settings_root_account">Compte</string>
+    <string name="settings_root_account_subtitle">Inici de sessió i sincronització</string>
+    <string name="settings_page_account">Configuració del compte</string>
+    <string name="settings_account_google_title">Compte de Google</string>
+    <string name="settings_account_sign_in_reason">Inicia la sessió per sincronitzar la configuració entre dispositius i per a la veu gratuïta de Gemini i les previsions de Google.</string>
 </resources>

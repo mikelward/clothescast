@@ -1590,4 +1590,9 @@ zh-CN) is unchanged; only the displayed label localizes.
     <string name="settings_sync_not_saved">Einstellung konnte nicht gespeichert werden</string>
     <string name="settings_sync_failed">Synchronisierung fehlgeschlagen. Neuer Versuch später</string>
     <string name="settings_sync_on">An</string>
+    <string name="settings_root_account">Konto</string>
+    <string name="settings_root_account_subtitle">Anmeldung und Synchronisierung</string>
+    <string name="settings_page_account">Kontoeinstellungen</string>
+    <string name="settings_account_google_title">Google-Konto</string>
+    <string name="settings_account_sign_in_reason">Melde dich an, um deine Einstellungen geräteübergreifend zu synchronisieren und die kostenlose Gemini-Stimme und Google-Vorhersagen zu nutzen.</string>
 </resources>

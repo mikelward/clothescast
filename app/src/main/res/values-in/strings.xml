@@ -1436,4 +1436,9 @@ to values/strings.xml (English).
     <string name="settings_sync_not_saved">Tidak dapat menyimpan setelan ini</string>
     <string name="settings_sync_failed">Tidak dapat menyinkronkan. Akan dicoba lagi nanti</string>
     <string name="settings_sync_on">Aktif</string>
+    <string name="settings_root_account">Akun</string>
+    <string name="settings_root_account_subtitle">Login dan Sinkronisasi</string>
+    <string name="settings_page_account">Setelan akun</string>
+    <string name="settings_account_google_title">Akun Google</string>
+    <string name="settings_account_sign_in_reason">Login untuk menyinkronkan setelan di semua perangkat, serta untuk suara Gemini gratis dan prakiraan Google.</string>
 </resources>

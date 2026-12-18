@@ -1525,4 +1525,9 @@ zh-CN) is unchanged; only the displayed label localizes.
     <string name="settings_sync_not_saved">Não foi possível salvar esta configuração</string>
     <string name="settings_sync_failed">Não foi possível sincronizar. Nova tentativa mais tarde</string>
     <string name="settings_sync_on">Ativado</string>
+    <string name="settings_root_account">Conta</string>
+    <string name="settings_root_account_subtitle">Login e sincronização</string>
+    <string name="settings_page_account">Configurações da conta</string>
+    <string name="settings_account_google_title">Conta do Google</string>
+    <string name="settings_account_sign_in_reason">Faça login para sincronizar suas configurações entre dispositivos e usar a voz gratuita do Gemini e as previsões do Google.</string>
 </resources>

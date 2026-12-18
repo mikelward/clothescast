@@ -1435,4 +1435,9 @@ standard in Israeli digital communication.
     <string name="settings_sync_not_saved">לא ניתן לשמור את ההגדרה</string>
     <string name="settings_sync_failed">הסנכרון נכשל. ננסה שוב מאוחר יותר</string>
     <string name="settings_sync_on">פועל</string>
+    <string name="settings_root_account">חשבון</string>
+    <string name="settings_root_account_subtitle">כניסה וסנכרון</string>
+    <string name="settings_page_account">הגדרות חשבון</string>
+    <string name="settings_account_google_title">חשבון Google</string>
+    <string name="settings_account_sign_in_reason">יש להיכנס כדי לסנכרן את ההגדרות בין המכשירים, וכדי להשתמש בקול החינמי של Gemini ובתחזיות של Google.</string>
 </resources>

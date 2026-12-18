@@ -64,7 +64,7 @@ import app.clothescast.ui.settings.SettingsLocationManualPreview
 import app.clothescast.ui.settings.SettingsLocationPreview
 import app.clothescast.ui.settings.SettingsPrivacyPreview
 import app.clothescast.ui.settings.SettingsRegionPreview
-import app.clothescast.ui.settings.SettingsAccountSyncPreview
+import app.clothescast.ui.settings.SettingsAccountPreview
 import app.clothescast.ui.settings.SettingsRootPreview
 import app.clothescast.ui.settings.SettingsScheduleNotificationsBlockedPreview
 import app.clothescast.ui.settings.SettingsSchedulePreview
@@ -715,7 +715,7 @@ class PreviewSnapshots {
     @Config(qualifiers = "w360dp-h1600dp-xhdpi")
     fun settings_root() = capture { SettingsRootPreview() }
 
-    @Test fun settings_account_sync() = capture { SettingsAccountSyncPreview() }
+    @Test fun settings_account() = capture { SettingsAccountPreview() }
     // ScheduleContent reads POST_NOTIFICATIONS via LocalContext to decide
     // whether the notification channel toggles read as on; grant it so the
     // preview captures the enabled-and-permitted happy path rather than the

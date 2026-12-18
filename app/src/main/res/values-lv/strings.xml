@@ -1382,4 +1382,9 @@ informal "tu"-form throughout ("Apģērb …", "Paņem … līdzi").
     <string name="settings_sync_not_saved">Šo iestatījumu neizdevās saglabāt</string>
     <string name="settings_sync_failed">Neizdevās sinhronizēt. Mēģinās vēlāk</string>
     <string name="settings_sync_on">Ieslēgts</string>
+    <string name="settings_root_account">Konts</string>
+    <string name="settings_root_account_subtitle">Pierakstīšanās un sinhronizācija</string>
+    <string name="settings_page_account">Konta iestatījumi</string>
+    <string name="settings_account_google_title">Google konts</string>
+    <string name="settings_account_sign_in_reason">Pierakstieties, lai sinhronizētu iestatījumus visās ierīcēs un izmantotu bezmaksas Gemini balsi un Google prognozes.</string>
 </resources>

@@ -1432,4 +1432,9 @@ locale (Angol (Egyesült Államok), Francia (Franciaország), Német
     <string name="settings_sync_not_saved">A beállítást nem sikerült menteni</string>
     <string name="settings_sync_failed">A szinkronizálás sikertelen. Később újrapróbálja</string>
     <string name="settings_sync_on">Bekapcsolva</string>
+    <string name="settings_root_account">Fiók</string>
+    <string name="settings_root_account_subtitle">Bejelentkezés és szinkronizálás</string>
+    <string name="settings_page_account">Fiókbeállítások</string>
+    <string name="settings_account_google_title">Google-fiók</string>
+    <string name="settings_account_sign_in_reason">Jelentkezzen be, hogy szinkronizálja beállításait az eszközei között, és használhassa az ingyenes Gemini hangot és a Google előrejelzéseit.</string>
 </resources>

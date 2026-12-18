@@ -1559,4 +1559,9 @@ zh-CN) is unchanged; only the displayed label localizes.
     <string name="settings_sync_not_saved">Δεν ήταν δυνατή η αποθήκευση της ρύθμισης</string>
     <string name="settings_sync_failed">Ο συγχρονισμός απέτυχε. Νέα προσπάθεια αργότερα</string>
     <string name="settings_sync_on">Ενεργό</string>
+    <string name="settings_root_account">Λογαριασμός</string>
+    <string name="settings_root_account_subtitle">Σύνδεση και συγχρονισμός</string>
+    <string name="settings_page_account">Ρυθμίσεις λογαριασμού</string>
+    <string name="settings_account_google_title">Λογαριασμός Google</string>
+    <string name="settings_account_sign_in_reason">Συνδεθείτε για να συγχρονίζετε τις ρυθμίσεις σας σε όλες τις συσκευές, καθώς και για τη δωρεάν φωνή Gemini και τις προβλέψεις Google.</string>
 </resources>

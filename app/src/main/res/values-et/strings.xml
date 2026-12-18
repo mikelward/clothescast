@@ -1379,4 +1379,9 @@ Tone is informal "sina"-form throughout ("Pane … selga", "Võta … kaasa",
     <string name="settings_sync_not_saved">Seadet ei saanud salvestada</string>
     <string name="settings_sync_failed">Sünkroonimine ebaõnnestus. Proovitakse hiljem uuesti</string>
     <string name="settings_sync_on">Sees</string>
+    <string name="settings_root_account">Konto</string>
+    <string name="settings_root_account_subtitle">Sisselogimine ja sünkroonimine</string>
+    <string name="settings_page_account">Konto seaded</string>
+    <string name="settings_account_google_title">Google’i konto</string>
+    <string name="settings_account_sign_in_reason">Logi sisse, et sünkroonida seaded kõigis seadmetes ning kasutada tasuta Gemini häält ja Google’i prognoose.</string>
 </resources>

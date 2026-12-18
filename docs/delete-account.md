@@ -9,7 +9,7 @@ data. Older versions also used anonymous IDs; see the end of
 ## In the app
 
 1. Open ClothesCast.
-2. Go to **Settings → Speech** (or **Settings → Forecasters**).
+2. Go to **Settings → Account**.
 3. Tap **Delete account** and confirm.
 
 ## Without the app

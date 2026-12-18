@@ -1427,4 +1427,9 @@ default English (matching values-pl / values-uk).
     <string name="settings_sync_not_saved">Ovo podešavanje nije sačuvano</string>
     <string name="settings_sync_failed">Sinhronizacija nije uspela. Ponovni pokušaj kasnije</string>
     <string name="settings_sync_on">Uključeno</string>
+    <string name="settings_root_account">Nalog</string>
+    <string name="settings_root_account_subtitle">Prijavljivanje i sinhronizacija</string>
+    <string name="settings_page_account">Podešavanja naloga</string>
+    <string name="settings_account_google_title">Google nalog</string>
+    <string name="settings_account_sign_in_reason">Prijavite se da biste sinhronizovali podešavanja na svim uređajima, kao i za besplatni Gemini glas i Google prognoze.</string>
 </resources>

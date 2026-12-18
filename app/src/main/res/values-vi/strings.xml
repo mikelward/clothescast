@@ -1498,4 +1498,9 @@ Skipped intentionally: app_name (brand), insight_time_am/pm/midnight/noon
     <string name="settings_sync_not_saved">Không lưu được cài đặt này</string>
     <string name="settings_sync_failed">Không đồng bộ hóa được. Sẽ thử lại sau</string>
     <string name="settings_sync_on">Bật</string>
+    <string name="settings_root_account">Tài khoản</string>
+    <string name="settings_root_account_subtitle">Đăng nhập và Đồng bộ hóa</string>
+    <string name="settings_page_account">Cài đặt tài khoản</string>
+    <string name="settings_account_google_title">Tài khoản Google</string>
+    <string name="settings_account_sign_in_reason">Đăng nhập để đồng bộ hóa cài đặt trên các thiết bị, cũng như dùng giọng nói Gemini miễn phí và dự báo của Google.</string>
 </resources>

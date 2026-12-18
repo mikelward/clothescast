@@ -13,7 +13,7 @@ have over it.
   a key of your own. Signing in gives ClothesCast your Google email
   address, name and profile photo URL so each feature's free daily limit
   counts per account. You can sign out or delete that account in
-  Settings → Speech or Forecasters at any time; without signing in, the
+  Settings → Account at any time; without signing in, the
   app uses the on-device voice (or your own Gemini key) and leaves Google
   out of the forecast (unless you add your own Google key). While signed
   in, your preferences (never your location, schedule, calendars or keys)
@@ -386,8 +386,8 @@ Online TTS (the Gemini voice) has two paths.
   sign in with Google; until you do, the app speaks with the device
   voice instead, and the first time that happens it tells you so in a
   notification.
-  - **Signing in.** **Sign in with Google** (Settings → Speech or
-    Forecasters) signs
+  - **Signing in.** **Sign in with Google** (Settings → Account,
+    Speech or Forecasters) signs
     you in to Firebase Authentication (a Google service) with your
     Google account. Firebase stores your **email address, name and
     profile photo URL** (copied from your Google account) and a
@@ -425,8 +425,8 @@ Online TTS (the Gemini voice) has two paths.
   - **Cloud Functions infrastructure logs** (operated by Google Cloud,
     not configured by us) record the client IP and HTTP status of
     each call. We do not associate the IP with your account.
-  - **Signing out and deleting your account.** Settings → Speech (or
-    Forecasters) → **Sign out** signs you out on this device. **Delete account**
+  - **Signing out and deleting your account.** Settings → Account →
+    **Sign out** signs you out on this device. **Delete account**
     deletes your Firebase account — email, name, photo URL, user ID and
     any limit set on it. Only that day's clip count, and that day's count
     of forecast requests if you used the weather proxy, survive,
@@ -457,8 +457,8 @@ of your devices.
   key or password.
 - **Where it goes:** to Cloud Firestore in ClothesCast's Firebase project,
   stored under your Firebase user ID, readable only by you when signed in.
-- **Turning it off:** the **Sync settings** switch under your account in
-  Settings → Speech (or Forecasters) stops this device syncing. **Delete
+- **Turning it off:** the **Sync settings** switch in
+  Settings → Account stops this device syncing. **Delete
   account** deletes the synced settings before the account.
 
 ### Backup and moving to a new phone
@@ -495,7 +495,7 @@ policies apply to anything they receive:
 | [Google Weather API](https://developers.google.com/maps/documentation/weather) (Google Maps Platform), governed by [Google's Privacy Policy](https://policies.google.com/privacy) | Coarse coordinate, and your own Google API key if you set one | Only if you enable the "Google" forecaster on the Forecasters page, with your own key or through the ClothesCast weather proxy |
 | ClothesCast weather proxy (Cloud Function, ClothesCast-operated) | Coarse coordinate, your Firebase sign-in token and a Firebase App Check token | The Google forecaster without a key of your own, while signed in with Google |
 | ClothesCast alert files (a public Google Cloud Storage bucket, ClothesCast-operated), governed by [Google's Privacy Policy](https://policies.google.com/privacy) | Which 1° square's file the app downloads (it's in the address), and the IP address any download carries | Only if you turn on weather alerts on the Alerts page, or open its Current countries and regions list (the index only) |
-| Google Firebase Authentication, governed by [Google's Privacy Policy](https://policies.google.com/privacy) | Your Google sign-in (email address, name, profile photo URL), to create and refresh your Firebase sign-in | Only if you sign in with Google (Settings → Speech or Forecasters), then periodic token refreshes |
+| Google Firebase Authentication, governed by [Google's Privacy Policy](https://policies.google.com/privacy) | Your Google sign-in (email address, name, profile photo URL), to create and refresh your Firebase sign-in | Only if you sign in with Google (Settings → Account, Speech or Forecasters), then periodic token refreshes |
 | Google Cloud Firestore (ClothesCast's Firebase project), governed by [Google's Privacy Policy](https://policies.google.com/privacy) | Your synced preferences (see "Settings sync"), under your Firebase user ID | While signed in with Google and **Sync settings** is on |
 | ClothesCast TTS proxy (Cloud Function, ClothesCast-operated) | The short rendered insight sentence, your Firebase sign-in token, a Firebase App Check token, and the Gemini model name | Online TTS with the free voice, while signed in with Google |
 | [Google Gemini API](https://ai.google.dev/gemini-api/terms) | The short rendered insight sentence (forwarded by the proxy, or sent directly when you use your own key) | Online TTS, either path |
@@ -539,8 +539,8 @@ terms.
   checking, forgets the alerts it holds and removes their notifications.
 - **API keys:** Clear them from Settings → API Keys at any time.
 - **Google account:** Sign out, or delete your ClothesCast account
-  (email, name, photo URL and user ID), in Settings → Speech or
-  Forecasters. Uninstalling
+  (email, name, photo URL and user ID), in Settings → Account.
+  Uninstalling
   doesn't delete it; use Delete account first, or follow
   [Delete your ClothesCast account](docs/delete-account.md).
 - **Everything:** Uninstalling the app deletes all locally stored data

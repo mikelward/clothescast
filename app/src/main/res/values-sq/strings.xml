@@ -1295,4 +1295,9 @@
     <string name="settings_sync_not_saved">Ky cilësim nuk u ruajt</string>
     <string name="settings_sync_failed">Sinkronizimi dështoi. Do të provohet më vonë</string>
     <string name="settings_sync_on">Aktiv</string>
+    <string name="settings_root_account">Llogaria</string>
+    <string name="settings_root_account_subtitle">Identifikimi dhe sinkronizimi</string>
+    <string name="settings_page_account">Cilësimet e llogarisë</string>
+    <string name="settings_account_google_title">Llogaria e Google</string>
+    <string name="settings_account_sign_in_reason">Identifikohu për të sinkronizuar cilësimet në të gjitha pajisjet, si dhe për zërin falas të Gemini dhe parashikimet e Google.</string>
 </resources>

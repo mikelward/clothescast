@@ -1568,4 +1568,9 @@ they diverge from BR ("Polonês" → "Polaco", "Holandês" →
     <string name="settings_sync_not_saved">Não foi possível guardar esta definição</string>
     <string name="settings_sync_failed">Não foi possível sincronizar. Nova tentativa mais tarde</string>
     <string name="settings_sync_on">Ativo</string>
+    <string name="settings_root_account">Conta</string>
+    <string name="settings_root_account_subtitle">Início de sessão e sincronização</string>
+    <string name="settings_page_account">Definições da conta</string>
+    <string name="settings_account_google_title">Conta Google</string>
+    <string name="settings_account_sign_in_reason">Inicie sessão para sincronizar as suas definições entre dispositivos e para usar a voz gratuita do Gemini e as previsões da Google.</string>
 </resources>

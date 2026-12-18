@@ -1487,4 +1487,9 @@ is unchanged; only the displayed label localizes.
     <string name="settings_sync_not_saved">Nie udało się zapisać tego ustawienia</string>
     <string name="settings_sync_failed">Nie udało się zsynchronizować. Ponowna próba później</string>
     <string name="settings_sync_on">Włączone</string>
+    <string name="settings_root_account">Konto</string>
+    <string name="settings_root_account_subtitle">Logowanie i synchronizacja</string>
+    <string name="settings_page_account">Ustawienia konta</string>
+    <string name="settings_account_google_title">Konto Google</string>
+    <string name="settings_account_sign_in_reason">Zaloguj się, aby synchronizować ustawienia między urządzeniami i korzystać z bezpłatnego głosu Gemini oraz prognoz Google.</string>
 </resources>

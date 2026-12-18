@@ -1584,4 +1584,9 @@ label localizes.
     <string name="settings_sync_not_saved">无法保存此设置</string>
     <string name="settings_sync_failed">无法同步，稍后将重试</string>
     <string name="settings_sync_on">开启</string>
+    <string name="settings_root_account">账号</string>
+    <string name="settings_root_account_subtitle">登录和同步</string>
+    <string name="settings_page_account">账号设置</string>
+    <string name="settings_account_google_title">Google 账号</string>
+    <string name="settings_account_sign_in_reason">登录后可在多台设备间同步设置，还可使用免费的 Gemini 语音和 Google 预报。</string>
 </resources>

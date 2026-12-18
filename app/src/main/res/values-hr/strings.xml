@@ -1506,4 +1506,9 @@ spousal register), matching the existing insight prose ("Ponesi …",
     <string name="settings_sync_not_saved">Postavka nije spremljena</string>
     <string name="settings_sync_failed">Sinkronizacija nije uspjela. Pokušat će se kasnije</string>
     <string name="settings_sync_on">Uključeno</string>
+    <string name="settings_root_account">Račun</string>
+    <string name="settings_root_account_subtitle">Prijava i sinkronizacija</string>
+    <string name="settings_page_account">Postavke računa</string>
+    <string name="settings_account_google_title">Google račun</string>
+    <string name="settings_account_sign_in_reason">Prijavite se da biste sinkronizirali postavke na svim uređajima te za besplatni Gemini glas i Googleove prognoze.</string>
 </resources>

@@ -61,8 +61,7 @@ dismissed cards, telemetry choices and every key.
   stops it before it writes the settings, and refuses its remaining requests.
 - The per-device ledger lives in `noBackupFilesDir/settings-sync/` with the uid
   it belongs to, so neither Android backup nor a new account reuses it.
-- The switch, under the signed-in account in Settings → Speech and
-  Forecasters, is on by default; turning it off stops syncing on that device
+- The switch, under the signed-in account in Settings → Account, is on by default; turning it off stops syncing on that device
   and keeps the ledger, so turning it back on resumes.
 - The diagnostic log hears each sync's start and outcome only: never a
   setting, email, uid or token.

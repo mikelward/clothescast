@@ -1585,4 +1585,9 @@ the displayed label localizes.
     <string name="settings_sync_not_saved">この設定を保存できませんでした</string>
     <string name="settings_sync_failed">同期できませんでした。後で再試行します</string>
     <string name="settings_sync_on">オン</string>
+    <string name="settings_root_account">アカウント</string>
+    <string name="settings_root_account_subtitle">ログインと同期</string>
+    <string name="settings_page_account">アカウント設定</string>
+    <string name="settings_account_google_title">Google アカウント</string>
+    <string name="settings_account_sign_in_reason">ログインすると、設定をデバイス間で同期でき、無料の Gemini 音声と Google の予報も使えます。</string>
 </resources>

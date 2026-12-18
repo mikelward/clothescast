@@ -1437,4 +1437,9 @@ only the displayed label localizes.
     <string name="settings_sync_not_saved">Не вдалося зберегти це налаштування</string>
     <string name="settings_sync_failed">Не вдалося синхронізувати. Повторимо пізніше</string>
     <string name="settings_sync_on">Увімкнено</string>
+    <string name="settings_root_account">Обліковий запис</string>
+    <string name="settings_root_account_subtitle">Вхід і синхронізація</string>
+    <string name="settings_page_account">Налаштування облікового запису</string>
+    <string name="settings_account_google_title">Обліковий запис Google</string>
+    <string name="settings_account_sign_in_reason">Увійдіть, щоб синхронізувати налаштування між пристроями, а також для безкоштовного голосу Gemini і прогнозів Google.</string>
 </resources>

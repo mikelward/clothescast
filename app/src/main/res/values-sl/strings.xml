@@ -1425,4 +1425,9 @@ informal "ti"-form throughout, mirroring the Croatian / Serbian pass.
     <string name="settings_sync_not_saved">Nastavitve ni bilo mogoče shraniti</string>
     <string name="settings_sync_failed">Sinhronizacija ni uspela. Poskus bo ponovljen pozneje</string>
     <string name="settings_sync_on">Vklopljeno</string>
+    <string name="settings_root_account">Račun</string>
+    <string name="settings_root_account_subtitle">Prijava in sinhronizacija</string>
+    <string name="settings_page_account">Nastavitve računa</string>
+    <string name="settings_account_google_title">Račun Google</string>
+    <string name="settings_account_sign_in_reason">Prijavite se, da sinhronizirate nastavitve med napravami ter za brezplačni glas Gemini in Googlove napovedi.</string>
 </resources>

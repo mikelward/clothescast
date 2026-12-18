@@ -1507,4 +1507,9 @@ West Bengal vocabulary differences in a future PR.
     <string name="settings_sync_not_saved">এই সেটিং সংরক্ষণ করা যায়নি</string>
     <string name="settings_sync_failed">সিঙ্ক করা যায়নি। পরে আবার চেষ্টা করা হবে</string>
     <string name="settings_sync_on">চালু</string>
+    <string name="settings_root_account">অ্যাকাউন্ট</string>
+    <string name="settings_root_account_subtitle">সাইন-ইন ও সিঙ্ক</string>
+    <string name="settings_page_account">অ্যাকাউন্ট সেটিংস</string>
+    <string name="settings_account_google_title">Google অ্যাকাউন্ট</string>
+    <string name="settings_account_sign_in_reason">সব ডিভাইসে আপনার সেটিংস সিঙ্ক করতে এবং বিনামূল্যের Gemini ভয়েস ও Google পূর্বাভাসের জন্য সাইন ইন করুন।</string>
 </resources>

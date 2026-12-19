@@ -197,7 +197,20 @@ data class PrecipClause(
      * backed the clause.
      */
     val spells: List<PrecipSpell> = emptyList(),
-)
+    /**
+     * Optional second distinct precipitating condition in the same window
+     * (e.g. `RAIN` alongside `SNOW`, or `THUNDERSTORM` alongside `DRIZZLE`),
+     * ordered after [condition] by likelihood tier then severity. Null when
+     * only one condition family appears.
+     */
+    val secondaryCondition: WeatherCondition? = null,
+    /** Likelihood tier of [secondaryCondition]; null when [secondaryCondition] is null. */
+    val secondaryLikelihood: PrecipLikelihood? = null,
+) {
+    /** True when either the primary or secondary condition warrants rain gear (umbrella). */
+    fun warrantsRainAccessory(): Boolean =
+        condition.warrantsRainAccessory() || (secondaryCondition?.warrantsRainAccessory() == true)
+}
 
 /**
  * One run of consecutive likely-wet hours: from [start] (the first wet hour)
@@ -280,7 +293,16 @@ data class EveningEventExtrasClause(
     val rainWholePeriod: Boolean = false,
     /** [PrecipClause.spells] for the evening slice. */
     val rainSpells: List<PrecipSpell> = emptyList(),
-)
+    /** Optional second distinct precipitating condition for the evening slice. */
+    val secondaryPrecipCondition: WeatherCondition? = null,
+    /** Likelihood tier of [secondaryPrecipCondition]; null when absent. */
+    val secondaryPrecipLikelihood: PrecipLikelihood? = null,
+) {
+    /** True when either the evening's primary or secondary condition warrants rain gear. */
+    fun warrantsRainAccessory(): Boolean =
+        precipCondition?.warrantsRainAccessory() == true ||
+            secondaryPrecipCondition?.warrantsRainAccessory() == true
+}
 
 /**
  * Bands classify a feels-like temperature (°C) into a glanceable label. Boundaries

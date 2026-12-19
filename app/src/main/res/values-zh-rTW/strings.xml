@@ -1327,6 +1327,8 @@ label localises.
     <string name="insight_precip_from_to">%1$s到%2$s</string>
     <string name="insight_precip_at_two_times">%1$s和%2$s</string>
     <string name="insight_precip_and">%1$s和%2$s</string>
+    <string name="insight_precip_or">%1$s或%2$s</string>
+    <string name="insight_precip_with_chance">%1$s，可能有%2$s</string>
     <string name="insight_precip_on_and_off">%1$s到%2$s之間時有時無</string>
     <string name="insight_precip_all_day">一整天</string>
     <string name="insight_precip_all_night">一整夜</string>

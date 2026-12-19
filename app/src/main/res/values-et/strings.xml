@@ -1109,6 +1109,8 @@ Tone is informal "sina"-form throughout ("Pane … selga", "Võta … kaasa",
     <string name="insight_precip_from_to">kella %1$s kuni %2$s</string>
     <string name="insight_precip_at_two_times">kell %1$s ja %2$s</string>
     <string name="insight_precip_and">%1$s ja %2$s</string>
+    <string name="insight_precip_or">%1$s või %2$s</string>
+    <string name="insight_precip_with_chance">%1$s, koos võimalusega %2$s</string>
     <string name="insight_precip_on_and_off">vahelduvalt kella %1$s kuni %2$s</string>
     <string name="insight_precip_all_day">kogu päeva</string>
     <string name="insight_precip_all_night">kogu öö</string>

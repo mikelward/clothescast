@@ -1171,6 +1171,8 @@ vs "kemungkinan", "padam" vs "hapus").
     <string name="insight_precip_from_to">dari pukul %1$s hingga %2$s</string>
     <string name="insight_precip_at_two_times">pada pukul %1$s dan %2$s</string>
     <string name="insight_precip_and">%1$s dan %2$s</string>
+    <string name="insight_precip_or">%1$s atau %2$s</string>
+    <string name="insight_precip_with_chance">%1$s, dengan kemungkinan %2$s</string>
     <string name="insight_precip_on_and_off">sekali-sekala dari pukul %1$s hingga %2$s</string>
     <string name="insight_precip_all_day">sepanjang hari</string>
     <string name="insight_precip_all_night">sepanjang malam</string>

@@ -1134,6 +1134,8 @@ The rest of the UI falls through to values/strings.xml (English).
     <string name="insight_precip_from_to">kuanzia saa %1$s hadi %2$s</string>
     <string name="insight_precip_at_two_times">saa %1$s na %2$s</string>
     <string name="insight_precip_and">%1$s na %2$s</string>
+    <string name="insight_precip_or">%1$s au %2$s</string>
+    <string name="insight_precip_with_chance">%1$s, na uwezekano wa %2$s</string>
     <string name="insight_precip_on_and_off">mara kwa mara kuanzia saa %1$s hadi %2$s</string>
     <string name="insight_precip_all_day">siku nzima</string>
     <string name="insight_precip_all_night">usiku kucha</string>

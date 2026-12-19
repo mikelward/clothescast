@@ -2792,4 +2792,134 @@ class InsightFormatterTest {
         )
         out shouldBe "Hot all week, rain Friday."
     }
+
+    @Test
+    fun `chained LIKELY conditions join with and and keep umbrella when secondary is rain`() {
+        umbrellaSubject.format(
+            summary(
+                precip = PrecipClause(
+                    condition = WeatherCondition.SNOW,
+                    time = LocalTime.of(8, 0),
+                    likelihood = PrecipLikelihood.LIKELY,
+                    secondaryCondition = WeatherCondition.RAIN,
+                    secondaryLikelihood = PrecipLikelihood.LIKELY,
+                ),
+                carriedAccessories = listOf("umbrella"),
+            ),
+        ) shouldBe "Today, it will be 21°. Snow and rain, bring an umbrella."
+    }
+
+    @Test
+    fun `chained LIKELY primary with POSSIBLE secondary uses with a chance of`() {
+        umbrellaSubject.format(
+            summary(
+                precip = PrecipClause(
+                    condition = WeatherCondition.DRIZZLE,
+                    time = LocalTime.of(9, 0),
+                    likelihood = PrecipLikelihood.LIKELY,
+                    secondaryCondition = WeatherCondition.THUNDERSTORM,
+                    secondaryLikelihood = PrecipLikelihood.POSSIBLE,
+                ),
+                carriedAccessories = listOf("umbrella"),
+            ),
+        ) shouldBe "Today, it will be 21°. Drizzle, with a chance of thunderstorm, bring an umbrella."
+    }
+
+    @Test
+    fun `chained LIKELY primary with POSSIBLE secondary places time on primary`() {
+        val timed = InsightFormatter.forContext(context, Locale.ENGLISH, precipTimeFormat = PrecipTimeFormat.WINDOW)
+        timed.format(
+            summary(
+                precip = PrecipClause(
+                    condition = WeatherCondition.DRIZZLE,
+                    time = LocalTime.of(9, 0),
+                    likelihood = PrecipLikelihood.LIKELY,
+                    spells = listOf(PrecipSpell(LocalTime.of(9, 0), LocalTime.of(10, 0))),
+                    secondaryCondition = WeatherCondition.THUNDERSTORM,
+                    secondaryLikelihood = PrecipLikelihood.POSSIBLE,
+                ),
+            ),
+        ) shouldBe "Today, it will be 21°. Drizzle at 9am, with a chance of thunderstorm."
+    }
+
+    @Test
+    fun `chained POSSIBLE conditions join with or and omit shared window`() {
+        val timed = InsightFormatter.forContext(
+            context,
+            Locale.ENGLISH,
+            accessoriesFormat = AccessoriesFormat.ALWAYS,
+            precipTimeFormat = PrecipTimeFormat.WINDOW,
+        )
+        timed.format(
+            summary(
+                precip = PrecipClause(
+                    condition = WeatherCondition.THUNDERSTORM,
+                    time = LocalTime.of(15, 0),
+                    likelihood = PrecipLikelihood.POSSIBLE,
+                    secondaryCondition = WeatherCondition.DRIZZLE,
+                    secondaryLikelihood = PrecipLikelihood.POSSIBLE,
+                ),
+                carriedAccessories = listOf("umbrella"),
+            ),
+        ) shouldBe "Today, it will be 21°. Chance of thunderstorm or drizzle, bring an umbrella."
+    }
+
+    @Test
+    fun `chained LIKELY conditions omit shared all-day window so one condition is not misattributed`() {
+        val timed = InsightFormatter.forContext(context, Locale.ENGLISH, precipTimeFormat = PrecipTimeFormat.WINDOW)
+        timed.format(
+            summary(
+                precip = PrecipClause(
+                    condition = WeatherCondition.SNOW,
+                    time = LocalTime.of(8, 0),
+                    likelihood = PrecipLikelihood.LIKELY,
+                    allDay = true,
+                    wholePeriod = true,
+                    secondaryCondition = WeatherCondition.RAIN,
+                    secondaryLikelihood = PrecipLikelihood.LIKELY,
+                ),
+            ),
+        ) shouldBe "Today, it will be 21°. Snow and rain."
+    }
+
+    @Test
+    fun `evening extras chains secondary condition and does not dedup when evening adds a new hazard or escalates secondary likelihood`() {
+        umbrellaSubject.format(
+            summary(
+                precip = PrecipClause(
+                    condition = WeatherCondition.DRIZZLE,
+                    time = LocalTime.of(10, 0),
+                    likelihood = PrecipLikelihood.LIKELY,
+                ),
+                eveningEventExtras = EveningEventExtrasClause(
+                    items = emptyList(),
+                    rainTime = LocalTime.of(21, 0),
+                    likelihood = PrecipLikelihood.LIKELY,
+                    precipCondition = WeatherCondition.DRIZZLE,
+                    secondaryPrecipCondition = WeatherCondition.THUNDERSTORM,
+                    secondaryPrecipLikelihood = PrecipLikelihood.POSSIBLE,
+                ),
+            ),
+        ) shouldBe "Today, it will be 21°. Drizzle. Tonight, drizzle, with a chance of thunderstorm."
+
+        umbrellaSubject.format(
+            summary(
+                precip = PrecipClause(
+                    condition = WeatherCondition.DRIZZLE,
+                    time = LocalTime.of(10, 0),
+                    likelihood = PrecipLikelihood.LIKELY,
+                    secondaryCondition = WeatherCondition.THUNDERSTORM,
+                    secondaryLikelihood = PrecipLikelihood.POSSIBLE,
+                ),
+                eveningEventExtras = EveningEventExtrasClause(
+                    items = emptyList(),
+                    rainTime = LocalTime.of(21, 0),
+                    likelihood = PrecipLikelihood.LIKELY,
+                    precipCondition = WeatherCondition.DRIZZLE,
+                    secondaryPrecipCondition = WeatherCondition.THUNDERSTORM,
+                    secondaryPrecipLikelihood = PrecipLikelihood.LIKELY,
+                ),
+            ),
+        ) shouldBe "Today, it will be 21°. Drizzle, with a chance of thunderstorm. Tonight, drizzle and thunderstorm."
+    }
 }

@@ -4,14 +4,20 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceTheme
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.PreviewSizeMode
 import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.provideContent
 import app.clothescast.R
 import app.clothescast.core.domain.model.ForecastPeriod
 import app.clothescast.core.domain.model.HourlyForecast
+import app.clothescast.core.domain.model.Insight
 import app.clothescast.core.domain.model.TimeFormat
+import app.clothescast.core.domain.model.UserPreferences
 import app.clothescast.diag.DiagLog
 import app.clothescast.ui.LocalTimeFormat
 import app.clothescast.ui.theme.ClothesCastTheme
@@ -38,8 +44,24 @@ class ChanceOfRainWidget : GlanceAppWidget() {
 
     override val sizeMode: SizeMode = SizeMode.Exact
 
+    override val previewSizeMode: PreviewSizeMode =
+        SizeMode.Responsive(setOf(DpSize(CHART_PREVIEW_WIDTH_DP.dp, CHART_PREVIEW_HEIGHT_DP.dp)))
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideLiveContent(context, { buildRainCharts(context, id) }) { charts ->
+            GlanceTheme {
+                ChartWidgetContent(
+                    charts = charts,
+                    page = THIS_PERIOD_PAGE,
+                    labelRes = R.string.today_precipitation_title,
+                )
+            }
+        }
+    }
+
+    override suspend fun providePreview(context: Context, widgetCategory: Int) {
+        val charts = buildRainPreviewCharts(context)
+        provideContent {
             GlanceTheme {
                 ChartWidgetContent(
                     charts = charts,
@@ -97,33 +119,53 @@ private suspend fun buildRainCharts(context: Context, id: GlanceId): WidgetChart
     val (insight, prefs) = loadCurrentInsight(context) ?: return WidgetCharts.EMPTY
     if (insight.hourly.size < 2) return WidgetCharts.EMPTY
 
+    return renderForCells(context, id) { widthPx, heightPx, densityDpi ->
+        renderRainChartBitmap(context, insight, prefs, widthPx, heightPx, densityDpi)
+    }
+}
+
+private suspend fun buildRainPreviewCharts(context: Context): WidgetCharts {
+    val (insight, prefs) = loadPreviewInsight(context)
+    if (insight.hourly.size < 2) return WidgetCharts.EMPTY
+
+    return renderForPreview(context) { widthPx, heightPx, densityDpi ->
+        renderRainChartBitmap(context, insight, prefs, widthPx, heightPx, densityDpi)
+    }
+}
+
+private suspend fun renderRainChartBitmap(
+    context: Context,
+    insight: Insight,
+    prefs: UserPreferences,
+    widthPx: Int,
+    heightPx: Int,
+    densityDpi: Int,
+): android.graphics.Bitmap? {
     val zone = insight.forecastZone ?: ZoneId.systemDefault()
     val now = LocalDateTime.now(zone)
     val darkTheme = resolveDarkTheme(context, prefs.themeMode)
-    return renderForCells(context, id) { widthPx, heightPx, densityDpi ->
-        val bitmap = withTimeoutOrNull(RENDER_TIMEOUT_MS) {
-            renderComposableToBitmap(context, widthPx, heightPx, densityDpi) {
-                ClothesCastTheme(darkTheme = darkTheme, colorPalette = prefs.colorPalette) {
-                    WidgetRainChart(
-                        hourly = insight.hourly,
-                        timeFormat = prefs.timeFormat,
-                        startDate = insight.forDate,
-                        now = now,
-                        fillHeight = true,
-                        period = insight.period,
-                    )
-                }
+    val bitmap = withTimeoutOrNull(RENDER_TIMEOUT_MS) {
+        renderComposableToBitmap(context, widthPx, heightPx, densityDpi) {
+            ClothesCastTheme(darkTheme = darkTheme, colorPalette = prefs.colorPalette) {
+                WidgetRainChart(
+                    hourly = insight.hourly,
+                    timeFormat = prefs.timeFormat,
+                    startDate = insight.forDate,
+                    now = now,
+                    fillHeight = true,
+                    period = insight.period,
+                )
             }
         }
-        if (bitmap == null) {
-            DiagLog.w(
-                TAG,
-                "Rain chart bitmap null (%s hourly pts) — render failed/blank/timeout; showing empty state",
-                insight.hourly.size,
-            )
-        }
-        bitmap
     }
+    if (bitmap == null) {
+        DiagLog.w(
+            TAG,
+            "Rain chart bitmap null (%s hourly pts) — render failed/blank/timeout; showing empty state",
+            insight.hourly.size,
+        )
+    }
+    return bitmap
 }
 
 private const val TAG = "Widget"

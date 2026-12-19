@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
@@ -14,9 +15,11 @@ import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.PreviewSizeMode
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
@@ -61,9 +64,14 @@ class ConditionsWidget : GlanceAppWidget() {
 
     private companion object {
         const val TAG = "ConditionsWidget"
+        const val PREVIEW_WIDTH_DP = 280
+        const val PREVIEW_HEIGHT_DP = 80
     }
 
     override val sizeMode: SizeMode = SizeMode.Exact
+
+    override val previewSizeMode: PreviewSizeMode =
+        SizeMode.Responsive(setOf(DpSize(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         // Shared loader: reads the THIS_PERIOD snapshot + prefs and derives
@@ -79,13 +87,33 @@ class ConditionsWidget : GlanceAppWidget() {
         }
     }
 
+    override suspend fun providePreview(context: Context, widgetCategory: Int) {
+        val data = loadConditionsPreviewData(context)
+        provideContent {
+            GlanceTheme {
+                ConditionsWidgetContent(data.info, data.darkTheme)
+            }
+        }
+    }
+
     /** What the strip draws: its lines (null → empty state) and the in-app theme. */
     private data class ConditionsWidgetData(val info: OutfitCardInfoLines?, val darkTheme: Boolean)
 
     private suspend fun loadConditionsWidgetData(context: Context): ConditionsWidgetData {
         val loaded = loadCurrentInsight(context)
-        val insight = loaded?.first
-        val prefs = loaded?.second
+        return buildConditionsWidgetData(context, loaded?.first, loaded?.second)
+    }
+
+    private suspend fun loadConditionsPreviewData(context: Context): ConditionsWidgetData {
+        val (insight, prefs) = loadPreviewInsight(context)
+        return buildConditionsWidgetData(context, insight, prefs)
+    }
+
+    private suspend fun buildConditionsWidgetData(
+        context: Context,
+        insight: app.clothescast.core.domain.model.Insight?,
+        prefs: app.clothescast.core.domain.model.UserPreferences?,
+    ): ConditionsWidgetData {
         // Compute the strip's labels / fill fractions here (off the composition)
         // so the temperature + peak-rain math runs on this dispatcher, reusing
         // the exact helper the outfit card uses.

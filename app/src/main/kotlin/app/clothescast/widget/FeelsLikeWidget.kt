@@ -11,6 +11,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import android.util.DisplayMetrics
 import android.util.SizeF
@@ -28,9 +29,11 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.LocalAppWidgetOptions
+import androidx.glance.appwidget.PreviewSizeMode
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
@@ -47,7 +50,9 @@ import app.clothescast.MainActivity
 import app.clothescast.R
 import app.clothescast.core.domain.model.DailyForecast
 import app.clothescast.core.domain.model.HourlyForecast
+import app.clothescast.core.domain.model.Insight
 import app.clothescast.core.domain.model.ThemeMode
+import app.clothescast.core.domain.model.UserPreferences
 import app.clothescast.diag.DiagLog
 import app.clothescast.ui.theme.ClothesCastTheme
 import app.clothescast.ui.today.PAGE_WEEK
@@ -86,8 +91,20 @@ class FeelsLikeWidget : GlanceAppWidget() {
 
     override val sizeMode: SizeMode = SizeMode.Exact
 
+    override val previewSizeMode: PreviewSizeMode =
+        SizeMode.Responsive(setOf(DpSize(CHART_PREVIEW_WIDTH_DP.dp, CHART_PREVIEW_HEIGHT_DP.dp)))
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideLiveContent(context, { buildCharts(context, id, weekly = false) }) { charts ->
+            GlanceTheme {
+                ChartWidgetContent(charts = charts, page = THIS_PERIOD_PAGE, labelRes = R.string.feels_like_widget_label)
+            }
+        }
+    }
+
+    override suspend fun providePreview(context: Context, widgetCategory: Int) {
+        val charts = buildPreviewCharts(context, weekly = false)
+        provideContent {
             GlanceTheme {
                 ChartWidgetContent(charts = charts, page = THIS_PERIOD_PAGE, labelRes = R.string.feels_like_widget_label)
             }
@@ -99,6 +116,9 @@ class SevenDayFeelsLikeWidget : GlanceAppWidget() {
 
     override val sizeMode: SizeMode = SizeMode.Exact
 
+    override val previewSizeMode: PreviewSizeMode =
+        SizeMode.Responsive(setOf(DpSize(CHART_PREVIEW_WIDTH_DP.dp, CHART_PREVIEW_HEIGHT_DP.dp)))
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideLiveContent(context, { buildCharts(context, id, weekly = true) }) { charts ->
             GlanceTheme {
@@ -106,7 +126,20 @@ class SevenDayFeelsLikeWidget : GlanceAppWidget() {
             }
         }
     }
+
+    override suspend fun providePreview(context: Context, widgetCategory: Int) {
+        val charts = buildPreviewCharts(context, weekly = true)
+        provideContent {
+            GlanceTheme {
+                ChartWidgetContent(charts = charts, page = WEEK_PAGE, labelRes = R.string.feels_like_week_widget_label)
+            }
+        }
+    }
 }
+
+/** Default 4x3 widget-picker preview dimensions in dp for the chart widgets. */
+internal const val CHART_PREVIEW_WIDTH_DP = 320f
+internal const val CHART_PREVIEW_HEIGHT_DP = 180f
 
 /** Pager pages the tap intents deep-link to — page 0 is the current period, [PAGE_WEEK] the 7-day deck. */
 internal const val THIS_PERIOD_PAGE = 0
@@ -236,7 +269,22 @@ private fun chartTapIntent(context: Context, page: Int): Intent =
 // launcher.
 private suspend fun buildCharts(context: Context, id: GlanceId, weekly: Boolean): WidgetCharts {
     val (insight, prefs) = loadCurrentInsight(context) ?: return WidgetCharts.EMPTY
+    val render = feelsLikeChartRenderer(context, insight, prefs, weekly) ?: return WidgetCharts.EMPTY
+    return renderForCells(context, id, render)
+}
 
+private suspend fun buildPreviewCharts(context: Context, weekly: Boolean): WidgetCharts {
+    val (insight, prefs) = loadPreviewInsight(context)
+    val render = feelsLikeChartRenderer(context, insight, prefs, weekly) ?: return WidgetCharts.EMPTY
+    return renderForPreview(context, render)
+}
+
+private fun feelsLikeChartRenderer(
+    context: Context,
+    insight: Insight,
+    prefs: UserPreferences,
+    weekly: Boolean,
+): (suspend (widthPx: Int, heightPx: Int, densityDpi: Int) -> Bitmap?)? {
     val hourly: List<HourlyForecast>
     val days: List<DailyForecast>?
     val startDate: LocalDate
@@ -245,14 +293,14 @@ private suspend fun buildCharts(context: Context, id: GlanceId, weekly: Boolean)
         // the Today screen's second week page; the widget's weekly chart stays a
         // 7-day view, so cap to today + the next six days.
         val weekDays = listOfNotNull(insight.currentDay) + insight.upcomingDays.take(6)
-        if (weekDays.size < 2) return WidgetCharts.EMPTY
+        if (weekDays.size < 2) return null
         val flat = weekDays.flatMap { it.hourly }
-        if (flat.size < 2) return WidgetCharts.EMPTY
+        if (flat.size < 2) return null
         hourly = flat
         days = weekDays
         startDate = weekDays.first().date
     } else {
-        if (insight.hourly.size < 2) return WidgetCharts.EMPTY
+        if (insight.hourly.size < 2) return null
         hourly = insight.hourly
         days = null
         startDate = insight.forDate
@@ -263,7 +311,7 @@ private suspend fun buildCharts(context: Context, id: GlanceId, weekly: Boolean)
     val darkTheme = resolveDarkTheme(context, prefs.themeMode)
     val palette = prefs.colorPalette
 
-    return renderForCells(context, id) { widthPx, heightPx, densityDpi ->
+    return { widthPx, heightPx, densityDpi ->
         val bitmap = withTimeoutOrNull(RENDER_TIMEOUT_MS) {
             renderComposableToBitmap(context, widthPx, heightPx, densityDpi) {
                 ClothesCastTheme(darkTheme = darkTheme, colorPalette = palette) {
@@ -460,6 +508,34 @@ internal suspend fun renderForCells(
 }
 
 /**
+ * Renders a single chart bitmap for Android 15+ widget-picker previews, where
+ * there is no placed [GlanceId] or launcher-reported cell list yet. Uses the
+ * same density scaling as [renderForCells] so text and padding match a real
+ * 4x3 widget.
+ */
+internal suspend fun renderForPreview(
+    context: Context,
+    render: suspend (widthPx: Int, heightPx: Int, densityDpi: Int) -> Bitmap?,
+): WidgetCharts {
+    val metrics = context.resources.displayMetrics
+    val (widthPx, heightPx) = scaleRenderSize(
+        (CHART_PREVIEW_WIDTH_DP * metrics.density).roundToInt(),
+        (CHART_PREVIEW_HEIGHT_DP * metrics.density).roundToInt(),
+    )
+    val densityDpi = renderDensityDpi(
+        widthPx = widthPx,
+        heightPx = heightPx,
+        widthDp = CHART_PREVIEW_WIDTH_DP,
+        fontScale = context.resources.configuration.fontScale,
+    )
+    val bitmap = render(widthPx, heightPx, densityDpi) ?: return WidgetCharts.EMPTY
+    return WidgetCharts(
+        rendered = listOf(SizedChart(CHART_PREVIEW_WIDTH_DP, CHART_PREVIEW_HEIGHT_DP, bitmap)),
+        renderCell = null,
+    )
+}
+
+/**
  * The density that lays [widthDp] of content across [widthPx] pixels, so a
  * bitmap scaled away from the cell's own pixels keeps the cell's dp layout.
  * [scaleRenderSize] scales both sides by one factor, so the width alone fixes it.
@@ -585,6 +661,14 @@ internal suspend fun updateAllClothesCastWidgets(context: Context) {
             if (it is CancellationException) throw it
             DiagLog.w(TAG, it, "%s widget update failed.", kind.label)
         }
+    }
+    // Keep Android 15+ widget-picker previews current even when no widgets are
+    // placed on the home screen yet (deduped + rate-limit backed off inside).
+    runCatching {
+        publishWidgetPreviewsIfNeeded(context)
+    }.onFailure {
+        if (it is CancellationException) throw it
+        DiagLog.w(TAG, it, "Widget picker preview publish failed.")
     }
 }
 

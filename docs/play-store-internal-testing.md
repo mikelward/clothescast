@@ -104,6 +104,10 @@ Console — there's no API for them and nothing in this repo can satisfy them.
 The upload step can go green while the release stays blocked "in review" until
 they're filled in.
 
+See [`docs/play-store/listing.md`](play-store/listing.md) for the complete
+**App content** and **Data safety** form answers (including Sign in with
+Google, Cloud Firestore settings sync, and account deletion).
+
 ### Foreground service permissions
 
 > **Symptom:** the release is blocked with

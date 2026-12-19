@@ -285,7 +285,7 @@ class GeminiTtsClientTest {
         val part = onlyPart(checkNotNull(capturedBody))
         part["text"]!!.jsonPrimitive.content shouldBe "hello world"
         val style = part["speechMetadata"]!!.jsonObject["style"]!!.jsonPrimitive.content
-        style.shouldContain("weather presenter on the national news")
+        style.shouldContain("falling pitch at the end")
         style.shouldNotContain("hello world")
     }
 
@@ -330,7 +330,7 @@ class GeminiTtsClientTest {
 
             val body = checkNotNull(capturedBody)
             withClue(tag) {
-                styleOf(body) shouldBe "${GEMINI_TTS_STYLE_FORECASTER_EN}\n\n$GEMINI_TTS_STATEMENT_INTONATION"
+                styleOf(body) shouldBe GEMINI_TTS_STYLE_FORECASTER_EN
                 speechConfigOf(body)["languageCode"]!!.jsonPrimitive.content shouldBe tag
                 body.shouldNotContain("accent")
             }
@@ -340,8 +340,9 @@ class GeminiTtsClientTest {
     @Test
     fun `every style and language asks for a falling end on short statements`() = runTest {
         // A bare "Rain." read with a question's rise sounds unsure; the
-        // instruction has to reach every request, personas and non-English
-        // forecasters included, not only the English forecaster.
+        // minimal positive instruction has to reach every request, personas
+        // and non-English forecasters included, without negative "question"
+        // wording that failed to stop rising intonation on Gemini 3.8.
         val locales = listOf(null, Locale.US, Locale.UK, Locale.GERMANY, Locale.forLanguageTag("ja"))
         for (style in TtsStyle.entries) {
             for (locale in locales) {
@@ -359,7 +360,8 @@ class GeminiTtsClientTest {
 
                 withClue("style=$style locale=$locale") {
                     val body = checkNotNull(capturedBody)
-                    styleOf(body).shouldContain("end each one with a falling tone")
+                    styleOf(body).shouldContain("falling pitch at the end")
+                    styleOf(body).shouldNotContain("question")
                     onlyPart(body)["text"]!!.jsonPrimitive.content shouldBe "Rain."
                 }
             }
@@ -367,7 +369,7 @@ class GeminiTtsClientTest {
     }
 
     @Test
-    fun `American English gets the warmer evening-news anchor`() = runTest {
+    fun `American English sends the minimal confident style with en-US language code`() = runTest {
         var capturedBody: String? = null
         val client = GeminiTtsClient(
             httpClient = mockClient(SUCCESS_BODY) {
@@ -381,7 +383,7 @@ class GeminiTtsClientTest {
         client.synthesize(text = "hello", locale = Locale.US)
 
         val body = checkNotNull(capturedBody)
-        styleOf(body) shouldBe "${GEMINI_TTS_STYLE_FORECASTER_EN_US}\n\n$GEMINI_TTS_STATEMENT_INTONATION"
+        styleOf(body) shouldBe GEMINI_TTS_STYLE_FORECASTER_EN_US
         speechConfigOf(body)["languageCode"]!!.jsonPrimitive.content shouldBe "en-US"
     }
 

@@ -21,6 +21,40 @@ Results from a manual listening session conducted against real app output
 
 ---
 
+## Gemini 3.8 sentence-final intonation (2026-12)
+
+A bare trailing precipitation sentence (`"Today, it will be cold. Rain."`) still
+rose like a question on `gemini-3.8-flash-lite-tts` (`Algenib`, `en-GB`) even
+after PR #1403 appended `GEMINI_TTS_STATEMENT_INTONATION` (`"Every sentence is a
+confident statement, even a single word such as \"Rain.\": end each one with a
+falling tone, never rising like a question."`).
+
+Testing 4–5 rolls per variant on `Algenib` (`en-GB`, `gemini-3.8-flash-lite-tts`)
+with F0 pitch tracking and listening checks:
+
+- **Long presenter style + intonation trailer** (baseline, no trailer, positive
+  falling-close prose, em-dash, colon, newline, two-part `speechMetadata`, and
+  full `gemini-3.8-flash-tts`): rose like a question on **40–80% of rolls**.
+- **Warmth / empathy cues** (`"warm"`, `"reassuring"`, `"weather presenter"`)
+  even inside a short prompt still triggered uptalk (2/5 to 4/5 rising).
+- **Minimal positive directive** (`"Confident, declarative, falling pitch at the
+  end."`, per Google's Gemini TTS prompting guide):
+  - `Algenib` `en-GB` (`"Today, it will be cold. Rain."`): **10/10 non-rising**
+    across two 5-roll batches, crisp and declarative by ear.
+  - `Despina` `en-GB` short: **5/5 falling** by ear.
+  - `Despina` `en-AU` full forecast: **3/3 falling**, clean Australian accent
+    held by `speechConfig.languageCode`.
+  - `Algenib` `en-GB` full forecast: **2/2 falling** by ear.
+  - `Algenib` `en-US` short: **4/5 falling**.
+
+**What shipped.** English forecasters now send only `"Confident, declarative,
+falling pitch at the end."` (with `speechConfig.languageCode` carrying the
+regional accent); non-English forecasters and personas append the same concise
+positive line in place of the longer negative `"never rising like a question"`
+sentence.
+
+---
+
 ## Gemini 3.8 re-audition (2026-11)
 
 Every clip below is the request the app sends, built from its own source

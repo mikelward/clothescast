@@ -115,38 +115,32 @@ internal const val GEMINI_API_VERSION = "v1beta"
  * personas (2026-11)").
  */
 /**
- * The en-US forecaster, chosen by ear on Gemini 3.8 (docs/voice-evals.md →
- * "Gemini 3.8 English forecaster (2026-11)"): the calm newsreader line the
- * other English locales take sounded numb in American English, and this one
- * human. Its "anchor" and "viewers" are American cues, which is the point here
- * and why en-GB must not get it: one en-GB roll came out American.
+ * Minimal turn-level style for English forecasters on Gemini 3.8
+ * (docs/voice-evals.md → "Gemini 3.8 sentence-final intonation (2026-12)").
+ * Longer presenter descriptions and warmth cues ("warm", "reassuring",
+ * "speaking to people they like") caused bare trailing nouns like "Rain." to
+ * rise like a question on 40–80% of rolls; keeping the prompt minimal keeps
+ * the delivery confident and declarative with a falling close while
+ * `speechConfig.languageCode` holds the regional accent.
  */
 internal const val GEMINI_TTS_STYLE_FORECASTER_EN_US: String =
-    "A warm, engaged evening-news weather anchor talking to viewers they like: natural " +
-        "and conversational, unhurried and clear, with real interest in the forecast. " +
-        "No audio effects or background noise."
+    "Confident, declarative, falling pitch at the end."
 
 /**
- * Every other English forecaster (en-GB, en-AU and the rest), chosen by ear on
- * Gemini 3.8: warm but composed, with no accent words at all, since every
- * accent phrase tried pulled somewhere ("General" toward American, "educated"
- * toward British, "ABC News" toward the US network). The request's
- * `languageCode` says which English it is.
+ * Every other English forecaster (en-GB, en-AU and the rest): same minimal
+ * confident declarative style, with `speechConfig.languageCode` carrying the
+ * regional accent.
  */
 internal const val GEMINI_TTS_STYLE_FORECASTER_EN: String =
-    "A warm but composed weather presenter on the national news, speaking to people " +
-        "they like: natural and unhurried, clear, with quiet interest in the forecast. " +
-        "No audio effects or background noise."
+    "Confident, declarative, falling pitch at the end."
 
 /**
- * Appended to every style. The briefing's clauses can be bare noun phrases
- * ("Rain.", "Chance of drizzle.") and Gemini often reads those with a
- * question's rise, which sounds unsure. Each sentence is a statement, so ask
- * for a falling end on all of them, short ones included.
+ * Appended to non-English forecasters and personas. Short and positive-only:
+ * negative phrasing ("never rising like a question") and longer sentences
+ * failed to stop Gemini 3.8 from rising on bare trailing nouns like "Rain.".
  */
 internal const val GEMINI_TTS_STATEMENT_INTONATION: String =
-    "Every sentence is a confident statement, even a single word such as \"Rain.\": " +
-        "end each one with a falling tone, never rising like a question."
+    "Confident, declarative, falling pitch at the end."
 
 internal const val GEMINI_TTS_STYLE_DIRECTIVE_WEATHER_FORECASTER: String =
     "Read the following weather forecast in the style of a weather report on a " +
@@ -621,7 +615,7 @@ class GeminiTtsClient(
         // only a bare language hint ("Speak in British English.") so accent
         // words don't conflict with the persona.
         val languageCode = speechLanguageCodeFor(style, locale)
-        val baseStyle = englishForecasterStyleFor(style, locale) ?: run {
+        val deliveryStyle = englishForecasterStyleFor(style, locale) ?: run {
             val accent = if (style == TtsStyle.WEATHER_FORECASTER) {
                 locale?.let { geminiAccentDirectiveFor(it) }
             } else {
@@ -633,9 +627,10 @@ class GeminiTtsClient(
                     append("\n\n")
                     append(accent)
                 }
+                append("\n\n")
+                append(GEMINI_TTS_STATEMENT_INTONATION)
             }
         }
-        val deliveryStyle = "$baseStyle\n\n$GEMINI_TTS_STATEMENT_INTONATION"
 
         // Hand-rolled (not via core.data.diag.instrument) because Gemini doesn't use
         // Ktor's expectSuccess — a 4xx surfaces as a success HttpResponse with a JSON

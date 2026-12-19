@@ -131,16 +131,22 @@ def delivery_style(
     `accent` drops the line.
     """
     english = english_forecaster_style(source, style, tag)
-    if english is not None and directive is None and accent is None:
+    if directive is not None:
+        text = directive.strip()
+        return f"{text}\n\n{accent}" if accent else text
+    if english is not None and accent is None:
         return english
     if accent is None:
         accent = (None if english is not None
                   else accent_directive(source, tag) if style == "WEATHER_FORECASTER"
                   else language_hint(source, tag))
-    if directive is None:
-        directive = english if english is not None else directive_for(source, style, tag)
-    text = directive.strip()
-    return f"{text}\n\n{accent}" if accent else text
+    directive_text = (english if english is not None else directive_for(source, style, tag)).strip()
+    parts = [directive_text]
+    if accent:
+        parts.append(accent)
+    if english is None:
+        parts.append(kotlin_string_const(source, "GEMINI_TTS_STATEMENT_INTONATION"))
+    return "\n\n".join(parts)
 
 
 def models(source: str) -> tuple[str, str]:

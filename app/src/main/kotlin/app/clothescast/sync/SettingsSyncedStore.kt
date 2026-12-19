@@ -79,7 +79,7 @@ internal class SettingsSyncedStore(private val dataStore: DataStore<Preferences>
             val present = prefs.asMap().keys.mapTo(HashSet()) { it.name }
             for ((id, value) in known) if (id !in present) put(prefs, id, value)
             setForeign(prefs, foreign - known.keys)
-            DiagLog.i(TAG, "Took in %d setting(s) synced by a newer build", known.size)
+            DiagLog.i(TAG, "Took in %s setting(s) synced by a newer build", known.size)
         }
     }
 

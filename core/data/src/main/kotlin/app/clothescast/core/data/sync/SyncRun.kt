@@ -58,6 +58,7 @@ data class SyncState(
     val read: Map<String, ReadFile> = emptyMap(),
     val uploaded: String? = null,
     val pending: Pending? = null,
+    val joined: Boolean = false,
 ) {
     /** Another device's file as last read: the server's stamp on it then, and its text. */
     data class ReadFile(val modifiedTime: String, val text: String)
@@ -199,19 +200,29 @@ class SyncRun(
         // A stopped sync's merge settled first: what follows builds on it, a new kept merge included, so an
         // overtaken sync never loses it (Codex on #1151).
         val base = settled(state)
-        var recorded = base.ledger
-        for (i in stores.indices) {
-            val store = stores[i]
-            val local = locals[i]
-            for (kind in store.kinds) {
-                recorded = Sync.record(
-                    recorded, kind, local[kind].orEmpty(), now, device, seen,
-                    understood = { store.understood(kind, it) },
-                    same = { a, b -> store.same(kind, a, b) },
-                )
+        val firstJoinWithRemote = !base.joined && ledgers.isNotEmpty()
+        val merged = if (firstJoinWithRemote) {
+            // First sync on this device while another device has already synced: the first device to
+            // sync wins. Adopt the remote view as-is rather than stamping this device's pre-sync
+            // catalog over it; subsequent edits made here will be stamped and synced normally.
+            Sync.merge(SyncLedger.EMPTY, ledgers)
+        } else {
+            var recorded = base.ledger
+            for (i in stores.indices) {
+                val store = stores[i]
+                val local = locals[i]
+                for (kind in store.kinds) {
+                    recorded = Sync.record(
+                        recorded, kind, local[kind].orEmpty(), now, device, seen,
+                        understood = { store.understood(kind, it) },
+                        same = { a, b -> store.same(kind, a, b) },
+                    )
+                }
             }
+            // Strip unchanged pre-sync baseline entries left over from an overtaken/interrupted
+            // first join so only genuine edits made since then enter the merge.
+            Sync.merge(withoutPreSyncBaseline(recorded), ledgers)
         }
-        val merged = Sync.merge(recorded, ledgers)
         // What each store can hold: an entry in a shape this build can't read stays in the ledger, for the
         // build that wrote it, and never reaches the store, which keeps the readable copy it has, if any
         // (Codex on #1151): a setting a newer build changed is still this device's setting, not a removed one.
@@ -239,8 +250,16 @@ class SyncRun(
         val changed = changedPerStore.flatten().toCollection(LinkedHashSet())
         if (changed.isNotEmpty()) {
             // Kept before any store is written, so a sync stopped between them is settled per store by the next.
+            // On a first join, seed the pending base with this device's pre-sync snapshot (stamped at
+            // PRE_SYNC_STAMP) and joined = true: if a user edit overtakes apply(), the retry diffs
+            // against that snapshot so the user's new edit survives while stale pre-sync entries are dropped.
             val mark = UUID.randomUUID().toString()
-            val pendingState = base.copy(pending = SyncState.Pending(mark, merged))
+            val pendingBase = if (firstJoinWithRemote) {
+                base.copy(ledger = preSyncBaseline(locals), joined = true)
+            } else {
+                base
+            }
+            val pendingState = pendingBase.copy(pending = SyncState.Pending(mark, merged))
             keep(pendingState)
             val appliedChanged = LinkedHashSet<String>()
             val appliedRemoved = LinkedHashMap<String, Set<String>>()
@@ -276,8 +295,12 @@ class SyncRun(
             text != state.uploaded -> drive.update(own.id, text)
             else -> null
         }
-        val next = SyncState(merged, read, if (uploaded == null) state.uploaded else text)
+        val joined = base.joined || ledgers.isNotEmpty() || uploaded !is RemoteResult.Failed
+        val next = SyncState(merged, read, if (uploaded == null) state.uploaded else text, joined = joined)
         if (uploaded is RemoteResult.Failed) {
+            // If this was a first sync with no remote files and the upload failed, nothing synced
+            // either way yet — keep base so another device syncing first still wins.
+            if (!joined) return SyncOutcome.Failed(uploaded.failure, removed, changed) to base
             // The stores are in step; only the upload waits for the next sync, which compares against what
             // was last uploaded and so sends it then.
             return SyncOutcome.Failed(uploaded.failure, removed, changed) to next.copy(uploaded = state.uploaded)
@@ -312,7 +335,35 @@ class SyncRun(
                 SyncLedger(kinds, latest)
             }
         }
-        return SyncState(ledger, state.read, state.uploaded)
+        val joined = state.joined || matched.size == stores.size
+        return SyncState(ledger, state.read, state.uploaded, joined = joined)
+    }
+
+    private fun preSyncBaseline(locals: List<Map<String, Map<String, String>>>): SyncLedger {
+        val kinds = LinkedHashMap<String, Map<String, SyncEntry>>()
+        for (local in locals) {
+            for ((kind, entries) in local) {
+                if (entries.isNotEmpty()) {
+                    kinds[kind] = entries.mapValues { (_, value) -> SyncEntry(PRE_SYNC_STAMP, value) }
+                }
+            }
+        }
+        return SyncLedger(kinds, latest = null)
+    }
+
+    private fun withoutPreSyncBaseline(ledger: SyncLedger): SyncLedger {
+        val kinds = LinkedHashMap<String, Map<String, SyncEntry>>()
+        for ((kind, entries) in ledger.kinds) {
+            val real = entries.filterValues { it.stamp != PRE_SYNC_STAMP }
+            if (real.isNotEmpty()) kinds[kind] = real
+        }
+        return SyncLedger(kinds, ledger.latest)
+    }
+
+    private companion object {
+        // Sentinel stamp for a joining device's pre-sync snapshot kept across an overtaken join;
+        // never produced by the server clock and always stripped before merging or uploading.
+        val PRE_SYNC_STAMP = SyncStamp(0L, 0, "")
     }
 }
 
@@ -337,6 +388,7 @@ object SyncStateFile {
             state.read.toSortedMap().mapValues { (_, file) -> ReadDto(file.modifiedTime, file.text) },
             state.uploaded,
             state.pending?.let { PendingDto(it.mark, SyncFile.encode(it.ledger)) },
+            state.joined,
         ),
     )
 
@@ -362,7 +414,15 @@ object SyncStateFile {
                 else -> return null
             }
         }
-        return SyncState(ledger, dto.read.mapValues { (_, file) -> SyncState.ReadFile(file.modifiedTime, file.text) }, dto.uploaded, pending)
+        // State files written before `joined` existed omit the field; infer from prior sync evidence.
+        val joined = dto.joined ?: (ledger != SyncLedger.EMPTY || dto.uploaded != null || dto.read.isNotEmpty())
+        return SyncState(
+            ledger,
+            dto.read.mapValues { (_, file) -> SyncState.ReadFile(file.modifiedTime, file.text) },
+            dto.uploaded,
+            pending,
+            joined,
+        )
     }
 
     private fun unreadable(e: Exception, warn: (String) -> Unit): SyncState? {
@@ -380,6 +440,7 @@ object SyncStateFile {
         val read: Map<String, ReadDto> = emptyMap(),
         val uploaded: String? = null,
         val pending: PendingDto? = null,
+        val joined: Boolean? = null,
     )
 
     @Serializable

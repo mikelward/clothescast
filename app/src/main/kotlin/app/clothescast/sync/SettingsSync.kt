@@ -346,12 +346,11 @@ internal object SettingsSync {
     }
 
     private fun report(outcome: SyncOutcome) = when (outcome) {
-        is SyncOutcome.Synced -> DiagLog.i(
-            TAG,
-            "Sync ended: synced, %d setting(s) changed here%s",
-            outcome.changed.size,
-            if (outcome.newerDevice) ", a newer device's settings skipped" else "",
-        )
+        is SyncOutcome.Synced -> if (outcome.newerDevice) {
+            DiagLog.i(TAG, "Sync ended: synced, %s store(s) changed here, a newer device's settings skipped", outcome.changed.size)
+        } else {
+            DiagLog.i(TAG, "Sync ended: synced, %s store(s) changed here", outcome.changed.size)
+        }
         is SyncOutcome.Failed -> DiagLog.w(TAG, "Sync ended: failed, %s", outcome.failure)
         SyncOutcome.StoreUnsynced -> DiagLog.w(TAG, "Sync ended: settings unreadable for sync")
         is SyncOutcome.Overtaken -> DiagLog.i(TAG, "Sync ended: overtaken by a change here; the next sync takes it in")

@@ -28,8 +28,10 @@ rules should sync"). The design is stopdash's (`mikelward/stopdash`
   server's `Date` header plus the monotonic clock, a counter, the device id).
   The newest change wins, per setting. A removed setting (reset to default) is
   kept as a removal, so it wins over an older value elsewhere.
-- Joining never removes: a device signing in for the first time merges its own
-  settings with the others' rather than being overwritten.
+- First device to sync wins: a device syncing for the first time when another
+  device has already synced adopts the remote settings instead of stamping its
+  pre-sync catalog over them. After joining, only subsequent edits are stamped
+  and win.
 - A value this build can't read (a newer app's) is kept for the device that
   wrote it, and the switch says "Update ClothesCast to sync with your other
   devices".

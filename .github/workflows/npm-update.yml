@@ -14,16 +14,16 @@ name: npm update
 # The check suite the hub runs is fixed — npm ci, npm run lint, npm test,
 # npm run build — so functions/package.json now carries no-op `lint`/`test`
 # scripts (it had neither before: "the Functions tree has no lint or tests
-# yet") rather than the hub failing those two checks every week. This
+# yet") rather than the hub failing those two checks every day. This
 # preserves the old standalone workflow's reduced two-check behavior without
 # needing the hub to support a configurable check set.
 
 on:
   schedule:
-    # 06:47 UTC on Saturdays — same day as gradle-update.yml (one weekly batch
+    # 06:47 UTC daily, 30 minutes after gradle-update.yml (one batch
     # morning, two PRs), off the congested top of the hour, and off gradle's
     # own minute so the two runs' pushes and PR opens don't interleave.
-    - cron: '47 6 * * 6'
+    - cron: '47 6 * * *'
   workflow_dispatch:
 
 # No permissions at the workflow level. The job that runs unreviewed dependency

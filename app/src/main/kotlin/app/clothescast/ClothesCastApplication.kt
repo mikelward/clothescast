@@ -55,6 +55,7 @@ import app.clothescast.discovery.HomeAssistantDiscovery
 import app.clothescast.discovery.NsdHomeAssistantDiscovery
 import app.clothescast.diag.Telemetry
 import app.clothescast.diag.TelemetryApiCallLogger
+import app.clothescast.widget.publishWidgetPreviewsIfNeeded
 import app.clothescast.widget.toWidgetInputs
 import app.clothescast.widget.updateAllClothesCastWidgets
 import app.clothescast.locale.AppLocale
@@ -745,6 +746,20 @@ class ClothesCastApplication : Application() {
             // edit's worth of disk I/O.
             runCatching { settingsRepository.clearLegacyHomePreferences() }
                 .onFailure { DiagLog.w(TAG, it, "Legacy home-pref cleanup failed") }
+        }
+        applicationScope.launch {
+            // Publish live Android 15+ widget-picker previews on startup so a
+            // user who opens the picker before any forecast refresh or settings
+            // change still sees previews styled with their current forecast,
+            // theme, palette, and clothes rules. No-op on API < 35 and
+            // throttled/deduped by WidgetPreviewCoordinator.
+            try {
+                publishWidgetPreviewsIfNeeded(this@ClothesCastApplication)
+            } catch (c: CancellationException) {
+                throw c
+            } catch (t: Throwable) {
+                DiagLog.w(TAG, t, "Initial widget preview publish failed")
+            }
         }
         applicationScope.launch {
             // Repaint placed home-screen widgets whenever a setting they render

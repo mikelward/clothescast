@@ -19,9 +19,11 @@ import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.PreviewSizeMode
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
@@ -74,6 +76,9 @@ class OutfitWidget : GlanceAppWidget() {
 
     override val sizeMode: SizeMode = SizeMode.Exact
 
+    override val previewSizeMode: PreviewSizeMode =
+        SizeMode.Responsive(setOf(DpSize(OUTFIT_PREVIEW_SIZE_DP.dp, OUTFIT_PREVIEW_SIZE_DP.dp)))
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         // Shared loader: reads the THIS_PERIOD snapshot + prefs and derives the
         // insight against the current prefs — so a settings change picked up by
@@ -98,7 +103,26 @@ class OutfitWidget : GlanceAppWidget() {
             }
         }
     }
+
+    override suspend fun providePreview(context: Context, widgetCategory: Int) {
+        val data = loadOutfitPreviewData(context)
+        provideContent {
+            GlanceTheme {
+                OutfitWidgetContent(
+                    data.insight,
+                    data.topColors,
+                    data.bottomColors,
+                    data.handsColors,
+                    data.carriedColors,
+                    data.outerColors,
+                    data.headColors,
+                )
+            }
+        }
+    }
 }
+
+private const val OUTFIT_PREVIEW_SIZE_DP = 180
 
 /** What [OutfitWidget] draws: the current insight (null → empty state) and the colour overrides. */
 private data class OutfitWidgetData(
@@ -125,6 +149,19 @@ private suspend fun loadOutfitWidgetData(context: Context): OutfitWidgetData {
         carriedColors = prefs?.outfitCarriedColors ?: emptyMap(),
         outerColors = prefs?.outfitOuterColors ?: emptyMap(),
         headColors = prefs?.outfitHeadColors ?: emptyMap(),
+    )
+}
+
+private suspend fun loadOutfitPreviewData(context: Context): OutfitWidgetData {
+    val (insight, prefs) = loadPreviewInsight(context)
+    return OutfitWidgetData(
+        insight = insight,
+        topColors = prefs.outfitTopColors,
+        bottomColors = prefs.outfitBottomColors,
+        handsColors = prefs.outfitHandsColors,
+        carriedColors = prefs.outfitCarriedColors,
+        outerColors = prefs.outfitOuterColors,
+        headColors = prefs.outfitHeadColors,
     )
 }
 

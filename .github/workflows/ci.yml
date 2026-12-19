@@ -235,6 +235,21 @@ jobs:
           allow-unsafe-pr-checkout: true
           persist-credentials: false
 
+      - name: Check out the pixel comparison from the workflow's own revision
+        # The workflow's revision (main under pull_request_target), not the
+        # tree checked out above, so a pull request cannot change which
+        # snapshots count as unchanged.
+        uses: actions/checkout@v5
+        with:
+          path: .ci-revision
+          sparse-checkout: scripts
+          persist-credentials: false
+
+      - name: Test the snapshot pixel comparison
+        # scripts/screenshot_drift.py runs below from main's revision, so a
+        # pull request changing it is only tested here.
+        run: python3 scripts/screenshot_drift_test.py
+
       - name: Test the release-publishing script
         # `scripts/publish-github-release.sh` runs only in `deploy`, which is
         # main-only — so nothing it does is reachable on a pull request, and a
@@ -464,6 +479,13 @@ jobs:
               echo "Removed orphaned snapshot: $name.png"
             fi
           done
+
+      - name: Keep snapshots whose pixels did not change
+        # A library update can re-encode a PNG without changing a pixel. Put
+        # those back to their committed bytes, so commit-snapshots commits
+        # only real changes.
+        if: always()
+        run: python3 .ci-revision/scripts/screenshot_drift.py --restore-only app/snapshots
 
       - name: Upload rendered UI snapshots
         # Every PNG Roborazzi rendered this run (post-pruning), handed off

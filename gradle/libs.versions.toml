@@ -1,6 +1,6 @@
 [versions]
-androidlog = "5.1.83"
-androidzoom = "1.0.3"
+androidlog = "5.1.111"
+androidzoom = "1.0.17"
 # AGP 9.x pairs with the Gradle 9.x wrapper (kept in lockstep in
 # gradle-wrapper.properties — currently 9.7.0; AGP 9.3 requires Gradle 9.5.0+
 # and JDK 17+, we build on 21). AGP 9 ships Kotlin support built-in, so the
@@ -8,8 +8,8 @@ androidzoom = "1.0.3"
 # top-level `kotlin { compilerOptions { } }` block in app/build.gradle.kts.
 # Roborazzi must be >= 1.57 here: earlier releases use AGP's removed
 # `TestedExtension` and fail to apply on AGP 9.
-agp = "9.5.0"
-kotlin = "2.4.21"
+agp = "9.5.3"
+kotlin = "2.5.0"
 # Android API floor. Single source of truth: `app/build.gradle.kts` reads this
 # for `minSdk` and re-emits it as `BuildConfig.MIN_SDK_VERSION` so the runtime
 # can defend against APKs landing on devices below the floor. The OS package
@@ -19,13 +19,13 @@ kotlin = "2.4.21"
 # resulting Crashlytics noise is from a configuration we never built for, so
 # Telemetry silences Firebase when SDK_INT < MIN_SDK_VERSION.
 minSdk = "31"
-ksp = "2.3.12"
+ksp = "2.3.15"
 coreKtx = "1.19.1"
 credentials = "1.6.0"
 googleid = "1.2.1"
-lifecycle = "2.11.0"
+lifecycle = "2.11.1"
 activityCompose = "1.13.0"
-composeBom = "2026.09.00"
+composeBom = "2026.12.00"
 # Navigation Compose — type-safe routes (@Serializable destinations) require
 # 2.8.0+. 2.10.x is the current stable line. It declares lifecycle 2.9.x but
 # composes fine against the newer lifecycle we pin above.
@@ -35,15 +35,15 @@ navigation = "2.10.2"
 # 1.7.0+, well under the BoM above. Lives on Maven Central.
 reorderable = "3.1.0"
 junit5 = "6.1.3"
-mockk = "1.14.11"
-kotest = "6.2.5"
+mockk = "1.14.13"
+kotest = "6.2.7"
 turbine = "1.2.1"
 coroutines = "1.11.0"
-ktor = "3.6.0"
+ktor = "3.6.2"
 zxing = "3.5.4"
-serialization = "1.11.0"
-tink = "1.23.0"
-datastore = "1.2.1"
+serialization = "1.13.0"
+tink = "1.24.0"
+datastore = "1.3.0"
 work = "2.12.0"
 # Glance powers the home-screen App Widget. 1.2.0 is the first stable 1.2.x,
 # which is what previously held this at 1.1.1 — it carries the
@@ -58,12 +58,12 @@ glance = "1.2.0"
 # becoming Companion members so their old top-level imports drop. The one real
 # code change was the custom scrub Decoration in ChartScrubber.kt: its
 # CartesianDrawingContext.layerBounds is now a Compose Rect, not an android RectF.
-vico = "3.3.1"
+vico = "3.4.0"
 # Roborazzi renders @Preview composables to PNG via Robolectric — no emulator
 # needed, runs in :app's JVM unit tests job. The CI step uploads the PNGs as a
 # workflow artifact for human review on every PR (no diff gate, by intent).
-roborazzi = "1.76.0"
-robolectric = "4.17"
+roborazzi = "1.82.0"
+robolectric = "4.18.1"
 junit4 = "4.13.2"
 # Play in-app updates: AppUpdateManager + the FLEXIBLE flow (background download
 # + "Restart to install" prompt). Used to surface the update-available banner on
@@ -74,15 +74,15 @@ playAppUpdate = "2.1.0"
 # in app/build.gradle.kts based on app/google-services.json's presence so CI
 # (which doesn't carry the file) still compiles. See PRIVACY.md for the data
 # boundary contract these SDKs operate under.
-firebaseBom = "35.0.2"
-gmsGoogleServices = "4.5.0"
+firebaseBom = "35.3.0"
+gmsGoogleServices = "4.6.0"
 firebaseCrashlyticsPlugin = "3.0.8"
 # HiveMQ MQTT Client — used by the optional Smart Home bridge to publish the
 # rendered insight prose to a user-hosted MQTT broker (Mosquitto add-on inside
 # Home Assistant, typically). Pure-Java + Netty; no JNI. The publisher uses the
 # blocking client wrapped in withContext(Dispatchers.IO), so no Reactor /
 # CompletableFuture await plumbing is needed in :app.
-hivemqMqttClient = "1.4.0"
+hivemqMqttClient = "1.4.2"
 # Google Cast — pulls in androidx.mediarouter for the route discovery /
 # session APIs and `play-services-cast` for RemoteMediaClient. Cast SDK
 # itself doesn't need google-services.json; framework init is gated at
@@ -94,7 +94,7 @@ playServicesCast = "22.3.1"
 # latest release). We force it up to clear CVE-2023-2976 / GHSA-7g45-4rm6-3mm3
 # (moderate: FileBackedOutputStream temp-dir disclosure, fixed in 32.0.0). See
 # the dependency constraint in app/build.gradle.kts.
-guava = "33.7.2-android"
+guava = "33.8.0-android"
 # AboutLibraries — the open-source attribution list behind Settings → About →
 # Licenses. The Gradle plugin walks the dependency graph and exports it as JSON;
 # the `-compose-m3` artifact is only the runtime JSON reader (`rememberLibraries`),

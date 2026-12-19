@@ -189,7 +189,10 @@ android {
     // app — the applicationId is the install identity; do not change it again
     // without a planned migration story.
     namespace = "app.clothescast"
-    compileSdk = 37
+    // 37.1: Compose 1.13 (BOM 2026.12) requires the 37.1 minor API level.
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     // Pin to the build-tools the CI / sandbox setup installs. AGP 8.10's default
     // is 35.0.0, so without this AGP would fetch 35.0.0 on demand even though
     // we pre-install 36.0.0 — defeating the point of pinning the SDK packages in
@@ -833,18 +836,5 @@ tasks.register<Exec>("installAndRun") {
         "adb", "shell", "am", "start",
         "-n", "app.clothescast.debug/app.clothescast.MainActivity",
     )
-}
-
-configurations.matching { it.name.startsWith("test") || it.name.startsWith("debugUnitTest") }.all {
-    // kotlinx-coroutines-android arrives transitively via androidx.lifecycle. Its
-    // AndroidDispatcherFactory is the highest-priority MainDispatcherFactory on the
-    // service-loader, and it calls Looper.getMainLooper() at static init time —
-    // which throws "not mocked" against the AGP stub Android jar and poisons
-    // MainDispatcherLoader for the rest of the JVM, breaking every coroutine test
-    // that touches Dispatchers.setMain. Excluding it from the test classpath only
-    // leaves kotlinx-coroutines-test, whose TestMainDispatcherFactory then wins the
-    // service-loader race cleanly. Production code is unaffected; the runtime
-    // classpath still has it (via implementation deps).
-    exclude(group = "org.jetbrains.kotlinx", module = "kotlinx-coroutines-android")
 }
 

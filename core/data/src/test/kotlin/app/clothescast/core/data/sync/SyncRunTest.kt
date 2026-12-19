@@ -112,11 +112,77 @@ class SyncRunTest {
     }
 
     @Test
-    fun `two phones end with one list`() = runTest {
+    fun `first phone to sync wins when a second joins with its own catalog, and later edits win`() = runTest {
+        val drive = FakeDrive()
+        // Phone a syncs first with voice=Kore (and default style, absent from its store).
+        val a = Phone("a", mapOf("gemini_voice" to "s:Kore"))
+        // Phone b has never synced and holds a different voice plus a non-default style.
+        val b = Phone("b", mapOf("gemini_voice" to "s:Algenib", "tts_style" to "s:VAMPIRE"))
+        a.sync(drive)
+        assertEquals(
+            SyncOutcome.Synced(mapOf(RIDES to setOf("tts_style")), newerDevice = false, changed = setOf(RIDES)),
+            b.sync(drive),
+        )
+        // Phone b adopted phone a's view; phone a is untouched on its next sync.
+        assertEquals(mapOf("gemini_voice" to "s:Kore"), b.store.rides)
+        assertEquals(SyncOutcome.Synced(emptyMap(), newerDevice = false), a.sync(drive))
+        assertEquals(mapOf("gemini_voice" to "s:Kore"), a.store.rides)
+        // A real edit made on phone b AFTER joining does sync and win on phone a.
+        b.store.rides = mapOf("gemini_voice" to "s:Kore", "tts_style" to "s:PIRATE")
+        b.sync(drive)
+        assertEquals(SyncOutcome.Synced(emptyMap(), newerDevice = false, changed = setOf(RIDES)), a.sync(drive))
+        assertEquals(mapOf("gemini_voice" to "s:Kore", "tts_style" to "s:PIRATE"), a.store.rides)
+    }
+
+    @Test
+    fun `first phone to sync with all defaults wins over a late joining catalog, and its later edit is kept`() = runTest {
+        val drive = FakeDrive()
+        val a = Phone("a", emptyMap())
+        val b = Phone("b", mapOf("tts_style" to "s:VAMPIRE"))
+        a.sync(drive)
+        b.sync(drive)
+        assertEquals(emptyMap<String, String>(), b.store.rides)
+        // Phone a now makes a real edit; it must not be mistaken for a first-time join.
+        a.store.rides = mapOf("tts_style" to "s:PIRATE")
+        a.sync(drive)
+        b.sync(drive)
+        assertEquals(mapOf("tts_style" to "s:PIRATE"), a.store.rides)
+        assertEquals(mapOf("tts_style" to "s:PIRATE"), b.store.rides)
+    }
+
+    @Test
+    fun `edits that overtake a first joining sync survive while stale pre-sync entries yield to remote`() = runTest {
+        val drive = FakeDrive()
+        val a = Phone("a", mapOf("gemini_voice" to "s:Kore"))
+        val b = Phone("b", mapOf("gemini_voice" to "s:Algenib", "tts_style" to "s:VAMPIRE"))
+        a.sync(drive)
+        // First join on b is overtaken because the user edits temperature_unit while apply() runs.
+        b.store.refuse = true
+        assertEquals(SyncOutcome.Overtaken(), b.sync(drive))
+        b.store.refuse = false
+        b.store.rides = mapOf(
+            "gemini_voice" to "s:Algenib",
+            "tts_style" to "s:VAMPIRE",
+            "temperature_unit" to "s:FAHRENHEIT",
+        )
+        b.sync(drive)
+        // Remote won for untouched pre-sync entries (gemini_voice -> Kore, tts_style removed),
+        // while the user's concurrent edit (temperature_unit -> FAHRENHEIT) survived and synced to a.
+        assertEquals(mapOf("gemini_voice" to "s:Kore", "temperature_unit" to "s:FAHRENHEIT"), b.store.rides)
+        a.sync(drive)
+        assertEquals(mapOf("gemini_voice" to "s:Kore", "temperature_unit" to "s:FAHRENHEIT"), a.store.rides)
+    }
+
+    @Test
+    fun `two phones end with one list after joining and editing`() = runTest {
         val drive = FakeDrive()
         val a = Phone("a", mapOf("x" to "X"))
         val b = Phone("b", mapOf("y" to "Y"))
         a.sync(drive)
+        b.sync(drive)
+        // b joined after a, so a's initial state won; a subsequent edit on b syncs to a.
+        assertEquals(mapOf("x" to "X"), b.store.rides)
+        b.store.rides = mapOf("x" to "X", "y" to "Y")
         b.sync(drive)
         a.sync(drive)
         assertEquals(mapOf("x" to "X", "y" to "Y"), a.store.rides)
@@ -183,8 +249,8 @@ class SyncRunTest {
         val b = Phone("b", mapOf("y" to "Y"))
         val a = Phone("a", mapOf("x" to "X"))
         b.sync(drive)
-        assertEquals(SyncOutcome.Synced(emptyMap(), newerDevice = true, changed = setOf(RIDES)), a.sync(drive))
-        assertEquals(mapOf("x" to "X", "y" to "Y"), a.store.rides)
+        assertEquals(SyncOutcome.Synced(mapOf(RIDES to setOf("x")), newerDevice = true, changed = setOf(RIDES)), a.sync(drive))
+        assertEquals(mapOf("y" to "Y"), a.store.rides)
     }
 
     @Test
@@ -192,8 +258,9 @@ class SyncRunTest {
         val drive = FakeDrive()
         val newer = SyncLedger(mapOf(RIDES to mapOf("z" to SyncEntry(SyncStamp(500, 0, "n"), "v2:Z"))), SyncStamp(500, 0, "n"))
         drive.files["n"] = FakeDrive.File("device-n.json", SyncFile.encode(newer), "1")
-        val a = Phone("a", mapOf("x" to "X"))
+        val a = Phone("a", emptyMap())
         a.sync(drive)
+        a.store.rides = mapOf("x" to "X")
         a.sync(drive)
         assertEquals(mapOf("x" to "X"), a.store.rides)
         assertEquals("v2:Z", a.state.ledger.kinds.getValue(RIDES).getValue("z").value)
@@ -248,17 +315,21 @@ class SyncRunTest {
     fun `a change landing while a sync works is taken in by the next, not undone`() = runTest {
         val drive = FakeDrive()
         val a = Phone("a", mapOf("x" to "X"))
-        val b = Phone("b", mapOf("y" to "Y"))
+        val b = Phone("b", emptyMap())
         a.sync(drive)
+        b.sync(drive)
+        a.store.rides = mapOf("x" to "X2")
+        a.sync(drive)
+        b.store.rides = mapOf("x" to "X", "y" to "Y")
         b.store.refuse = true
         val before = b.state
         assertEquals(SyncOutcome.Overtaken(), b.sync(drive))
         // Only the merge kept before writing the store, which the next sync settles.
         assertEquals(before, b.state.copy(pending = null))
-        assertEquals(mapOf("y" to "Y"), b.store.rides)
+        assertEquals(mapOf("x" to "X", "y" to "Y"), b.store.rides)
         b.store.refuse = false
         b.sync(drive)
-        assertEquals(mapOf("x" to "X", "y" to "Y"), b.store.rides)
+        assertEquals(mapOf("x" to "X2", "y" to "Y"), b.store.rides)
     }
 
     @Test
@@ -367,7 +438,31 @@ class SyncRunTest {
         assertEquals(mapOf("y" to "Y"), b.store.rides)
         b.keepFails = false
         b.sync(drive)
-        assertEquals(mapOf("x" to "X", "y" to "Y"), b.store.rides)
+        assertEquals(mapOf("x" to "X"), b.store.rides)
+    }
+
+    @Test
+    fun `a first sync whose upload fails leaves the device unjoined so another device syncing first still wins`() = runTest {
+        val drive = FakeDrive()
+        val a = Phone("a", mapOf("gemini_voice" to "s:Algenib"))
+        val b = Phone("b", mapOf("gemini_voice" to "s:Kore"))
+        drive.failingUploads = RemoteFailure.Offline
+        assertEquals(SyncOutcome.Failed(RemoteFailure.Offline), a.sync(drive))
+        assertFalse(a.state.joined)
+        drive.failingUploads = null
+        // b syncs first online; when a retries, b wins.
+        b.sync(drive)
+        a.sync(drive)
+        assertEquals(mapOf("gemini_voice" to "s:Kore"), a.store.rides)
+        assertTrue(a.state.joined)
+    }
+
+    @Test
+    fun `a legacy state file without joined still decodes as joined when prior sync evidence exists`() {
+        val legacy = """{"version":1,"ledger":"{\"version\":1,\"latest\":null,\"kinds\":{}}","uploaded":"{\"version\":1,\"latest\":null,\"kinds\":{}}"}"""
+        val decoded = SyncStateFile.decode(legacy) { warnings += it }
+        assertTrue(decoded!!.joined)
+        assertTrue(warnings.isEmpty())
     }
 
     @Test
@@ -461,9 +556,19 @@ class SyncRunTest {
         assertEquals(SyncOutcome.Synced(emptyMap(), newerDevice = false), a.sync(drive))
         assertEquals(1, drive.files.size)
         assertEquals(1, drive.uploads)
-        assertEquals(SyncOutcome.Synced(emptyMap(), newerDevice = false, changed = setOf(RIDES, PLACES)), b.sync(drive))
+        assertEquals(
+            SyncOutcome.Synced(mapOf(RIDES to setOf("r2"), PLACES to setOf("p2")), newerDevice = false, changed = setOf(RIDES, PLACES)),
+            b.sync(drive),
+        )
         assertEquals(2, drive.files.size)
         assertEquals(2, drive.uploads)
+        assertEquals(mapOf("r1" to "R1"), b.ridesStore.items)
+        assertEquals(mapOf("p1" to "P1"), b.placesStore.items)
+        // Edits made on b after joining sync back to a in one upload.
+        b.ridesStore.items = mapOf("r1" to "R1", "r2" to "R2")
+        b.placesStore.items = mapOf("p1" to "P1", "p2" to "P2")
+        assertEquals(SyncOutcome.Synced(emptyMap(), newerDevice = false), b.sync(drive))
+        assertEquals(3, drive.uploads)
         assertEquals(SyncOutcome.Synced(emptyMap(), newerDevice = false, changed = setOf(RIDES, PLACES)), a.sync(drive))
         assertEquals(mapOf("r1" to "R1", "r2" to "R2"), a.ridesStore.items)
         assertEquals(mapOf("p1" to "P1", "p2" to "P2"), a.placesStore.items)

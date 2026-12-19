@@ -237,7 +237,7 @@ data class OutfitSuggestion(
                 // for why this excludes only snow rather than requiring a wet code.
                 clothesRules.filter {
                     it.appliesTo(forecast) &&
-                        !(it.item.isRainGear && forecast.condition.isFrozenPrecipitation())
+                        !(it.item.isRainGear && forecast.isSnowOnlyPrecipitation())
                 },
                 defaultTop,
                 defaultBottom,

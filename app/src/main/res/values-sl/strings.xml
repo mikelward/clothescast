@@ -1152,6 +1152,8 @@ informal "ti"-form throughout, mirroring the Croatian / Serbian pass.
     <string name="insight_precip_from_to">od %1$s do %2$s</string>
     <string name="insight_precip_at_two_times">ob %1$s in ob %2$s</string>
     <string name="insight_precip_and">%1$s in %2$s</string>
+    <string name="insight_precip_or">%1$s ali %2$s</string>
+    <string name="insight_precip_with_chance">%1$s, z možnostjo %2$s</string>
     <string name="insight_precip_on_and_off">občasno od %1$s do %2$s</string>
     <string name="insight_precip_all_day">ves dan</string>
     <string name="insight_precip_all_night">vso noč</string>

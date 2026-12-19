@@ -319,7 +319,7 @@ class InsightFormatter(
         val precipAccessoryKeys = buildSet {
             summary.precip
                 ?.takeIf { accessoriesFormat == AccessoriesFormat.ALWAYS }
-                ?.takeIf { it.condition.warrantsRainAccessory() }
+                ?.takeIf { it.warrantsRainAccessory() }
                 ?.let { summary.carriedAccessories.firstOrNull() }
                 ?.let { add(normalizeItemKey(it)) }
         }
@@ -719,27 +719,55 @@ class InsightFormatter(
     // in the prose.
     private fun formatPrecip(precip: PrecipClause, accessoryKey: String?, period: ForecastPeriod): String {
         val rawType = resources.getString(conditionRes(precip.condition))
+        val secondaryLower = precip.secondaryCondition
+            ?.let { resources.getString(conditionRes(it)).lowercase(locale) }
         val timePhrase = if (precipTimeFormat == PrecipTimeFormat.WINDOW) {
             precipWindowPhrase(precip.spells, precip.time, precip.hourKnown, precip.wholePeriod, period)
         } else {
             null
         }
-        if (timePhrase != null) return formatTimedPrecip(precip, rawType, timePhrase, accessoryKey)
         // The accessory is rain-keyed by name ("Rain accessory: Umbrella");
-        // gate it on [warrantsRainAccessory] — RAIN / DRIZZLE / THUNDERSTORM —
-        // so "Snow, bring an umbrella." doesn't slip through. Thunderstorm
-        // deliberately keeps the umbrella (see warrantsRainAccessory's KDoc:
-        // a thunderstorm forecast is still a wet one), matching the rule
-        // engine so the prose and the outfit icon can't drift.
+        // gate it on [PrecipClause.warrantsRainAccessory] — RAIN / DRIZZLE /
+        // THUNDERSTORM on either the primary or secondary condition — so
+        // "Snow, bring an umbrella." stays suppressed while "Snow and rain,
+        // bring an umbrella." still carries it.
         val accessoryPhrase = accessoryKey
             ?.takeIf { accessoriesFormat == AccessoriesFormat.ALWAYS }
-            ?.takeIf { precip.condition.warrantsRainAccessory() }
+            ?.takeIf { precip.warrantsRainAccessory() }
             ?.let(phraser::withArticle)
+
+        if (secondaryLower != null &&
+            precip.likelihood == PrecipLikelihood.LIKELY &&
+            precip.secondaryLikelihood == PrecipLikelihood.POSSIBLE
+        ) {
+            val lead = if (timePhrase != null) "$rawType $timePhrase" else rawType
+            val combined = resources.getString(R.string.insight_precip_with_chance, lead, secondaryLower)
+            return if (accessoryPhrase != null) {
+                resources.getString(R.string.insight_precip_with_accessory, combined, accessoryPhrase)
+            } else {
+                resources.getString(R.string.insight_precip, combined)
+            }
+        }
+
+        val effectiveRawType = if (secondaryLower != null && precip.likelihood == PrecipLikelihood.LIKELY) {
+            resources.getString(R.string.insight_precip_and, rawType, secondaryLower)
+        } else {
+            rawType
+        }
+        val effectiveChanceType = if (secondaryLower != null && precip.likelihood == PrecipLikelihood.POSSIBLE) {
+            resources.getString(R.string.insight_precip_or, rawType.lowercase(locale), secondaryLower)
+        } else {
+            rawType.lowercase(locale)
+        }
+
+        if (timePhrase != null && secondaryLower == null) {
+            return formatTimedPrecip(precip.likelihood, effectiveRawType, effectiveChanceType, timePhrase, accessoryPhrase)
+        }
         return when (precip.likelihood) {
             PrecipLikelihood.LIKELY -> if (accessoryPhrase != null) {
-                resources.getString(R.string.insight_precip_with_accessory, rawType, accessoryPhrase)
+                resources.getString(R.string.insight_precip_with_accessory, effectiveRawType, accessoryPhrase)
             } else {
-                resources.getString(R.string.insight_precip, rawType)
+                resources.getString(R.string.insight_precip, effectiveRawType)
             }
             // "Chance of Rain" reads odd with the condition title-cased
             // mid-sentence; downcase the noun so the lead "Chance of" sits
@@ -750,11 +778,11 @@ class InsightFormatter(
             PrecipLikelihood.POSSIBLE -> if (accessoryPhrase != null) {
                 resources.getString(
                     R.string.insight_precip_chance_with_accessory,
-                    rawType.lowercase(locale),
+                    effectiveChanceType,
                     accessoryPhrase,
                 )
             } else {
-                resources.getString(R.string.insight_precip_chance, rawType.lowercase(locale))
+                resources.getString(R.string.insight_precip_chance, effectiveChanceType)
             }
         }
     }
@@ -763,16 +791,13 @@ class InsightFormatter(
     // templates with a time phrase after the condition ("Rain at 2pm, bring an
     // umbrella."), gated on the accessory exactly as the untimed form is.
     private fun formatTimedPrecip(
-        precip: PrecipClause,
+        likelihood: PrecipLikelihood,
         rawType: String,
+        chanceType: String,
         timePhrase: String,
-        accessoryKey: String?,
+        accessoryPhrase: String?,
     ): String {
-        val accessoryPhrase = accessoryKey
-            ?.takeIf { accessoriesFormat == AccessoriesFormat.ALWAYS }
-            ?.takeIf { precip.condition.warrantsRainAccessory() }
-            ?.let(phraser::withArticle)
-        return when (precip.likelihood) {
+        return when (likelihood) {
             PrecipLikelihood.LIKELY -> if (accessoryPhrase != null) {
                 resources.getString(R.string.insight_precip_timed_with_accessory, rawType, timePhrase, accessoryPhrase)
             } else {
@@ -781,12 +806,12 @@ class InsightFormatter(
             PrecipLikelihood.POSSIBLE -> if (accessoryPhrase != null) {
                 resources.getString(
                     R.string.insight_precip_timed_chance_with_accessory,
-                    rawType.lowercase(locale),
+                    chanceType,
                     timePhrase,
                     accessoryPhrase,
                 )
             } else {
-                resources.getString(R.string.insight_precip_timed_chance, rawType.lowercase(locale), timePhrase)
+                resources.getString(R.string.insight_precip_timed_chance, chanceType, timePhrase)
             }
         }
     }
@@ -913,7 +938,7 @@ class InsightFormatter(
         // evening rain still surfaces without the redundant carry.
         val accessoryKey = extras.items.firstOrNull(::isAccessory)
             ?.takeIf { accessoriesFormat == AccessoriesFormat.ALWAYS }
-            ?.takeIf { rainTime != null && extras.precipCondition?.warrantsRainAccessory() == true }
+            ?.takeIf { rainTime != null && extras.warrantsRainAccessory() }
             ?.takeIf { normalizeItemKey(it) !in alreadyMentionedAccessories }
         val items = if (accessoryKey != null) filteredItems + accessoryKey else filteredItems
         val renderedItems = if (items.isEmpty()) "" else phraser.joinItems(items)
@@ -926,27 +951,49 @@ class InsightFormatter(
         // clause). precipCondition is null on cached payloads written before the
         // field existed — fall back to RAIN so they keep their prior wording
         // rather than guessing a different noun.
-        val conditionNoun =
+        val primaryNoun =
             resources.getString(conditionRes(extras.precipCondition ?: WeatherCondition.RAIN))
                 .lowercase(locale)
+        val secondaryNoun = extras.secondaryPrecipCondition
+            ?.let { resources.getString(conditionRes(it)).lowercase(locale) }
+        val conditionNoun = when {
+            secondaryNoun == null -> primaryNoun
+            extras.likelihood == PrecipLikelihood.LIKELY &&
+                extras.secondaryPrecipLikelihood == PrecipLikelihood.POSSIBLE ->
+                resources.getString(R.string.insight_precip_with_chance, primaryNoun, secondaryNoun)
+            extras.likelihood == PrecipLikelihood.POSSIBLE ->
+                resources.getString(R.string.insight_precip_or, primaryNoun, secondaryNoun)
+            else ->
+                resources.getString(R.string.insight_precip_and, primaryNoun, secondaryNoun)
+        }
         if (renderedItems.isBlank()) {
             // No items left to name. If there's a rain time, the clause
             // collapses to the bare-rain prose (the only signal left);
             // otherwise the whole extras is empty and we drop it.
             if (rainTime == null) return null
             // Drop the bare evening rain echo when the daytime precip clause
-            // already named the same condition at least as confidently — the
+            // already named the same condition(s) at least as confidently — the
             // listener would otherwise hear "rain" twice with no new clothes
             // vocabulary between them ("Rain. Tonight, rain."). A different
-            // evening condition (snow day + evening rain) or an escalation from
-            // a hedged daytime "chance of rain" to a confident evening "rain"
-            // still surfaces, and an item-led evening clause adds vocabulary so
-            // it never reaches this branch. A post-midnight peak is deduped the
-            // same as any other — the bare "overnight" qualifier isn't worth
-            // repeating a rain the daytime clause already named.
+            // evening condition (snow day + evening rain), an added secondary
+            // hazard (evening thunderstorm), or an escalation from a hedged
+            // daytime "chance of rain" to a confident evening "rain" still
+            // surfaces, and an item-led evening clause adds vocabulary so it
+            // never reaches this branch.
+            val daySecondaryLikelihood = daytimePrecip?.secondaryLikelihood
+            val eveningSecondaryLikelihood = extras.secondaryPrecipLikelihood
+            val secondaryAtLeastAsConfident =
+                daytimePrecip?.secondaryCondition == null ||
+                    (
+                        daySecondaryLikelihood != null &&
+                            eveningSecondaryLikelihood != null &&
+                            daySecondaryLikelihood <= eveningSecondaryLikelihood
+                        )
             if (daytimePrecip != null &&
                 daytimePrecip.condition == (extras.precipCondition ?: WeatherCondition.RAIN) &&
-                daytimePrecip.likelihood <= extras.likelihood
+                daytimePrecip.secondaryCondition == extras.secondaryPrecipCondition &&
+                daytimePrecip.likelihood <= extras.likelihood &&
+                secondaryAtLeastAsConfident
             ) {
                 return null
             }
@@ -985,6 +1032,7 @@ class InsightFormatter(
     // the same way the locale separates "overnight".
     private fun eveningRainQualifier(extras: EveningEventExtrasClause): String {
         val time = extras.rainTime ?: return ""
+        if (extras.secondaryPrecipCondition != null) return ""
         val overnight = resources.getString(R.string.insight_precip_overnight)
         if (precipTimeFormat != PrecipTimeFormat.WINDOW) {
             return if (time.hour in OVERNIGHT_HOURS) overnight else ""

@@ -797,6 +797,8 @@
     <string name="insight_precip_from_to">nga %1$s deri në %2$s</string>
     <string name="insight_precip_at_two_times">në %1$s dhe në %2$s</string>
     <string name="insight_precip_and">%1$s dhe %2$s</string>
+    <string name="insight_precip_or">%1$s ose %2$s</string>
+    <string name="insight_precip_with_chance">%1$s, me mundësi për %2$s</string>
     <string name="insight_precip_on_and_off">me ndërprerje nga %1$s deri në %2$s</string>
     <string name="insight_precip_all_day">gjithë ditën</string>
     <string name="insight_precip_all_night">gjithë natën</string>

@@ -5,7 +5,7 @@ import app.clothescast.core.domain.model.DailyForecast
 import app.clothescast.core.domain.model.Garment
 import app.clothescast.core.domain.model.OutfitSuggestion
 import app.clothescast.core.domain.model.TriggeredOutfit
-import app.clothescast.core.domain.model.isFrozenPrecipitation
+import app.clothescast.core.domain.model.isSnowOnlyPrecipitation
 
 /**
  * Resolves the day's outfit from the forecast: the user's threshold
@@ -51,7 +51,7 @@ class EvaluateClothesRules {
             // requiring a wet code there would drop the rain gear on exactly the
             // day the prose still announces rain. See [isFrozenPrecipitation].
             .filterNot {
-                it.item.isRainGear && forecast.condition.isFrozenPrecipitation()
+                it.item.isRainGear && forecast.isSnowOnlyPrecipitation()
             }
         // Every [ClothesRule.item] is a catalog [Garment], so each matched rule
         // claims a known slot. A slot covered by a matched rule (whether keyed

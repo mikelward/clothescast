@@ -1165,6 +1165,8 @@ displayed label localizes.
     <string name="insight_precip_from_to">saat %1$s ile %2$s arasında</string>
     <string name="insight_precip_at_two_times">saat %1$s ve %2$s civarında</string>
     <string name="insight_precip_and">%1$s ve %2$s</string>
+    <string name="insight_precip_or">%1$s veya %2$s</string>
+    <string name="insight_precip_with_chance">%1$s, %2$s ihtimaliyle</string>
     <string name="insight_precip_on_and_off">saat %1$s ile %2$s arasında aralıklarla</string>
     <string name="insight_precip_all_day">tüm gün</string>
     <string name="insight_precip_all_night">tüm gece</string>

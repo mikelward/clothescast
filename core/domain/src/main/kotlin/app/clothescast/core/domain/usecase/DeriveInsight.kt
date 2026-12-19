@@ -18,6 +18,7 @@ import app.clothescast.core.domain.model.PrecipLikelihood
 import app.clothescast.core.domain.model.TriggeredOutfit
 import app.clothescast.core.domain.model.UserPreferences
 import app.clothescast.core.domain.model.WeatherCondition
+import app.clothescast.core.domain.model.representativeWindowCondition
 import app.clothescast.core.domain.repository.ForecastBundle
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -398,6 +399,8 @@ class DeriveInsight(
             rainHourKnown = precip?.hourKnown ?: true,
             rainWholePeriod = precip?.wholePeriod ?: false,
             rainSpells = precip?.spells.orEmpty(),
+            secondaryPrecipCondition = precip?.secondaryCondition,
+            secondaryPrecipLikelihood = precip?.secondaryLikelihood,
         )
     }
 
@@ -703,17 +706,15 @@ internal fun DailyForecast.slicedForToday(
     if (!morningStart.isBefore(eveningEnd)) return this
     val sliced = hourly.filter { it.time >= morningStart && it.time < eveningEnd }
     if (sliced.isEmpty()) return copy(hourly = sliced)
+    val resolved = sliced.resolveUnknownConditions(condition)
     return copy(
-        hourly = sliced,
-        temperatureMinC = sliced.minOf { it.temperatureC },
-        temperatureMaxC = sliced.maxOf { it.temperatureC },
-        feelsLikeMinC = sliced.minOf { it.feelsLikeC },
-        feelsLikeMaxC = sliced.maxOf { it.feelsLikeC },
-        precipitationProbabilityMaxPct = sliced.maxOf { it.precipitationProbabilityPct },
-        condition = sliced.maxByOrNull { it.precipitationProbabilityPct }
-            ?.condition
-            ?.takeIf { it != WeatherCondition.UNKNOWN }
-            ?: condition,
+        hourly = resolved,
+        temperatureMinC = resolved.minOf { it.temperatureC },
+        temperatureMaxC = resolved.maxOf { it.temperatureC },
+        feelsLikeMinC = resolved.minOf { it.feelsLikeC },
+        feelsLikeMaxC = resolved.maxOf { it.feelsLikeC },
+        precipitationProbabilityMaxPct = resolved.maxOf { it.precipitationProbabilityPct },
+        condition = representativeWindowCondition(resolved, condition),
     )
 }
 
@@ -740,19 +741,29 @@ internal fun DailyForecast.slicedForTonight(
     }
     val sliced = tonightHours + tomorrowMorning
     if (sliced.isEmpty()) return copy(hourly = sliced)
+    val resolved = sliced.resolveUnknownConditions(condition)
     return copy(
-        hourly = sliced,
-        temperatureMinC = sliced.minOf { it.temperatureC },
-        temperatureMaxC = sliced.maxOf { it.temperatureC },
-        feelsLikeMinC = sliced.minOf { it.feelsLikeC },
-        feelsLikeMaxC = sliced.maxOf { it.feelsLikeC },
-        precipitationProbabilityMaxPct = sliced.maxOf { it.precipitationProbabilityPct },
-        condition = sliced.maxByOrNull { it.precipitationProbabilityPct }
-            ?.condition
-            ?.takeIf { it != WeatherCondition.UNKNOWN }
-            ?: condition,
+        hourly = resolved,
+        temperatureMinC = resolved.minOf { it.temperatureC },
+        temperatureMaxC = resolved.maxOf { it.temperatureC },
+        feelsLikeMinC = resolved.minOf { it.feelsLikeC },
+        feelsLikeMaxC = resolved.maxOf { it.feelsLikeC },
+        precipitationProbabilityMaxPct = resolved.maxOf { it.precipitationProbabilityPct },
+        condition = representativeWindowCondition(resolved, condition),
     )
 }
+
+private fun List<HourlyForecast>.resolveUnknownConditions(fallback: WeatherCondition): List<HourlyForecast> =
+    map { hour ->
+        when {
+            hour.condition != WeatherCondition.UNKNOWN -> hour
+            fallback != WeatherCondition.UNKNOWN -> hour.copy(condition = fallback)
+            hour.precipitationProbabilityPct >=
+                app.clothescast.core.domain.model.PrecipProbability.POSSIBLE_THRESHOLD ->
+                hour.copy(condition = WeatherCondition.RAIN)
+            else -> hour
+        }
+    }
 
 /**
  * Wraps the derived daily insight. A thin holder kept distinct from [Insight]

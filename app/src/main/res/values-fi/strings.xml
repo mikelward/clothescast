@@ -1172,6 +1172,8 @@ displayed label localizes.
     <string name="insight_precip_from_to">kello %1$s ja %2$s välillä</string>
     <string name="insight_precip_at_two_times">kello %1$s ja %2$s</string>
     <string name="insight_precip_and">%1$s ja %2$s</string>
+    <string name="insight_precip_or">%1$s tai %2$s</string>
+    <string name="insight_precip_with_chance">%1$s, mahdollisesti %2$s</string>
     <string name="insight_precip_on_and_off">ajoittain kello %1$s ja %2$s välillä</string>
     <string name="insight_precip_all_day">koko päivän</string>
     <string name="insight_precip_all_night">koko yön</string>

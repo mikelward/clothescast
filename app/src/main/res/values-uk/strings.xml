@@ -1164,6 +1164,8 @@ only the displayed label localizes.
     <string name="insight_precip_from_to">з %1$s до %2$s</string>
     <string name="insight_precip_at_two_times">о %1$s та %2$s</string>
     <string name="insight_precip_and">%1$s та %2$s</string>
+    <string name="insight_precip_or">%1$s або %2$s</string>
+    <string name="insight_precip_with_chance">%1$s, можливий %2$s</string>
     <string name="insight_precip_on_and_off">з перервами з %1$s до %2$s</string>
     <string name="insight_precip_all_day">весь день</string>
     <string name="insight_precip_all_night">усю ніч</string>

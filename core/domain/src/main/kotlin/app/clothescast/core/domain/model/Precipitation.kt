@@ -133,3 +133,140 @@ fun precipitationKind(
         else -> PrecipitationKind.RAIN
     }
 }
+
+/**
+ * Relative hazard severity of precipitating [WeatherCondition]s, used to rank
+ * conditions within the same [PrecipLikelihood] tier:
+ * `THUNDERSTORM > SNOW > RAIN > DRIZZLE`. Non-precipitating conditions rank 0.
+ */
+internal fun WeatherCondition.precipSeverity(): Int = when (this) {
+    WeatherCondition.THUNDERSTORM -> 4
+    WeatherCondition.SNOW -> 3
+    WeatherCondition.RAIN -> 2
+    WeatherCondition.DRIZZLE -> 1
+    WeatherCondition.CLEAR,
+    WeatherCondition.PARTLY_CLOUDY,
+    WeatherCondition.CLOUDY,
+    WeatherCondition.FOG,
+    WeatherCondition.UNKNOWN -> 0
+}
+
+/**
+ * One selected precipitation condition for a forecast window: the normalized
+ * precipitating [condition], its [likelihood] tier (from its peak hourly
+ * probability), and the [peakTime] / [maxProbabilityPct] at which it peaks.
+ */
+internal data class SelectedPrecipCondition(
+    val condition: WeatherCondition,
+    val likelihood: PrecipLikelihood,
+    val peakTime: java.time.LocalTime,
+    val maxProbabilityPct: Double,
+)
+
+/**
+ * Selects up to two distinct precipitating conditions from [hourly] for a
+ * forecast window:
+ *
+ *  1. Considers hours with `precipitationProbabilityPct >=`
+ *     [PrecipProbability.POSSIBLE_THRESHOLD] (10%). Non-precipitating codes at
+ *     those hours are coerced to [WeatherCondition.RAIN] (matching the single-
+ *     number consensus rule so a high-POP overcast hour still reads as rain).
+ *  2. Groups by condition, taking each condition's peak probability and hour.
+ *  3. Collapses `DRIZZLE` and `RAIN` when both are present: `RAIN` subsumes
+ *     `DRIZZLE` when `RAIN` is at least as likely; when `DRIZZLE` is `LIKELY`
+ *     and `RAIN` is only `POSSIBLE`, `DRIZZLE` wins alone (avoiding "Drizzle,
+ *     with a chance of rain").
+ *  4. Ranks by likelihood tier first (`LIKELY` before `POSSIBLE`), then by
+ *     severity (`THUNDERSTORM > SNOW > RAIN > DRIZZLE`), and returns at most 2.
+ */
+internal fun selectPrecipConditions(
+    hourly: List<HourlyForecast>,
+    fallbackCondition: WeatherCondition,
+): List<SelectedPrecipCondition> {
+    val byCondition = LinkedHashMap<WeatherCondition, SelectedPrecipCondition>()
+    for (hour in hourly) {
+        if (hour.precipitationProbabilityPct < PrecipProbability.POSSIBLE_THRESHOLD) continue
+        val raw = if (hour.condition == WeatherCondition.UNKNOWN) fallbackCondition else hour.condition
+        val normalized = if (raw.isPrecipitation()) raw else WeatherCondition.RAIN
+        val existing = byCondition[normalized]
+        if (existing == null || hour.precipitationProbabilityPct > existing.maxProbabilityPct) {
+            val likelihood = if (hour.precipitationProbabilityPct >= PrecipProbability.LIKELY_THRESHOLD) {
+                PrecipLikelihood.LIKELY
+            } else {
+                PrecipLikelihood.POSSIBLE
+            }
+            byCondition[normalized] = SelectedPrecipCondition(
+                condition = normalized,
+                likelihood = likelihood,
+                peakTime = hour.time,
+                maxProbabilityPct = hour.precipitationProbabilityPct,
+            )
+        }
+    }
+    if (byCondition.isEmpty()) return emptyList()
+
+    val rain = byCondition[WeatherCondition.RAIN]
+    val drizzle = byCondition[WeatherCondition.DRIZZLE]
+    if (rain != null && drizzle != null) {
+        if (rain.likelihood <= drizzle.likelihood) {
+            byCondition.remove(WeatherCondition.DRIZZLE)
+        } else {
+            byCondition.remove(WeatherCondition.RAIN)
+        }
+    }
+
+    return byCondition.values
+        .sortedWith(compareBy<SelectedPrecipCondition> { it.likelihood.ordinal }.thenByDescending { it.condition.precipSeverity() })
+        .take(2)
+}
+
+/**
+ * Picks the representative [WeatherCondition] for a sliced window's [hourly]
+ * series: uses the primary condition from [selectPrecipConditions] when any
+ * hour clears [PrecipProbability.POSSIBLE_THRESHOLD], otherwise keeps the
+ * dry-sky condition at the highest-probability hour (or [fallbackCondition]).
+ */
+internal fun representativeWindowCondition(
+    hourly: List<HourlyForecast>,
+    fallbackCondition: WeatherCondition,
+): WeatherCondition {
+    val selected = selectPrecipConditions(hourly, fallbackCondition)
+    if (selected.isNotEmpty()) return selected.first().condition
+    return hourly.maxByOrNull { it.precipitationProbabilityPct }
+        ?.condition
+        ?.takeIf { it != WeatherCondition.UNKNOWN }
+        ?: fallbackCondition
+}
+
+/**
+ * True when this forecast's precipitation is snow-only (no liquid/wet
+ * precipitation such as rain, drizzle, or thunderstorm clearing
+ * [PrecipProbability.POSSIBLE_THRESHOLD]). Used by the rain-gear suppression
+ * gate so pure-snow windows suppress umbrellas and rain jackets while mixed
+ * snow-and-rain windows keep them.
+ */
+internal fun DailyForecast.isSnowOnlyPrecipitation(): Boolean {
+    if (!condition.isFrozenPrecipitation()) return false
+    if (hourly.isEmpty()) return true
+    val selected = selectPrecipConditions(hourly, condition)
+    return selected.isEmpty() || selected.none { it.condition.warrantsRainAccessory() }
+}
+
+/**
+ * Highest precipitation probability among snow hours in this forecast window,
+ * or `null` when no snow is present (falling back to
+ * [DailyForecast.precipitationProbabilityMaxPct] when no hourly series is
+ * present and [DailyForecast.condition] is snow). Returning `null` when snow is
+ * absent preserves the snow-presence check even for a 0% threshold rule.
+ */
+internal fun DailyForecast.snowProbabilityMaxPct(): Double? {
+    if (hourly.isEmpty()) {
+        return if (condition.isFrozenPrecipitation()) precipitationProbabilityMaxPct else null
+    }
+    return hourly
+        .filter { hour ->
+            val resolved = if (hour.condition == WeatherCondition.UNKNOWN) condition else hour.condition
+            resolved.isFrozenPrecipitation()
+        }
+        .maxOfOrNull { it.precipitationProbabilityPct }
+}

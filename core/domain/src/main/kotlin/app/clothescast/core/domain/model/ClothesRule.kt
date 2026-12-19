@@ -89,8 +89,7 @@ data class ClothesRule(
      */
     data class SnowProbabilityAbove(val percent: Double) : Condition {
         override fun matches(forecast: DailyForecast) =
-            forecast.precipitationProbabilityMaxPct >= percent &&
-                forecast.condition.isFrozenPrecipitation()
+            forecast.snowProbabilityMaxPct()?.let { it >= percent } == true
     }
 
     companion object {

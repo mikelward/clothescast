@@ -22,6 +22,7 @@ import app.clothescast.core.domain.model.PrecipSpell
 import app.clothescast.core.domain.model.TemperatureBand
 import app.clothescast.core.domain.model.WeatherCondition
 import app.clothescast.core.domain.model.isPrecipitation
+import app.clothescast.core.domain.model.selectPrecipConditions
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.Locale
@@ -141,7 +142,19 @@ class RenderInsightSummary {
             band = bandClause(today),
             delta = if (period == ForecastPeriod.TODAY) deltaClause(todayForDelta, yesterday, deltaThresholdC, deltaFormat, diagLog) else null,
             clothes = clothesClause(todayItems, period, clothesMentionMode, yesterdayTriggeredItems),
-            precip = peak?.let { PrecipClause(it.condition, it.time, it.likelihood, it.allDay, it.hourKnown, it.wholePeriod, it.spells) },
+            precip = peak?.let {
+                PrecipClause(
+                    condition = it.condition,
+                    time = it.time,
+                    likelihood = it.likelihood,
+                    allDay = it.allDay,
+                    hourKnown = it.hourKnown,
+                    wholePeriod = it.wholePeriod,
+                    spells = it.spells,
+                    secondaryCondition = it.secondaryCondition,
+                    secondaryLikelihood = it.secondaryLikelihood,
+                )
+            },
             // Calendar extras only fires on TONIGHT — pairing the precip peak
             // with an event the listener hasn't yet attended ("Bring an
             // umbrella.") is the case where it adds value. Event titles and
@@ -343,33 +356,35 @@ class RenderInsightSummary {
      * silent on the code.
      */
     private fun peakPrecip(today: DailyForecast): PeakPrecip? {
-        val peak = today.hourly.maxByOrNull { it.precipitationProbabilityPct }
+        val selected = selectPrecipConditions(today.hourly, today.condition)
         val time: LocalTime
-        val baseCondition: WeatherCondition
-        val peakProb: Double
-        val hourKnown = peak != null && peak.precipitationProbabilityPct >= POSSIBLE_THRESHOLD
+        val condition: WeatherCondition
+        val likelihood: PrecipLikelihood
+        val secondaryCondition: WeatherCondition?
+        val secondaryLikelihood: PrecipLikelihood?
+        val hourKnown = selected.isNotEmpty()
         if (!hourKnown) {
             if (today.precipitationProbabilityMaxPct < POSSIBLE_THRESHOLD) return null
             // No hourly entry backs the daily chance: noon stands in, flagged so
             // the prose never speaks it as the peak hour.
             time = LocalTime.NOON
-            baseCondition = today.condition
-            peakProb = today.precipitationProbabilityMaxPct
+            condition = if (today.condition.isPrecipitation()) today.condition else WeatherCondition.RAIN
+            likelihood = if (today.precipitationProbabilityMaxPct >= LIKELY_THRESHOLD) {
+                PrecipLikelihood.LIKELY
+            } else {
+                PrecipLikelihood.POSSIBLE
+            }
+            secondaryCondition = null
+            secondaryLikelihood = null
         } else {
-            time = peak.time
-            baseCondition = if (peak.condition == WeatherCondition.UNKNOWN) today.condition else peak.condition
-            peakProb = peak.precipitationProbabilityPct
+            val primary = selected.first()
+            val secondary = selected.getOrNull(1)
+            time = primary.peakTime
+            condition = primary.condition
+            likelihood = primary.likelihood
+            secondaryCondition = secondary?.condition
+            secondaryLikelihood = secondary?.likelihood
         }
-        // Honor the single number: once the blended-consensus chance clears the
-        // chance-of-rain bar, a dry weather *code* doesn't cancel the rain. A
-        // high-POP overcast hour (high probability, ~0 modeled accumulation) is
-        // rain by the numbers — the umbrella rule and the conditions strip already
-        // fire from the probability alone, so the prose and evening extras must
-        // agree rather than going silent on the code. Coerce a non-precipitating
-        // code to RAIN; snow (and drizzle / rain / thunderstorm) keep their own
-        // condition, so snow still reads as snow.
-        val condition =
-            if (baseCondition.isPrecipitation()) baseCondition else WeatherCondition.RAIN
         // All-day is measured against the LIKELY bar (≥ 50%), not the 10% peak
         // threshold above — "rain all day" should mean confident rain, so a day
         // that only ever nudges 10–49% still names its single peak hour. The base
@@ -378,11 +393,17 @@ class RenderInsightSummary {
         val likelyByHour = today.hourly.map { it.precipitationProbabilityPct >= LIKELY_THRESHOLD }
         val allDay = isAllDayRain(likelyByHour)
         val wholePeriod = allDay && coversPeriod(likelyByHour)
-        // Grade by the blended-consensus chance of rain: a confident "Rain" only
-        // at/above LIKELY (≥ 50%), a hedged "Chance of rain" in the 10–49% band.
-        val likelihood =
-            if (peakProb >= LIKELY_THRESHOLD) PrecipLikelihood.LIKELY else PrecipLikelihood.POSSIBLE
-        return PeakPrecip(time, condition, likelihood, allDay, hourKnown, wholePeriod, likelySpells(today.hourly))
+        return PeakPrecip(
+            time = time,
+            condition = condition,
+            likelihood = likelihood,
+            allDay = allDay,
+            hourKnown = hourKnown,
+            wholePeriod = wholePeriod,
+            spells = likelySpells(today.hourly),
+            secondaryCondition = secondaryCondition,
+            secondaryLikelihood = secondaryLikelihood,
+        )
     }
 
     private fun calendarExtrasClause(
@@ -477,5 +498,7 @@ class RenderInsightSummary {
         val hourKnown: Boolean = true,
         val wholePeriod: Boolean = false,
         val spells: List<PrecipSpell> = emptyList(),
+        val secondaryCondition: WeatherCondition? = null,
+        val secondaryLikelihood: PrecipLikelihood? = null,
     )
 }

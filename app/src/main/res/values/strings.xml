@@ -1452,6 +1452,11 @@
     <!-- Joins two spell phrases (insight_precip_at_time / _from_to):
          "Rain from 8 to 10am and at 6pm." -->
     <string name="insight_precip_and">%1$s and %2$s</string>
+    <!-- Joins two POSSIBLE precipitation conditions: "Chance of snow or rain." -->
+    <string name="insight_precip_or">%1$s or %2$s</string>
+    <!-- Appends a secondary POSSIBLE condition onto a LIKELY primary phrase:
+         "Drizzle, with a chance of thunderstorm." or "Rain at 2pm, with a chance of snow." -->
+    <string name="insight_precip_with_chance">%1$s, with a chance of %2$s</string>
     <!-- Three or more separate spells, from the first start to the last end:
          "Rain on and off from 8am to 6pm." -->
     <string name="insight_precip_on_and_off">on and off from %1$s to %2$s</string>

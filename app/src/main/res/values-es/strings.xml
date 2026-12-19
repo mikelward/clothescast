@@ -1293,6 +1293,8 @@ zh-CN) is unchanged; only the displayed label localizes.
     <string name="insight_precip_from_to">de las %1$s a las %2$s</string>
     <string name="insight_precip_at_two_times">a las %1$s y a las %2$s</string>
     <string name="insight_precip_and">%1$s y %2$s</string>
+    <string name="insight_precip_or">%1$s o %2$s</string>
+    <string name="insight_precip_with_chance">%1$s, con probabilidad de %2$s</string>
     <string name="insight_precip_on_and_off">a ratos de las %1$s a las %2$s</string>
     <string name="insight_precip_all_day">todo el día</string>
     <string name="insight_precip_all_night">toda la noche</string>

@@ -20,10 +20,11 @@ name: npm update
 
 on:
   schedule:
-    # 06:47 UTC daily, 30 minutes after gradle-update.yml (one batch
-    # morning, two PRs), off the congested top of the hour, and off gradle's
-    # own minute so the two runs' pushes and PR opens don't interleave.
-    - cron: '47 6 * * *'
+    # Wednesdays and Saturdays at 09:13 UTC. Each repository has its own
+    # hour and minute, never the top of the hour, so the fleet's batches
+    # don't reach the package registries together: started in the same
+    # minute, they got Maven Central's rate limit (HTTP 429) on 2026-12-20.
+    - cron: '13 9 * * 3,6'
   workflow_dispatch:
 
 # No permissions at the workflow level. The job that runs unreviewed dependency

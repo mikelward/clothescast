@@ -430,7 +430,7 @@ jobs:
             **/build/reports/tests/
             **/build/test-results/
             /tmp/jvm-tests.log
-          retention-days: 14
+          retention-days: 1
 
       - name: Prune orphaned UI snapshots
         # Remove PNGs for deleted or renamed @Test methods (orphaned
@@ -506,7 +506,7 @@ jobs:
         with:
           name: ui-preview-snapshots
           path: app/snapshots/
-          retention-days: 14
+          retention-days: 1
       - name: Dump JVM crash logs
         if: failure()
         run: |
@@ -1071,7 +1071,7 @@ jobs:
         with:
           name: android-build-log
           path: /tmp/android-build.log
-          retention-days: 14
+          retention-days: 1
       - name: Dump JVM crash logs
         if: failure()
         run: |
@@ -1432,7 +1432,7 @@ jobs:
         with:
           name: app-release-aab
           path: app/build/outputs/bundle/release/app-release.aab
-          retention-days: 14
+          retention-days: 30
 
       - name: Upload release build log
         # The only readable record of this job. `android-build`'s log uploader
@@ -1452,7 +1452,7 @@ jobs:
           name: release-build-log
           path: /tmp/release-build.log
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 1
       - name: Dump JVM crash logs
         if: failure()
         run: |

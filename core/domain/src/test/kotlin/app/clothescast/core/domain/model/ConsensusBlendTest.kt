@@ -655,6 +655,33 @@ class ConsensusBlendTest {
     }
 
     @Test
+    fun `withAggregatesFrom calls a day snowy when a cloudy hour edges out the snow`() {
+        // The day view ranks every likely hour and reads "Snow"; the daily
+        // condition, which names the week-ahead headline, must agree rather
+        // than read the single peak hour's cloud as rain.
+        val daily = DailyForecast(
+            date = java.time.LocalDate.of(2026, 1, 13),
+            temperatureMinC = -3.0,
+            temperatureMaxC = 1.0,
+            feelsLikeMinC = -6.0,
+            feelsLikeMaxC = -2.0,
+            precipitationProbabilityMaxPct = 20.0,
+            precipitationMmTotal = 0.0,
+            condition = WeatherCondition.CLOUDY,
+        )
+        val blended = listOf(
+            hour(12, temp = 0.0, precip = 55.0, condition = WeatherCondition.SNOW),
+            hour(13, temp = 0.0, precip = 60.0, condition = WeatherCondition.CLOUDY),
+            hour(14, temp = 0.0, precip = 55.0, condition = WeatherCondition.SNOW),
+        )
+
+        val out = daily.withAggregatesFrom(blended)
+
+        out.condition shouldBe WeatherCondition.SNOW
+        out.condition shouldBe representativeWindowCondition(blended, daily.condition)
+    }
+
+    @Test
     fun `withAggregatesFrom keeps best-match condition when the peak hour is UNKNOWN`() {
         val daily = DailyForecast(
             date = java.time.LocalDate.of(2026, 5, 13),

@@ -646,23 +646,23 @@ class FetchAndNotifyWorker(
             val snapshot = capturedSnapshot(location, prefs, period, dayOffset = 0, overnight = overnight)
             val insight = app.deriveInsight(snapshot, prefs, diagLog = { DiagLog.i(TAG, "%s", it) }).insight
             val isSilentRun = inputData.getBoolean(KEY_SILENT_REFRESH, false)
-            runCatching { app.insightCache.store(InsightCache.Slot.THIS_PERIOD, snapshot) }
-                .onSuccess {
-                    // Push the fresh forecast out to any home-screen widgets
-                    // (outfit + feels-like charts). Gated on cache success
-                    // because provideGlance() reads from the cache — kicking
-                    // updateAll() after a failed write would just re-render the
-                    // stale data. Failure is non-blocking; the widgets catch up
-                    // on the next successful fetch.
-                    updateAllClothesCastWidgets(applicationContext)
+            val thisPeriodStored = runCatching { app.insightCache.store(InsightCache.Slot.THIS_PERIOD, snapshot) }
+                .onFailure {
+                    if (it is CancellationException) throw it
+                    DiagLog.w(TAG, it, "Insight cache write failed; not blocking delivery.")
                 }
-                .onFailure { DiagLog.w(TAG, it, "Insight cache write failed; not blocking delivery.") }
+                .isSuccess
             // Also generate and cache the *next* 12-hour window's insight off
             // the same Open-Meteo bundle so the Today screen's pager always
             // surfaces the current + next windows, never a previous one.
             // CachingWeatherRepository keeps the bundle for 1h, so this is a
             // re-render rather than a refetch — no extra network call, no
             // extra Gemini call, no extra TTS.
+            //
+            // Run this BEFORE updating home-screen widgets: generatePairedInsight
+            // is fast local work off the already-cached bundle, whereas widget
+            // chart rendering takes several seconds and could otherwise be
+            // interrupted or slow down both NEXT_PERIOD and delivery.
             //
             // What "next" means depends on which alarm fired:
             //  - Morning (period=TODAY): next is *tonight* of the same date
@@ -678,6 +678,15 @@ class FetchAndNotifyWorker(
             // isn't suppressed by yesterday-evening's tomorrow-daytime
             // pre-render.
             val pairedSnapshot = generatePairedInsight(location, prefs, period, overnight)
+            if (thisPeriodStored) {
+                // Push the fresh forecast out to any home-screen widgets
+                // (outfit + feels-like charts). Gated on cache success
+                // because provideGlance() reads from the cache — kicking
+                // updateAll() after a failed write would just re-render the
+                // stale data. Failure is non-blocking; the widgets catch up
+                // on the next successful fetch.
+                updateAllClothesCastWidgets(applicationContext)
+            }
             // Render once per delivery so notification, TTS, and the audit log
             // all share the same string and we don't reconfigure the
             // Configuration-overridden Resources three times per fire.

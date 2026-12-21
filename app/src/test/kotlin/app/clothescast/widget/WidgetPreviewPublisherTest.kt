@@ -8,6 +8,7 @@ import app.clothescast.core.domain.model.OutfitSuggestion
 import app.clothescast.core.domain.model.TemperatureUnit
 import app.clothescast.core.domain.model.UserPreferences
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -208,6 +209,31 @@ class WidgetPreviewPublisherTest {
         )
 
         coordinator.publishIfNeeded(fingerprint())
+    }
+
+    @Test
+    fun perProviderTimeout_skipsHungProviderAndContinuesOthers() = runTest {
+        val published = mutableListOf<KClass<out GlanceAppWidgetReceiver>>()
+        val warnings = mutableListOf<String>()
+        val coordinator = WidgetPreviewCoordinator(
+            sdkInt = Build.VERSION_CODES.VANILLA_ICE_CREAM,
+            elapsedMs = { 1_000L },
+            perProviderTimeoutMs = 1_000L,
+            logWarning = { _, msg, _ -> warnings += msg },
+            publish = { receiver ->
+                published += receiver
+                if (receiver == OutfitWidgetReceiver::class) {
+                    awaitCancellation()
+                }
+                GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_SUCCESS
+            },
+        )
+
+        val outcome = coordinator.publishIfNeeded(fingerprint())
+
+        assertEquals(WidgetPreviewPublishOutcome.PARTIAL_FAILURE, outcome)
+        assertEquals(5, published.size)
+        assertEquals(1, warnings.size)
     }
 
     @Test

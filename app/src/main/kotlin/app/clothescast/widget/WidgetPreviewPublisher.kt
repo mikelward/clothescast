@@ -24,9 +24,11 @@ import app.clothescast.core.domain.model.WeatherCondition
 import app.clothescast.core.domain.model.WindSpeedUnit
 import app.clothescast.diag.DiagLog
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeout
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -86,6 +88,7 @@ internal class WidgetPreviewCoordinator(
     private val elapsedMs: () -> Long = SystemClock::elapsedRealtime,
     private val minRefreshIntervalMs: Long = DEFAULT_MIN_REFRESH_INTERVAL_MS,
     private val rateLimitBackoffMs: Long = DEFAULT_RATE_LIMIT_BACKOFF_MS,
+    private val perProviderTimeoutMs: Long = DEFAULT_PER_PROVIDER_TIMEOUT_MS,
     private val receivers: List<Pair<String, KClass<out GlanceAppWidgetReceiver>>> =
         CLOTHESCAST_WIDGET_KINDS.map { it.label to it.receiver.kotlin },
     private val logWarning: (Throwable?, String, Array<out Any?>) -> Unit = { throwable, msg, args ->
@@ -133,7 +136,17 @@ internal class WidgetPreviewCoordinator(
                 }
 
                 val result = try {
-                    publish(receiver)
+                    withTimeout(perProviderTimeoutMs) {
+                        publish(receiver)
+                    }
+                } catch (t: TimeoutCancellationException) {
+                    anyFailure = true
+                    logWarning(
+                        t,
+                        "%s widget preview publish timed out after %sms.",
+                        arrayOf<Any?>(label, perProviderTimeoutMs),
+                    )
+                    continue
                 } catch (c: CancellationException) {
                     throw c
                 } catch (t: Throwable) {
@@ -171,6 +184,7 @@ internal class WidgetPreviewCoordinator(
     companion object {
         const val DEFAULT_MIN_REFRESH_INTERVAL_MS: Long = 6L * 60 * 60 * 1000
         const val DEFAULT_RATE_LIMIT_BACKOFF_MS: Long = 6L * 60 * 60 * 1000
+        const val DEFAULT_PER_PROVIDER_TIMEOUT_MS: Long = 15_000L
     }
 }
 

@@ -46,6 +46,7 @@ import androidx.glance.layout.padding
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import app.clothescast.ClothesCastApplication
 import app.clothescast.MainActivity
 import app.clothescast.R
 import app.clothescast.core.domain.model.DailyForecast
@@ -57,6 +58,7 @@ import app.clothescast.diag.DiagLog
 import app.clothescast.ui.theme.ClothesCastTheme
 import app.clothescast.ui.today.PAGE_WEEK
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
@@ -664,11 +666,21 @@ internal suspend fun updateAllClothesCastWidgets(context: Context) {
     }
     // Keep Android 15+ widget-picker previews current even when no widgets are
     // placed on the home screen yet (deduped + rate-limit backed off inside).
-    runCatching {
-        publishWidgetPreviewsIfNeeded(context)
-    }.onFailure {
-        if (it is CancellationException) throw it
-        DiagLog.w(TAG, it, "Widget picker preview publish failed.")
+    // Launch asynchronously on applicationScope rather than awaiting inline:
+    // rendering off-screen chart previews + platform setWidgetPreviews() IPCs
+    // takes several seconds (and can contend on the coordinator's mutex with
+    // startup publishing), which must never block FetchAndNotifyWorker's
+    // delivery / UI refresh spinner or WidgetRefreshReceiver's broadcast window.
+    val app = context.applicationContext as? ClothesCastApplication
+    if (app != null) {
+        app.applicationScope.launch {
+            runCatching {
+                publishWidgetPreviewsIfNeeded(app)
+            }.onFailure {
+                if (it is CancellationException) throw it
+                DiagLog.w(TAG, it, "Widget picker preview publish failed.")
+            }
+        }
     }
 }
 

@@ -6,7 +6,7 @@ const assert = require("node:assert/strict");
 const {
   responseHasAudio,
   structuralEnvelope,
-  excerpt,
+  errorStatus,
 } = require("../lib/envelope");
 
 /** A Gemini envelope as an ArrayBuffer, the shape the handler passes in. */
@@ -113,7 +113,22 @@ test("structuralEnvelope: says so when the body is not a JSON object", () => {
   assert.deepEqual(structuralEnvelope(body("null")), { parseable: false });
 });
 
-test("excerpt: caps at 200 characters", () => {
-  assert.equal(excerpt(body("x".repeat(500))).length, 200);
-  assert.equal(excerpt(body("short")), "short");
+test("errorStatus: reads Gemini's error status code and nothing else", () => {
+  const env = {
+    error: {
+      code: 400,
+      message: "Invalid value: Sam's birthday dinner at 7",
+      status: "INVALID_ARGUMENT",
+    },
+  };
+  assert.equal(errorStatus(body(env)), "INVALID_ARGUMENT");
+  assert.ok(!JSON.stringify(errorStatus(body(env))).includes("birthday"));
+});
+
+test("errorStatus: null when the body has no recognizable status", () => {
+  assert.equal(errorStatus(body("<html>Sam's birthday</html>")), null);
+  assert.equal(errorStatus(body({ error: { message: "Sam's birthday" } })), null);
+  assert.equal(errorStatus(body({ error: { status: "Sam's birthday" } })), null);
+  assert.equal(errorStatus(body({ error: "x" })), null);
+  assert.equal(errorStatus(body("null")), null);
 });

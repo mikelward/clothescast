@@ -96,8 +96,22 @@ export function structuralEnvelope(body: ArrayBuffer): Record<string, unknown> {
   };
 }
 
-/** First 200 characters of a body, for logging a non-success upstream status. */
-export function excerpt(body: ArrayBuffer): string {
-  const text = Buffer.from(body).toString("utf8");
-  return text.slice(0, 200);
+/**
+ * Gemini's `error.status` code (e.g. `INVALID_ARGUMENT`), for logging a
+ * non-success upstream response. Only an upper-case enum-shaped value is
+ * returned; the error message and the rest of the body are never read out,
+ * since they can quote the prompt.
+ */
+export function errorStatus(body: ArrayBuffer): string | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(Buffer.from(body).toString("utf8"));
+  } catch {
+    return null;
+  }
+  if (!parsed || typeof parsed !== "object") return null;
+  const error = (parsed as Record<string, unknown>).error;
+  if (!error || typeof error !== "object") return null;
+  const status = (error as Record<string, unknown>).status;
+  return typeof status === "string" && /^[A-Z_]{1,64}$/.test(status) ? status : null;
 }

@@ -25,7 +25,7 @@ import {
   TtsLimit,
   ttsPurpose,
 } from "./caller";
-import { excerpt, responseHasAudio, structuralEnvelope } from "./envelope";
+import { errorStatus, responseHasAudio, structuralEnvelope } from "./envelope";
 import { ALLOWED_MODELS } from "./models";
 import { alertsBucketName, bucketStore } from "./alerts/bucket";
 import { ingest } from "./alerts/ingest";
@@ -287,7 +287,7 @@ export const tts = onRequest(
     } else {
       logger.warn("Gemini returned non-success", {
         status: upstream.status,
-        bodyExcerpt: excerpt(upstreamBody),
+        geminiStatus: errorStatus(upstreamBody),
       });
       // Only successful syntheses should burn quota. Roll back the
       // reservation; clients can retry within the same day without

@@ -200,6 +200,7 @@ Western Arabic numerals (0-9) are used for TTS compatibility.
     <string name="today_confidence_high">اطمینان بالا — مدل‌های اصلی توافق دارند</string>
     <string name="today_confidence_medium">اطمینان متوسط</string>
     <string name="today_confidence_low">اطمینان پایین — پیش‌بینی‌ها با هم اختلاف دارند</string>
+    <string name="today_google_forecast_unavailable">پیش‌بینی Google در دسترس نیست</string>
 
     <!-- Today — loading / error states -->
     <string name="today_working">در حال کار — در حال دریافت ClothesCast شما…</string>

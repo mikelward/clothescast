@@ -204,6 +204,7 @@ surfaces fall back to default English (matching values-pl / values-uk).
     <string name="today_confidence_high">Încredere ridicată — modelele principale sunt de acord</string>
     <string name="today_confidence_medium">Încredere medie</string>
     <string name="today_confidence_low">Încredere scăzută — prognozele diferă</string>
+    <string name="today_google_forecast_unavailable">Prognoza Google nu este disponibilă</string>
 
     <!-- Low-confidence callout. -->
 

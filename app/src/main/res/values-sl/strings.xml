@@ -212,6 +212,7 @@ informal "ti"-form throughout, mirroring the Croatian / Serbian pass.
     <string name="today_confidence_high">Visoka zanesljivost — glavni modeli se strinjajo</string>
     <string name="today_confidence_medium">Srednja zanesljivost</string>
     <string name="today_confidence_low">Nizka zanesljivost — napovedi se razlikujejo</string>
+    <string name="today_google_forecast_unavailable">Googlova napoved ni na voljo</string>
 
     <!-- Low-confidence callout banner. -->
 

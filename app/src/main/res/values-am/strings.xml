@@ -120,6 +120,7 @@ The rest of the UI falls through to values/strings.xml (English).
     <string name="today_confidence_high">ከፍተኛ እምነት — ዋና ሞዴሎቹ ይስማማሉ</string>
     <string name="today_confidence_medium">መካከለኛ እምነት</string>
     <string name="today_confidence_low">ዝቅተኛ እምነት — ትንበያዎቹ ይለያያሉ</string>
+    <string name="today_google_forecast_unavailable">የGoogle ትንበያ አይገኝም</string>
 
     <!-- Today screen states -->
     <string name="today_working">እየሰራ ነው — ClothesCast እያምጣ ነው…</string>

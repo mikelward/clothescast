@@ -124,6 +124,7 @@
     <string name="today_confidence_high">Parashikuesit pajtohen</string>
     <string name="today_confidence_medium">Parashikuesit nuk pajtohen pak</string>
     <string name="today_confidence_low">Parashikuesit nuk pajtohen shumë</string>
+    <string name="today_google_forecast_unavailable">Parashikimi i Google nuk është i disponueshëm</string>
     <string name="today_confidence_tap_to_show">Prek për të parë parashikimin e çdo modeli</string>
     <string name="today_confidence_tap_to_hide">Prek për të fshehur parashikimet e modeleve</string>
     <string name="today_chart_model_legend_label">Modelet:</string>

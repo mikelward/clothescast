@@ -84,9 +84,10 @@ class OpenMeteoClient(
      * alongside the Open-Meteo models when the user has selected the Google
      * forecaster *and* has a Gemini key configured (the `:app` wiring checks both
      * and resolves the key; see [GoogleWeatherModelClient]). Takes the request's
-     * [Location] and returns the Google series, or null when Google shouldn't /
-     * couldn't contribute (not selected, no key, or the best-effort fetch
-     * failed). Defaults to null so tests and any caller without it behave exactly
+     * [Location] and returns the Google series, [ExtraModelForecast.Failed] when
+     * the best-effort fetch failed (carried out as
+     * [ForecastBundle.googleForecastFailed]), or null when Google wasn't asked
+     * (not selected, or no key or sign-in). Defaults to null so tests and any caller without it behave exactly
      * as before.
      *
      * The series carries the zone its local times are in ([ZonedHourlySeries]).
@@ -101,7 +102,7 @@ class OpenMeteoClient(
      * (via ConfidenceInfo.computeFrom / ModelDivergenceSummary), and votes in the
      * consensus blend.
      */
-    private val extraModelHourly: (suspend (Location) -> ZonedHourlySeries?)? = null,
+    private val extraModelHourly: (suspend (Location) -> ExtraModelForecast?)? = null,
 ) : WeatherRepository {
 
     // Constructed once per client. Exposing it on the public constructor would
@@ -128,7 +129,8 @@ class OpenMeteoClient(
         val response = primary.await()
         val bundle = OpenMeteoMapper.toBundle(response)
         val multi = multiModel.await()
-        val googleHours = googleModel?.await()?.let { google ->
+        val googleResult = googleModel?.await()
+        val googleHours = (googleResult as? ExtraModelForecast.Available)?.series?.let { google ->
             if (google.zoneId != null && google.zoneId != response.timezone) {
                 // The zones themselves stay out of the log: they name a region.
                 confidenceLogger.log(
@@ -239,6 +241,7 @@ class OpenMeteoClient(
                 ?: bundle.tomorrowHourly,
             confidence = multi?.confidence,
             perModelHourly = perModelWithBestMatch,
+            googleForecastFailed = googleResult is ExtraModelForecast.Failed,
         )
     }
 

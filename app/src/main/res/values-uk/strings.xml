@@ -425,6 +425,7 @@ only the displayed label localizes.
     <string name="today_confidence_high">Висока впевненість — основні моделі збігаються</string>
     <string name="today_confidence_medium">Середня впевненість</string>
     <string name="today_confidence_low">Низька впевненість — прогнози розходяться</string>
+    <string name="today_google_forecast_unavailable">Прогноз Google недоступний</string>
 
     <!-- Precipitation card. -->
     <string name="today_precipitation_title">Ймовірність дощу</string>

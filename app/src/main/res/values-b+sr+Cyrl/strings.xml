@@ -489,6 +489,7 @@ surfaces.
     <string name="today_confidence_high">Висока поузданост — главни модели се слажу</string>
     <string name="today_confidence_medium">Средња поузданост</string>
     <string name="today_confidence_low">Ниска поузданост — прогнозе се разликују</string>
+    <string name="today_google_forecast_unavailable">Google прогноза није доступна</string>
 
     <!-- Low-confidence callout banner. -->
 

@@ -209,6 +209,7 @@ they work correctly in both the single-band and range templates.
     <string name="today_confidence_high">ثقة عالية — تتفق النماذج الرئيسية</string>
     <string name="today_confidence_medium">ثقة متوسطة</string>
     <string name="today_confidence_low">ثقة منخفضة — تتباين التوقعات</string>
+    <string name="today_google_forecast_unavailable">توقعات Google غير متاحة</string>
 
     <!-- Today — loading / error states -->
     <string name="today_working">جارٍ العمل — يتم جلب ClothesCast…</string>

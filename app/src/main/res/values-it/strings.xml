@@ -352,6 +352,7 @@ zh-CN) is unchanged; only the displayed label localizes.
     <string name="today_confidence_high">Le previsioni concordano</string>
     <string name="today_confidence_medium">Le previsioni divergono un po\'</string>
     <string name="today_confidence_low">Le previsioni divergono molto</string>
+    <string name="today_google_forecast_unavailable">Previsione Google non disponibile</string>
 
     <string name="today_working">Sto recuperando il tuo ClothesCast…</string>
     <string name="today_failed_title">L\'ultimo tentativo non è riuscito</string>

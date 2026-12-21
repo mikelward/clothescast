@@ -99,6 +99,7 @@ the in-app clock is digit-driven and reads consistently across locales.
     <string name="today_confidence_high">Alta confiança — els models principals coincideixen</string>
     <string name="today_confidence_medium">Confiança mitjana</string>
     <string name="today_confidence_low">Baixa confiança — les previsions discrepan</string>
+    <string name="today_google_forecast_unavailable">La predicció de Google no està disponible</string>
 
 
     <string name="today_working">Treballant — obtenint el teu ClothesCast…</string>

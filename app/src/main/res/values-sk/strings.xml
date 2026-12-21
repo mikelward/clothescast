@@ -389,6 +389,7 @@ What is NOT overridden, by design:
     <string name="today_confidence_high">Vysoká istota — hlavné modely sa zhodujú</string>
     <string name="today_confidence_medium">Stredná istota</string>
     <string name="today_confidence_low">Nízka istota — predpovede sa rozchádzajú</string>
+    <string name="today_google_forecast_unavailable">Predpoveď Google nie je k dispozícii</string>
 
     <string name="today_working">Načítavam tvoj ClothesCast…</string>
     <string name="today_retrying">Posledný pokus zlyhal — skúšam znova…</string>

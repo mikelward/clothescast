@@ -501,6 +501,7 @@ default English (matching values-pl / values-uk).
     <string name="today_confidence_high">Visoka pouzdanost — glavni modeli se slažu</string>
     <string name="today_confidence_medium">Srednja pouzdanost</string>
     <string name="today_confidence_low">Niska pouzdanost — prognoze se razlikuju</string>
+    <string name="today_google_forecast_unavailable">Google prognoza nije dostupna</string>
 
     <!-- Low-confidence callout banner. -->
 

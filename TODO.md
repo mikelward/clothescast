@@ -99,12 +99,9 @@ voice and the Google Weather proxy.
       hourly forecast bills under.
       Google's hourly series is already capped at 7 days (about $0.06 per
       user a month); if it opens beyond family, 3 days would be about $0.03.
-- [ ] **Say when Google drops out of a fetch.** A Google request that fails
-      during a scheduled or manual refresh (proxy 429/5xx, network, an API
-      error) only logs; the Forecasters page's probe is the one place that
-      says why. `SPEC.md` asks the forecast to say so: carry the failure on
-      the forecast bundle and show it beside the confidence chip (copy needs
-      approval). Own-key failures behave the same today.
+- [x] **Say when Google drops out of a fetch.** "Google forecast unavailable"
+      takes the confidence chip's place when a failed Google request leaves too
+      few models to compare. With enough models left the chip shows as usual.
 - [ ] **Copy:** "sign in for the free voice" for signed-out users, and a
       message when sign-in or a claim can't be verified.
 - [x] **Quota key for signed-in callers:** a keyed hash of the Google account

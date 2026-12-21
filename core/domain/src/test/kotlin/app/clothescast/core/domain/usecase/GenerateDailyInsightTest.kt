@@ -759,6 +759,23 @@ class GenerateDailyInsightTest {
     }
 
     @Test
+    fun `a failed Google request is said only when there is no confidence to show`() = runTest {
+        val confident = ConfidenceInfo(
+            level = ForecastConfidence.HIGH,
+            tempSpreadC = 0.5,
+            precipSpreadPp = 5.0,
+            modelsConsulted = listOf("ecmwf_ifs025", "ukmo_seamless"),
+        )
+        suspend fun shows(bundle: ForecastBundle) =
+            GenerateDailyInsight(FakeWeatherRepository(bundle), clock = clock)(london, prefs, ForecastPeriod.TODAY)
+                .insight.showsGoogleUnavailable
+
+        shows(ForecastBundle(today, yesterday, googleForecastFailed = true)) shouldBe true
+        shows(ForecastBundle(today, yesterday, confidence = confident, googleForecastFailed = true)) shouldBe false
+        shows(ForecastBundle(today, yesterday)) shouldBe false
+    }
+
+    @Test
     fun `confidence is null when perModelHourly is present but the window slice is sparse`() = runTest {
         // perModelHourly carries only one consulted model (the other is
         // missing from the bundle) — the windowed compute returns null.

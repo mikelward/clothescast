@@ -188,6 +188,7 @@ The rest of the UI falls through to values/strings.xml (English).
     <string name="today_confidence_high">Imani ya juu — mifano mikubwa inakubaliana</string>
     <string name="today_confidence_medium">Imani ya kati</string>
     <string name="today_confidence_low">Imani ya chini — utabiri hutofautiana</string>
+    <string name="today_google_forecast_unavailable">Utabiri wa Google haupatikani</string>
 
     <!-- Today status / errors -->
     <string name="today_working">Inafanya kazi — inashuka ClothesCast yako…</string>

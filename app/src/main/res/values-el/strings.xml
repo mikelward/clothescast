@@ -402,6 +402,7 @@ zh-CN) is unchanged; only the displayed label localizes.
     <string name="today_confidence_high">Υψηλή αξιοπιστία — τα κύρια μοντέλα συμφωνούν</string>
     <string name="today_confidence_medium">Μέτρια αξιοπιστία</string>
     <string name="today_confidence_low">Χαμηλή αξιοπιστία — οι προβλέψεις διαφωνούν</string>
+    <string name="today_google_forecast_unavailable">Η πρόγνωση Google δεν είναι διαθέσιμη</string>
 
     <string name="today_working">Σε εξέλιξη — ανάκτηση του ClothesCast σου…</string>
     <string name="today_failed_title">Η τελευταία προσπάθεια απέτυχε</string>

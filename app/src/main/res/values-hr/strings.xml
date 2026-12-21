@@ -334,6 +334,7 @@ spousal register), matching the existing insight prose ("Ponesi …",
     <string name="today_confidence_high">Prognoze se slažu</string>
     <string name="today_confidence_medium">Prognoze se malo razlikuju</string>
     <string name="today_confidence_low">Prognoze se jako razlikuju</string>
+    <string name="today_google_forecast_unavailable">Googleova prognoza nije dostupna</string>
 
     <string name="today_working">Dohvaćam tvoj ClothesCast…</string>
     <string name="today_failed_title">Posljednji pokušaj nije uspio</string>

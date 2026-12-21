@@ -204,6 +204,7 @@ standard in Israeli digital communication.
     <string name="today_confidence_high">אמון גבוה — מודלים עיקריים מסכימים</string>
     <string name="today_confidence_medium">אמון בינוני</string>
     <string name="today_confidence_low">אמון נמוך — תחזיות אינן מסכימות</string>
+    <string name="today_google_forecast_unavailable">התחזית של Google אינה זמינה</string>
 
     <!-- Today — loading / error states -->
     <string name="today_working">עובד/ת — מוריד/ת את ClothesCast שלך…</string>

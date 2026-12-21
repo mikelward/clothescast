@@ -217,6 +217,7 @@ What is NOT overridden, by design:
     <string name="today_confidence_high">Висока достоверност — основните модели са съгласни</string>
     <string name="today_confidence_medium">Средна достоверност</string>
     <string name="today_confidence_low">Ниска достоверност — прогнозите се разминават</string>
+    <string name="today_google_forecast_unavailable">Прогнозата на Google не е налична</string>
 
     <!-- Low-confidence callout banner. -->
 

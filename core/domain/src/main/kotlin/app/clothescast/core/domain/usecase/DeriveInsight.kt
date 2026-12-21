@@ -203,6 +203,7 @@ class DeriveInsight(
             currentDay = bundle.today,
             upcomingDays = bundle.upcomingDays,
             weekPerModelHourly = bundle.perModelHourly,
+            googleForecastFailed = bundle.googleForecastFailed,
         )
         return DailyInsightResult(insight = insight)
     }

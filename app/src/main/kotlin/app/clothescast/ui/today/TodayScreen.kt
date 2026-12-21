@@ -1454,10 +1454,14 @@ private fun TodayPage(
         },
         // The forecast-confidence chip — now its own reorderable section,
         // decoupled from the insight card so the user can position it anywhere.
-        // Only shown when this period carries a confidence summary.
+        // Shown when this period carries a confidence summary; when it doesn't
+        // because Google's request failed, says that instead.
         confidenceSlot = {
             if (insight != null) {
-                insight.confidence?.let { confidence ->
+                val confidence = insight.confidence
+                if (confidence == null) {
+                    if (insight.showsGoogleUnavailable) GoogleForecastUnavailableCard()
+                } else {
                     // Two separate per-model-spread affordances:
                     //
                     //  - The confidence chip [ConfidenceChip] keeps its labelled
@@ -3049,6 +3053,24 @@ internal fun ConfidenceChip(
                 )
             }
         }
+    }
+}
+
+/** Takes the confidence chip's place when Google's failed request left too few models to compare. */
+@Composable
+internal fun GoogleForecastUnavailableCard(modifier: Modifier = Modifier) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
+    ) {
+        Text(
+            text = stringResource(R.string.today_google_forecast_unavailable),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.padding(16.dp),
+        )
     }
 }
 

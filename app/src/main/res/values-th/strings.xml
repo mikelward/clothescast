@@ -206,6 +206,7 @@ The rest of the UI falls through to values/strings.xml (English).
     <string name="today_confidence_high">ความเชื่อมั่นสูง — แบบจำลองหลักตรงกัน</string>
     <string name="today_confidence_medium">ความเชื่อมั่นปานกลาง</string>
     <string name="today_confidence_low">ความเชื่อมั่นต่ำ — พยากรณ์ไม่ตรงกัน</string>
+    <string name="today_google_forecast_unavailable">การพยากรณ์ของ Google ไม่พร้อมใช้งาน</string>
 
     <!-- Working / retrying / failed -->
     <string name="today_working">กำลังประมวลผล — กำลังดึง ClothesCast ของคุณ…</string>

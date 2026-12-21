@@ -2,7 +2,6 @@ package app.clothescast.widget
 
 import android.content.Context
 import android.os.Build
-import android.os.SystemClock
 import androidx.annotation.RequiresApi
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
@@ -47,7 +46,106 @@ internal data class WidgetPreviewFingerprint(
     val snapshotPeriod: ForecastPeriod?,
     val snapshotOvernight: Boolean?,
     val snapshotDate: LocalDate?,
+) {
+    /**
+     * Deterministic, JVM-restart-stable digest of every field in this
+     * fingerprint. Avoids `hashCode()` (since `Enum.hashCode()` is identity-
+     * based and changes across process restarts) and sorts map entries by key
+     * name so iteration order can't cause spurious republishes.
+     */
+    fun stableKey(): String {
+        fun <E : Enum<E>> Map<E, Long>.canonical(): String =
+            entries.sortedBy { it.key.name }.joinToString(",") { "${it.key.name}=${it.value}" }
+
+        val canonical = buildString {
+            append(inputs.region.name).append('|')
+            append(inputs.temperatureUnit.name).append('|')
+            append(inputs.windSpeedUnit.name).append('|')
+            append(inputs.timeFormat.name).append('|')
+            append(inputs.colorPalette.name).append('|')
+            append(inputs.themeMode.name).append('|')
+            append(inputs.clothesRules.toString()).append('|')
+            append(inputs.defaultTop.name).append('|')
+            append(inputs.defaultBottom.name).append('|')
+            append(inputs.outfitTopColors.canonical()).append('|')
+            append(inputs.outfitBottomColors.canonical()).append('|')
+            append(inputs.outfitHandsColors.canonical()).append('|')
+            append(inputs.outfitCarriedColors.canonical()).append('|')
+            append(inputs.outfitOuterColors.canonical()).append('|')
+            append(inputs.outfitHeadColors.canonical()).append('|')
+            append(snapshotGeneratedAt?.toEpochMilli()).append('|')
+            append(snapshotPeriod?.name).append('|')
+            append(snapshotOvernight).append('|')
+            append(snapshotDate)
+        }
+        val bytes = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(canonical.toByteArray(Charsets.UTF_8))
+        return bytes.joinToString("") { "%02x".format(java.util.Locale.ROOT, it) }
+    }
+}
+
+/** Persisted per-receiver publish/backoff state so process restarts keep dedup + backoff intact. */
+internal data class PersistedReceiverState(
+    val lastPublishedFingerprintKey: String? = null,
+    val lastPublishedAtMs: Long? = null,
+    val rateLimitedUntilMs: Long? = null,
 )
+
+/** Storage abstraction for [WidgetPreviewCoordinator]'s per-receiver state. */
+internal interface WidgetPreviewStateStore {
+    fun load(receiverKey: String): PersistedReceiverState?
+    fun save(receiverKey: String, state: PersistedReceiverState)
+}
+
+/** In-memory store used by unit tests that don't exercise SharedPreferences persistence. */
+internal class InMemoryWidgetPreviewStateStore : WidgetPreviewStateStore {
+    private val map = mutableMapOf<String, PersistedReceiverState>()
+    override fun load(receiverKey: String): PersistedReceiverState? = map[receiverKey]
+    override fun save(receiverKey: String, state: PersistedReceiverState) {
+        map[receiverKey] = state
+    }
+}
+
+/** SharedPreferences-backed store surviving process death and low-memory kills. */
+private class SharedPreferencesWidgetPreviewStateStore(context: Context) : WidgetPreviewStateStore {
+    private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    override fun load(receiverKey: String): PersistedReceiverState? {
+        val fp = prefs.getString("${receiverKey}_fp", null)
+        val hasLastAt = prefs.contains("${receiverKey}_at")
+        val hasBackoff = prefs.contains("${receiverKey}_backoff")
+        if (fp == null && !hasLastAt && !hasBackoff) return null
+        return PersistedReceiverState(
+            lastPublishedFingerprintKey = fp,
+            lastPublishedAtMs = if (hasLastAt) prefs.getLong("${receiverKey}_at", 0L) else null,
+            rateLimitedUntilMs = if (hasBackoff) prefs.getLong("${receiverKey}_backoff", 0L) else null,
+        )
+    }
+
+    override fun save(receiverKey: String, state: PersistedReceiverState) {
+        prefs.edit().apply {
+            if (state.lastPublishedFingerprintKey != null) {
+                putString("${receiverKey}_fp", state.lastPublishedFingerprintKey)
+            } else {
+                remove("${receiverKey}_fp")
+            }
+            if (state.lastPublishedAtMs != null) {
+                putLong("${receiverKey}_at", state.lastPublishedAtMs)
+            } else {
+                remove("${receiverKey}_at")
+            }
+            if (state.rateLimitedUntilMs != null) {
+                putLong("${receiverKey}_backoff", state.rateLimitedUntilMs)
+            } else {
+                remove("${receiverKey}_backoff")
+            }
+        }.apply()
+    }
+
+    companion object {
+        private const val PREFS_NAME = "widget_preview_publisher"
+    }
+}
 
 /** Outcome of one [WidgetPreviewCoordinator.publishIfNeeded] attempt. */
 internal enum class WidgetPreviewPublishOutcome {
@@ -78,17 +176,18 @@ internal enum class WidgetPreviewPublishOutcome {
  * coordinator:
  *  - No-ops on API < 35 (where static `android:previewImage` drawables apply).
  *  - Serializes calls behind a [Mutex].
- *  - Tracks each receiver's last published [WidgetPreviewFingerprint], publish
- *    timestamp, and rate-limit backoff independently so one failing or
+ *  - Tracks and persists each receiver's last published [WidgetPreviewFingerprint],
+ *    publish timestamp, and rate-limit backoff independently so one failing or
  *    rate-limited provider neither blocks other providers nor forces already-
- *    published providers to spend quota again on retry.
+ *    published providers to spend quota again on retry or process restart.
  */
 internal class WidgetPreviewCoordinator(
     private val sdkInt: Int = Build.VERSION.SDK_INT,
-    private val elapsedMs: () -> Long = SystemClock::elapsedRealtime,
+    private val elapsedMs: () -> Long = System::currentTimeMillis,
     private val minRefreshIntervalMs: Long = DEFAULT_MIN_REFRESH_INTERVAL_MS,
     private val rateLimitBackoffMs: Long = DEFAULT_RATE_LIMIT_BACKOFF_MS,
     private val perProviderTimeoutMs: Long = DEFAULT_PER_PROVIDER_TIMEOUT_MS,
+    private val stateStore: WidgetPreviewStateStore = InMemoryWidgetPreviewStateStore(),
     private val receivers: List<Pair<String, KClass<out GlanceAppWidgetReceiver>>> =
         CLOTHESCAST_WIDGET_KINDS.map { it.label to it.receiver.kotlin },
     private val logWarning: (Throwable?, String, Array<out Any?>) -> Unit = { throwable, msg, args ->
@@ -100,19 +199,14 @@ internal class WidgetPreviewCoordinator(
     },
     private val publish: suspend (KClass<out GlanceAppWidgetReceiver>) -> Int,
 ) {
-    private class ReceiverState(
-        var lastPublishedFingerprint: WidgetPreviewFingerprint? = null,
-        var lastPublishedAtMs: Long? = null,
-        var rateLimitedUntilMs: Long? = null,
-    )
-
     private val mutex = Mutex()
-    private val states = mutableMapOf<KClass<out GlanceAppWidgetReceiver>, ReceiverState>()
+    private val states = mutableMapOf<KClass<out GlanceAppWidgetReceiver>, PersistedReceiverState>()
 
     suspend fun publishIfNeeded(fingerprint: WidgetPreviewFingerprint): WidgetPreviewPublishOutcome {
         if (sdkInt < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
             return WidgetPreviewPublishOutcome.UNSUPPORTED_API
         }
+        val fingerprintKey = fingerprint.stableKey()
         return mutex.withLock {
             var anyPublished = false
             var anyRateLimited = false
@@ -120,17 +214,25 @@ internal class WidgetPreviewCoordinator(
             var anyBackedOff = false
 
             for ((label, receiver) in receivers) {
-                val state = states.getOrPut(receiver) { ReceiverState() }
+                val receiverKey = receiver.java.name
+                val state = states.getOrPut(receiver) {
+                    runCatching { stateStore.load(receiverKey) }
+                        .onFailure { logWarning(it, "Reading persisted preview state failed for %s.", arrayOf(label)) }
+                        .getOrNull()
+                        ?: PersistedReceiverState()
+                }
                 val now = elapsedMs()
                 val backoffUntil = state.rateLimitedUntilMs
-                if (backoffUntil != null && now < backoffUntil) {
+                // Guard against backwards wall-clock jumps: only honor backoff
+                // while it lies within (0, rateLimitBackoffMs] ahead of now.
+                if (backoffUntil != null && (backoffUntil - now) in 1L..rateLimitBackoffMs) {
                     anyBackedOff = true
                     continue
                 }
                 val lastAt = state.lastPublishedAtMs
-                if (state.lastPublishedFingerprint == fingerprint &&
+                if (state.lastPublishedFingerprintKey == fingerprintKey &&
                     lastAt != null &&
-                    (now - lastAt) < minRefreshIntervalMs
+                    (now - lastAt) in 0L until minRefreshIntervalMs
                 ) {
                     continue
                 }
@@ -155,20 +257,25 @@ internal class WidgetPreviewCoordinator(
                     continue
                 }
 
-                if (result == GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_RATE_LIMITED) {
+                val updated = if (result == GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_RATE_LIMITED) {
                     anyRateLimited = true
-                    state.rateLimitedUntilMs = elapsedMs() + rateLimitBackoffMs
                     logWarning(
                         null,
                         "%s widget preview publish rate-limited by platform; backing off.",
                         arrayOf(label),
                     )
+                    state.copy(rateLimitedUntilMs = elapsedMs() + rateLimitBackoffMs)
                 } else {
                     anyPublished = true
-                    state.lastPublishedFingerprint = fingerprint
-                    state.lastPublishedAtMs = elapsedMs()
-                    state.rateLimitedUntilMs = null
+                    PersistedReceiverState(
+                        lastPublishedFingerprintKey = fingerprintKey,
+                        lastPublishedAtMs = elapsedMs(),
+                        rateLimitedUntilMs = null,
+                    )
                 }
+                states[receiver] = updated
+                runCatching { stateStore.save(receiverKey, updated) }
+                    .onFailure { logWarning(it, "Saving preview state failed for %s.", arrayOf(label)) }
             }
 
             when {
@@ -198,9 +305,11 @@ private fun previewCoordinator(context: Context): WidgetPreviewCoordinator {
     val existing = sharedPreviewCoordinator
     if (existing != null) return existing
     return synchronized(previewCoordinatorLock) {
+        val appContext = context.applicationContext
         sharedPreviewCoordinator ?: WidgetPreviewCoordinator(
+            stateStore = SharedPreferencesWidgetPreviewStateStore(appContext),
             publish = { receiver ->
-                GlanceAppWidgetManager(context.applicationContext).setWidgetPreviews(receiver)
+                GlanceAppWidgetManager(appContext).setWidgetPreviews(receiver)
             },
         ).also { sharedPreviewCoordinator = it }
     }

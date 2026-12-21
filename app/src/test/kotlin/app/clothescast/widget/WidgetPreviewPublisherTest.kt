@@ -237,6 +237,57 @@ class WidgetPreviewPublisherTest {
     }
 
     @Test
+    fun persistedState_survivesCoordinatorRestart_forBothDedupAndBackoff() = runTest {
+        val store = InMemoryWidgetPreviewStateStore()
+        var nowMs = 10_000L
+        var calls = 0
+        val fp = fingerprint()
+
+        // First process: Outfit is rate-limited; the other 4 publish cleanly.
+        val firstProcess = WidgetPreviewCoordinator(
+            sdkInt = Build.VERSION_CODES.VANILLA_ICE_CREAM,
+            elapsedMs = { nowMs },
+            minRefreshIntervalMs = 60_000L,
+            rateLimitBackoffMs = 60_000L,
+            stateStore = store,
+            logWarning = { _, _, _ -> },
+            publish = { receiver ->
+                calls++
+                if (receiver == OutfitWidgetReceiver::class) {
+                    GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_RATE_LIMITED
+                } else {
+                    GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_SUCCESS
+                }
+            },
+        )
+        assertEquals(WidgetPreviewPublishOutcome.RATE_LIMITED, firstProcess.publishIfNeeded(fp))
+        assertEquals(5, calls)
+
+        // Second process (after lowMemory kill) 5s later with the same fingerprint:
+        // Outfit is still backed off, the other 4 are still within minRefreshIntervalMs -> 0 calls!
+        nowMs += 5_000L
+        val secondProcess = WidgetPreviewCoordinator(
+            sdkInt = Build.VERSION_CODES.VANILLA_ICE_CREAM,
+            elapsedMs = { nowMs },
+            minRefreshIntervalMs = 60_000L,
+            rateLimitBackoffMs = 60_000L,
+            stateStore = store,
+            logWarning = { _, _, _ -> },
+            publish = {
+                calls++
+                GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_SUCCESS
+            },
+        )
+        assertEquals(WidgetPreviewPublishOutcome.RATE_LIMITED_BACKOFF, secondProcess.publishIfNeeded(fp))
+        assertEquals(5, calls)
+
+        // After the 60s window expires, all 5 republish.
+        nowMs += 60_000L
+        assertEquals(WidgetPreviewPublishOutcome.PUBLISHED, secondProcess.publishIfNeeded(fp))
+        assertEquals(10, calls)
+    }
+
+    @Test
     fun samplePreviewInsight_providesCompleteDataAndHonorsUserDefaults() {
         val customPrefs = defaultPreviewPreferences().copy(
             clothesRules = emptyList(),

@@ -9,6 +9,7 @@ import app.clothescast.core.domain.model.Schedule
 import app.clothescast.core.domain.model.UserPreferences
 import app.clothescast.diag.DiagLog
 import app.clothescast.widget.hasPlacedClothesCastWidgets
+import com.mikelward.androidlog.safe
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalTime
@@ -177,7 +178,7 @@ class WidgetRefreshScheduler(
             // throwing AlarmManager leaves no record claiming an alarm exists.
             armRecord(context).edit().putLong(KEY_BOUNDARY_ARMED_AT, triggerAt.toEpochMilli()).apply()
         }
-        DiagLog.i(TAG, "Widget-refresh alarm armed for %s (%s)", triggerAt, kind)
+        DiagLog.i(TAG, "Widget-refresh alarm armed for %s (%s)", safe(triggerAt.toString()), kind)
     }
 
     /** Ends the chain: both slots, so no tick survives to re-arm the other. */

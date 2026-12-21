@@ -8,6 +8,7 @@ import app.clothescast.diag.DiagLog
 import androidx.core.content.getSystemService
 import app.clothescast.core.domain.model.ForecastPeriod
 import app.clothescast.core.domain.model.Schedule
+import com.mikelward.androidlog.safe
 import java.time.Clock
 import java.time.Instant
 
@@ -48,12 +49,12 @@ class DailyAlarmScheduler(
             // fall back to setAndAllowWhileIdle so the user still gets the notification,
             // just possibly drifted by a few minutes.
             alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt.toEpochMilli(), pendingIntent)
-            DiagLog.w(TAG, "Exact-alarm permission denied; using inexact alarm at %s for %s", triggerAt, period)
+            DiagLog.w(TAG, "Exact-alarm permission denied; using inexact alarm at %s for %s", safe(triggerAt.toString()), period)
             return
         }
 
         alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt.toEpochMilli(), pendingIntent)
-        DiagLog.i(TAG, "Insight alarm armed for %s (%s)", triggerAt, period)
+        DiagLog.i(TAG, "Insight alarm armed for %s (%s)", safe(triggerAt.toString()), period)
     }
 
     fun cancel(period: ForecastPeriod = ForecastPeriod.TODAY) {

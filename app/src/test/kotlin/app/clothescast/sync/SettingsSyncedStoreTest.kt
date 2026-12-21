@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import app.clothescast.data.SettingsRepository
 import io.kotest.matchers.shouldBe
 import java.io.File
 import java.nio.file.Path
@@ -137,5 +138,96 @@ class SettingsSyncedStoreTest {
         dataStore.data.first()[stringPreferencesKey("time_format")] shouldBe "H12"
         dataStore.data.first()[stringPreferencesKey("settings_sync_foreign_json")] shouldBe null
         store.entries() shouldBe before
+    }
+
+    @Test
+    fun `a peer's setting of another type is kept for it, never written, and the settings still read`() = runTest {
+        dataStore.edit { it[stringPreferencesKey("temperature_unit")] = "CELSIUS" }
+        // As a build where every synced setting had changed type would send them.
+        val wrong = SettingsSyncedStore.SYNCED_KEYS.associateWith { id ->
+            if (id == "temperature_unit") "b:true" else if (id == "omit_temperature_range") "s:yes" else "i:7"
+        }
+        store.apply(store.entries(), mapOf("settings" to wrong), mark = "m1") shouldBe true
+
+        SettingsRepository(dataStore).preferences.first()
+        val prefs = dataStore.data.first()
+        prefs[stringPreferencesKey("temperature_unit")] shouldBe "CELSIUS"
+        prefs.asMap().keys.map { it.name }.filter { it in SettingsSyncedStore.SYNCED_KEYS } shouldBe listOf("temperature_unit")
+        // Synced on as the merge has them, so the next sync neither removes them nor sends the
+        // readable local value over the peer's.
+        store.entries().getValue("settings") shouldBe wrong
+        store.adoptForeign()
+        SettingsRepository(dataStore).preferences.first()
+    }
+
+    @Test
+    fun `every synced setting arriving as the type it's stored as is written and reads back`() = runTest {
+        val samples = mapOf(
+            SettingsSyncedStore.Typed.Str::class to "s:x",
+            SettingsSyncedStore.Typed.Bool::class to "b:true",
+            SettingsSyncedStore.Typed.Float64::class to "d:2.5",
+            SettingsSyncedStore.Typed.StrSet::class to "ss:[\"x\"]",
+        )
+        val merged = SettingsSyncedStore.SYNCED_TYPES.mapValues { (_, type) -> samples.getValue(type) }
+        store.apply(store.entries(), mapOf("settings" to merged), mark = "m1") shouldBe true
+
+        SettingsRepository(dataStore).preferences.first()
+        store.entries() shouldBe mapOf("settings" to merged)
+        dataStore.data.first()[stringPreferencesKey("settings_sync_foreign_json")] shouldBe null
+    }
+
+    @Test
+    fun `a peer's mistyped setting isn't re-sent over at the next sync, and a later change here is`() = runTest {
+        dataStore.edit { it[stringPreferencesKey("temperature_unit")] = "CELSIUS" }
+        val peer = mapOf("settings" to mapOf("temperature_unit" to "b:true"))
+        store.apply(store.entries(), peer, mark = "m1") shouldBe true
+
+        // Second sync, nothing changed anywhere: this device has nothing new to record.
+        store.entries() shouldBe peer
+        store.apply(store.entries(), peer, mark = "m2") shouldBe true
+        store.entries() shouldBe peer
+        dataStore.data.first()[stringPreferencesKey("temperature_unit")] shouldBe "CELSIUS"
+
+        // The user changes the setting here: that is a change for sync to send.
+        dataStore.edit { it[stringPreferencesKey("temperature_unit")] = "FAHRENHEIT" }
+        val edited = mapOf("settings" to mapOf("temperature_unit" to "s:FAHRENHEIT"))
+        store.entries() shouldBe edited
+        store.apply(store.entries(), edited, mark = "m3") shouldBe true
+        store.entries() shouldBe edited
+        val prefs = dataStore.data.first()
+        prefs[stringPreferencesKey("settings_sync_foreign_json")] shouldBe null
+        prefs[stringPreferencesKey("settings_sync_shadowed_json")] shouldBe null
+        SettingsRepository(dataStore).preferences.first()
+    }
+
+    @Test
+    fun `a peer's mistyped setting with nothing stored here is kept, not removed`() = runTest {
+        val peer = mapOf("settings" to mapOf("time_format" to "i:24"))
+        store.apply(store.entries(), peer, mark = "m1") shouldBe true
+        store.entries() shouldBe peer
+        store.apply(store.entries(), peer, mark = "m2") shouldBe true
+        store.entries() shouldBe peer
+        dataStore.data.first()[stringPreferencesKey("time_format")] shouldBe null
+    }
+
+    @Test
+    fun `removing a setting here that a peer's mistyped value stands over is a change for sync`() = runTest {
+        dataStore.edit { it[stringPreferencesKey("temperature_unit")] = "CELSIUS" }
+        val peer = mapOf("settings" to mapOf("temperature_unit" to "b:true"))
+        store.apply(store.entries(), peer, mark = "m1") shouldBe true
+        store.apply(store.entries(), peer, mark = "m2") shouldBe true
+        store.entries() shouldBe peer
+
+        // Back to Auto: the key goes, and sync sees the removal.
+        dataStore.edit { it.remove(stringPreferencesKey("temperature_unit")) }
+        val removed = mapOf("settings" to emptyMap<String, String>())
+        store.entries() shouldBe removed
+        store.apply(store.entries(), removed, mark = "m3") shouldBe true
+        store.entries() shouldBe removed
+        store.apply(store.entries(), removed, mark = "m4") shouldBe true
+        store.entries() shouldBe removed
+        val prefs = dataStore.data.first()
+        prefs[stringPreferencesKey("settings_sync_foreign_json")] shouldBe null
+        prefs[stringPreferencesKey("settings_sync_shadowed_json")] shouldBe null
     }
 }

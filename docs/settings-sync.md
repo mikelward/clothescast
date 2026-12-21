@@ -39,6 +39,11 @@ rules should sync"). The design is stopdash's (`mikelward/stopdash`
   came, in `settings_sync_foreign_json`: synced on, never applied, so it isn't
   taken for removed. Once an update knows it, it becomes a setting at the
   next sync.
+- A known setting sent as a type this build doesn't store it as (another
+  build changed its type) is kept the same way and never written, so the
+  settings stay readable. Sync keeps sending the peer's value until the
+  user changes that setting on this device; the local value stays in use
+  here meanwhile.
 - The write to the settings DataStore is a compare-and-set against what the
   sync read: a change the user made meanwhile is kept, and the next sync sends
   it. A sync mark written with each sync tells the sync's own writes from the

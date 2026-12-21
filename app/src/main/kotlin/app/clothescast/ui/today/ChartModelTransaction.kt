@@ -2,10 +2,21 @@ package app.clothescast.ui.today
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalInspectionMode
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModelProducer
 import kotlinx.coroutines.runBlocking
+
+/**
+ * Optional callback invoked once [ChartModelTransaction] finishes
+ * `producer.runTransaction(block)`. Off-screen widget rendering provides this
+ * so its frame settler won't accept the pre-plot card chrome as a settled
+ * chart while Vico is still building the model on `Dispatchers.Default`.
+ */
+internal val LocalChartModelReady: ProvidableCompositionLocal<(() -> Unit)?> =
+    staticCompositionLocalOf { null }
 
 /**
  * Feeds [producer] a fresh model from [block] whenever [keys] change. Call it
@@ -33,12 +44,17 @@ internal fun ChartModelTransaction(
     vararg keys: Any?,
     block: CartesianChartModelProducer.Transaction.() -> Unit,
 ) {
+    val onReady = LocalChartModelReady.current
     if (LocalInspectionMode.current) {
         remember(producer, *keys) {
             runBlocking { producer.runTransaction(block) }
+            onReady?.invoke()
             producer
         }
     } else {
-        LaunchedEffect(producer, *keys) { producer.runTransaction(block) }
+        LaunchedEffect(producer, *keys) {
+            producer.runTransaction(block)
+            onReady?.invoke()
+        }
     }
 }

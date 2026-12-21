@@ -11,6 +11,7 @@ import android.media.Image
 import android.media.ImageReader
 import android.view.ViewGroup
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
@@ -26,6 +27,8 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import app.clothescast.diag.DiagLog
+import app.clothescast.ui.today.LocalChartModelReady
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -38,8 +41,12 @@ private const val TAG = "WidgetRender"
 private const val RENDER_BUDGET_MS = 2500L
 private const val FRAME_INTERVAL_MS = 50L
 
-// Accept the picture once it holds steady for this many consecutive samples.
+// Accept the picture once it holds steady for this many consecutive identical
+// frames, OR once a non-blank frame has been followed by this many idle polls
+// with no new frames (Compose stops drawing once a static chart is painted, so
+// without an idle-settle rule a 1-frame render burns the full RENDER_BUDGET_MS).
 private const val STABLE_SAMPLES = 2
+private const val IDLE_POLLS_AFTER_FRAME = 5
 
 /**
  * Rasterises a Compose [content] to a [Bitmap] from a non-Activity context (the
@@ -112,40 +119,40 @@ internal suspend fun renderComposableToBitmap(
                 setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
             }
         }
+        val modelReady = AtomicBoolean(false)
         val composeView = ComposeView(presentation.context).apply {
             setViewTreeLifecycleOwner(owner)
             setViewTreeSavedStateRegistryOwner(owner)
             setViewTreeViewModelStoreOwner(owner)
-            setContent(content)
+            setContent {
+                CompositionLocalProvider(LocalChartModelReady provides { modelReady.set(true) }) {
+                    content()
+                }
+            }
         }
         presentation.setContentView(composeView, ViewGroup.LayoutParams(widthPx, heightPx))
         presentation.show()
 
         var result: Bitmap? = null
-        var lastHash = 0
-        var stable = 0
+        val settler = FrameSettler()
         var frames = 0
         val deadline = System.currentTimeMillis() + RENDER_BUDGET_MS
         while (System.currentTimeMillis() < deadline) {
             delay(FRAME_INTERVAL_MS)
-            val image = imageReader.acquireLatestImage() ?: continue
+            val ready = modelReady.get()
+            val image = imageReader.acquireLatestImage()
+            if (image == null) {
+                if (settler.onNoNewFrame(isReady = ready)) break
+                continue
+            }
             frames++
             val frame = runCatching { image.toBitmap(widthPx, heightPx) }
                 .onFailure { DiagLog.w(TAG, it, "Failed to copy ImageReader frame") }
                 .getOrNull()
             image.close()
             if (frame == null) continue
-            val hash = frame.coarseHash()
-            if (hash == lastHash && hash != 0) {
-                if (++stable >= STABLE_SAMPLES) {
-                    result = frame
-                    break
-                }
-            } else {
-                stable = 0
-                lastHash = hash
-            }
             result = frame
+            if (settler.onFrame(hash = frame.coarseHash(), isBlank = frame.isBlank(), isReady = ready)) break
         }
         when {
             result == null -> DiagLog.w(TAG, "No frame produced in %sms (%s seen)", RENDER_BUDGET_MS, frames)
@@ -238,5 +245,42 @@ private class HeadlessOwner : SavedStateRegistryOwner, ViewModelStoreOwner {
     fun destroy() {
         lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
         viewModelStore.clear()
+    }
+}
+
+/**
+ * Decides when the off-screen ImageReader polling loop has a settled chart:
+ * either [requiredStableSamples] consecutive identical non-blank frames, or
+ * [requiredIdlePolls] consecutive empty polls after a non-blank frame (the
+ * common case when Compose paints a static chart in 1 frame and stops drawing).
+ */
+internal class FrameSettler(
+    private val requiredStableSamples: Int = STABLE_SAMPLES,
+    private val requiredIdlePolls: Int = IDLE_POLLS_AFTER_FRAME,
+) {
+    private var lastHash = 0
+    private var stable = 0
+    private var hasReadyNonBlankFrame = false
+    private var idlePolls = 0
+
+    fun onFrame(hash: Int, isBlank: Boolean, isReady: Boolean = true): Boolean {
+        idlePolls = 0
+        if (isBlank || !isReady) {
+            stable = 0
+            lastHash = 0
+            return false
+        }
+        hasReadyNonBlankFrame = true
+        if (hash == lastHash && hash != 0) {
+            return ++stable >= requiredStableSamples
+        }
+        stable = 0
+        lastHash = hash
+        return false
+    }
+
+    fun onNoNewFrame(isReady: Boolean = true): Boolean {
+        if (!isReady || !hasReadyNonBlankFrame) return false
+        return ++idlePolls >= requiredIdlePolls
     }
 }

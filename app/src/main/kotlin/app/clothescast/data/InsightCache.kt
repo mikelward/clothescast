@@ -24,6 +24,7 @@ import app.clothescast.core.domain.model.WeatherCondition
 import app.clothescast.core.domain.repository.ForecastBundle
 import app.clothescast.core.domain.usecase.DailyInsightResult
 import app.clothescast.core.domain.usecase.DeriveInsight
+import app.clothescast.core.domain.usecase.resolveNextPeriod
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -138,7 +139,13 @@ class InsightCache(
     ): Flow<DailyInsightResult?> {
         val snapshotFlow = when (slot) {
             Slot.THIS_PERIOD -> thisPeriod
-            Slot.NEXT_PERIOD -> nextPeriod
+            // Validate NEXT_PERIOD against THIS_PERIOD so a stale cached
+            // sibling (e.g. from an earlier day when a refresh updated
+            // THIS_PERIOD without reaching generatePairedInsight) falls back
+            // to thisPeriod.followingPeriod() instead of surfacing stale data.
+            Slot.NEXT_PERIOD -> combine(thisPeriod, nextPeriod) { primary, cachedNext ->
+                primary?.resolveNextPeriod(cachedNext)
+            }
         }
         return combine(snapshotFlow, prefsFlow) { snapshot, prefs ->
             // Re-check the calendar gate on every recombine, not just when the

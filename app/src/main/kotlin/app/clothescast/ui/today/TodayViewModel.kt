@@ -32,6 +32,7 @@ import app.clothescast.core.domain.usecase.HolidayResolver
 import app.clothescast.core.domain.usecase.RelevantAlert
 import app.clothescast.core.domain.usecase.ThemeForToday
 import app.clothescast.core.domain.usecase.followingPeriod
+import app.clothescast.core.domain.usecase.resolveNextPeriod
 import app.clothescast.core.domain.util.coRunCatching
 import app.clothescast.tts.toJavaLocale
 import java.util.Locale
@@ -717,7 +718,12 @@ class TodayViewModel(
         // the dropdown closes — no waiting for the next worker run, no
         // preservation / re-gating logic on the cache side.
         val thisPeriodInsight = thisPeriodSnapshot?.let { deriveInsight(it, prefs).insight }
-        val nextPeriodInsight = nextPeriodSnapshot?.let { deriveInsight(it, prefs).insight }
+        // Validate NEXT_PERIOD against THIS_PERIOD and fall back to
+        // followingPeriod() when the cached sibling is missing or stale (e.g.
+        // from an earlier day or different city), so page 1 never renders an
+        // outdated period under the current Tomorrow/Tonight title.
+        val nextPeriodInsight = thisPeriodSnapshot?.resolveNextPeriod(nextPeriodSnapshot)
+            ?.let { deriveInsight(it, prefs).insight }
         val thirdPeriodInsight = thisPeriodSnapshot?.followingPeriod()?.followingPeriod()
             ?.let { deriveInsight(it, prefs).insight }
         // Resolve "is today a holiday the user wants themed?" — `today`

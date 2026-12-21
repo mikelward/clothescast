@@ -20,6 +20,7 @@ import app.clothescast.core.domain.model.UserPreferences
 import app.clothescast.core.domain.model.WeatherCondition
 import app.clothescast.core.domain.model.representativeWindowCondition
 import app.clothescast.core.domain.repository.ForecastBundle
+import app.clothescast.core.domain.util.isWithin
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -581,6 +582,53 @@ fun ForecastSnapshot.followingPeriod(): ForecastSnapshot? = when {
         copy(bundle = it, period = ForecastPeriod.TODAY, historicYesterday = null)
     }
 }
+
+/**
+ * Default "same place" tolerance when checking whether a cached `NEXT_PERIOD`
+ * snapshot matches `THIS_PERIOD`'s location. Matches the 25 km label-reuse
+ * radius used by `FetchAndNotifyWorker` so minor GPS drift between runs does
+ * not reject a valid sibling while a city change does.
+ */
+const val PAIRED_LOCATION_TOLERANCE_METERS: Double = 25_000.0
+
+/**
+ * Whether [this] is the paired next 12-hour window immediately following
+ * [primary]: non-overnight, opposite [period], on the expected date
+ * (`primary`'s date for morning or post-midnight overnight; `primary`'s next
+ * day for evening), and — when both carry a location — within
+ * [locationToleranceMeters] of [primary]'s location.
+ */
+fun ForecastSnapshot.isPairedNextFor(
+    primary: ForecastSnapshot,
+    locationToleranceMeters: Double = PAIRED_LOCATION_TOLERANCE_METERS,
+): Boolean {
+    if (overnight) return false
+    if (period != primary.period.opposite()) return false
+    val expectedDate = primary.bundle.today.date.plusDays(
+        if (primary.period == ForecastPeriod.TONIGHT && !primary.overnight) 1L else 0L,
+    )
+    if (bundle.today.date != expectedDate) return false
+    val primaryLoc = primary.location
+    val nextLoc = location
+    if (primaryLoc != null && nextLoc != null && !nextLoc.isWithin(locationToleranceMeters, of = primaryLoc)) {
+        return false
+    }
+    return true
+}
+
+/**
+ * Resolves the snapshot for the 12-hour window after [this]: prefers
+ * [cachedNext] when it is a valid paired sibling ([isPairedNextFor]) — which
+ * carries freshly queried next-day calendar events and historic-yesterday
+ * data — and otherwise slices [followingPeriod] directly from [this]'s own
+ * bundle so a stale or mismatched `NEXT_PERIOD` cache entry can never render
+ * under the current Tomorrow/Tonight title.
+ */
+fun ForecastSnapshot.resolveNextPeriod(
+    cachedNext: ForecastSnapshot?,
+    locationToleranceMeters: Double = PAIRED_LOCATION_TOLERANCE_METERS,
+): ForecastSnapshot? =
+    cachedNext?.takeIf { it.isPairedNextFor(this, locationToleranceMeters) } ?: followingPeriod()
 
 /**
  * Restricts each model's series to the hours in [window], keeping whatever

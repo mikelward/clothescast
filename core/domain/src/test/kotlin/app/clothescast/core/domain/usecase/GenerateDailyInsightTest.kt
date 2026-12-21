@@ -2098,6 +2098,58 @@ class GenerateDailyInsightTest {
     }
 
     @Test
+    fun `resolveNextPeriod rejects stale or mismatched cached next and falls back to followingPeriod`() = runTest {
+        val monday = LocalDate.of(2026, 12, 21)
+        val tuesday = monday.plusDays(1)
+        val saturday = monday.minusDays(2)
+        val tuesdayForecast = dayWith(tuesday, dayC = 9.0, nightC = 2.0)
+        val mondayBundle = ForecastBundle(
+            dayWith(monday, dayC = 6.0, nightC = 1.0),
+            yesterday,
+            tomorrowHourly = tuesdayForecast.hourly,
+            tomorrow = tuesdayForecast,
+            upcomingDays = listOf(tuesdayForecast),
+        )
+        val saturdayBundle = ForecastBundle(
+            dayWith(saturday, dayC = 8.0, nightC = 5.0),
+            yesterday,
+            tomorrowHourly = dayWith(saturday.plusDays(1), dayC = 7.0, nightC = 4.0).hourly,
+        )
+        val mondaySubject = GenerateDailyInsight(FakeWeatherRepository(mondayBundle), clock = clock)
+        val saturdaySubject = GenerateDailyInsight(FakeWeatherRepository(saturdayBundle), clock = clock)
+
+        val mondayTonight = mondaySubject.snapshot(london, prefs, ForecastPeriod.TONIGHT)
+        // Reproduces the reported bug: NEXT_PERIOD stuck on Saturday night while THIS_PERIOD is Monday night.
+        val staleSaturdayTonight = saturdaySubject.snapshot(london, prefs, ForecastPeriod.TONIGHT)
+
+        staleSaturdayTonight.isPairedNextFor(mondayTonight) shouldBe false
+        val resolved = mondayTonight.resolveNextPeriod(staleSaturdayTonight)!!
+        val derived = DeriveInsight()(resolved, prefs).insight
+        derived.forDate shouldBe tuesday
+        derived.period shouldBe ForecastPeriod.TODAY
+        // Daytime hours from dayWith() (09:00, 15:00), not stale Saturday night (21:00, 03:00).
+        derived.hourly.map { it.time.hour } shouldBe listOf(9, 15)
+
+        // A valid paired sibling (Tuesday TODAY at the same location) is preferred over followingPeriod().
+        val pairedTuesday = mondaySubject.snapshot(london, prefs, ForecastPeriod.TODAY, dayOffset = 1)
+        pairedTuesday.isPairedNextFor(mondayTonight) shouldBe true
+        mondayTonight.resolveNextPeriod(pairedTuesday) shouldBe pairedTuesday
+
+        // Same date + period at a different city is rejected and falls back to followingPeriod().
+        val paris = Location(latitude = 48.8566, longitude = 2.3522, displayName = "Paris")
+        val pairedWrongCity = pairedTuesday.copy(location = paris)
+        pairedWrongCity.isPairedNextFor(mondayTonight) shouldBe false
+        mondayTonight.resolveNextPeriod(pairedWrongCity)!!.location shouldBe london
+
+        // Post-midnight overnight pairs with *today's* daytime (same date), not tomorrow's.
+        val mondayOvernight = mondaySubject.snapshot(london, prefs, ForecastPeriod.TONIGHT, overnight = true)
+        val mondayDaytime = mondaySubject.snapshot(london, prefs, ForecastPeriod.TODAY)
+        mondayDaytime.isPairedNextFor(mondayOvernight) shouldBe true
+        pairedTuesday.isPairedNextFor(mondayOvernight) shouldBe false
+        mondayOvernight.resolveNextPeriod(pairedTuesday)!!.bundle.today.date shouldBe monday
+    }
+
+    @Test
     fun `a same-day night window needs no next day`() = runTest {
         val d0 = LocalDate.of(2026, 4, 25)
         // Tomorrow is the last day: with a 00:30 tonight time its night is

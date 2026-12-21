@@ -19,6 +19,7 @@ import {
 import {
   callerFromToken,
   DEFAULT_DAILY_LIMIT,
+  isInstallationId,
   limitForPurpose,
   quotaBucketKey,
   TtsLimit,
@@ -96,6 +97,7 @@ export const tts = onRequest(
     // anonymous-account farming to rotate the uid.
     let quotaKey: string;
     let signedIn = false;
+    let verifiedIdentity = true;
     let limit: TtsLimit = DEFAULT_DAILY_LIMIT;
     const authHeader = headerValue(req.header("Authorization"));
     const idToken = authHeader?.startsWith("Bearer ")
@@ -122,11 +124,12 @@ export const tts = onRequest(
       limit = caller.ttsLimit;
     } else {
       const installId = headerValue(req.header("X-Install-Id"));
-      if (!installId || !/^[A-Za-z0-9_-]{1,128}$/.test(installId)) {
+      if (!isInstallationId(installId)) {
         res.status(401).json({ error: "missing_identity" });
         return;
       }
       quotaKey = installId;
+      verifiedIdentity = false;
     }
 
     const body = req.body;
@@ -149,8 +152,8 @@ export const tts = onRequest(
 
     // Reserve a quota slot transactionally before calling Gemini. A failed
     // upstream call rolls the slot back below so a Gemini hiccup doesn't
-    // burn a user's daily allowance. Firestore outages fail open
-    // (`reservation.reserved === false` with a logged warning) — better to
+    // burn a user's daily allowance. Firestore outages fail open for a
+    // verified Firebase identity (`reservation.reserved === false` with a logged warning) — better to
     // serve audio than to block on our own bookkeeping when the upstream
     // path is the expensive bit. An unlimited account skips the count
     // entirely; the project-level quota and billing alert bound it instead.
@@ -162,6 +165,15 @@ export const tts = onRequest(
         ? { reserved: false, remaining: null }
         : await reserveDailySlot(quotaKey, today, nextUtcMidnight(now), limit, signedIn);
     } catch (err) {
+      // A legacy install-ID caller has no verified identity, so its quota
+      // must be counted before the developer's key is spent: fail closed.
+      if (!verifiedIdentity) {
+        logger.warn("Quota reservation failed for a legacy install ID; refusing", {
+          code: errorCode(err),
+        });
+        res.status(503).json({ error: "quota_unavailable" });
+        return;
+      }
       logger.warn("Quota reservation failed; failing open", {
         code: errorCode(err),
       });

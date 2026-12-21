@@ -293,17 +293,22 @@ fun DailyForecast.withAggregatesFrom(blendedHourly: List<HourlyForecast>): Daily
         // mean; previously this stayed best_match's total while the hourly
         // series blended, and the two could tell different stories).
         precipitationMmTotal = blendedHourly.sumOf { it.precipitationMm },
-        // Take the condition from the peak-precip hour of the blended series
-        // (mirroring DailyForecast.slicedForToday), so a day the consensus
-        // turns wet carries a precipitating daily condition. Without this the
-        // daily code stays best_match's clear/cloudy while the blended precip
-        // max climbs, and DeriveWeekAheadInsight.rainHeadline — which keys its
-        // precip *type* off the daily condition — would announce a consensus
-        // snow / thunderstorm / drizzle day as plain rain. UNKNOWN doesn't
-        // override a real best_match code.
-        condition = blendedHourly.maxByOrNull { it.precipitationProbabilityPct }
-            ?.condition
-            ?.takeIf { it != WeatherCondition.UNKNOWN }
-            ?: condition,
+        // Same pick as the day view ([representativeWindowCondition]) when any
+        // hour that could be wet carries a precipitating code, so a day the
+        // consensus turns snowy reads as snow in DeriveWeekAheadInsight's
+        // headline too, even when an overcast hour has the single highest
+        // chance. With only dry codes, the peak-precip hour's sky; UNKNOWN
+        // doesn't override a real best_match code.
+        condition = if (blendedHourly.any { it.namesPrecipitation() }) {
+            representativeWindowCondition(blendedHourly, condition)
+        } else {
+            blendedHourly.maxByOrNull { it.precipitationProbabilityPct }
+                ?.condition
+                ?.takeIf { it != WeatherCondition.UNKNOWN }
+                ?: condition
+        },
     )
 }
+
+private fun HourlyForecast.namesPrecipitation(): Boolean =
+    condition.isPrecipitation() && precipitationProbabilityPct >= PrecipProbability.POSSIBLE_THRESHOLD

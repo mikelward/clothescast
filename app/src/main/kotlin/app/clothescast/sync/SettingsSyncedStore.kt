@@ -12,6 +12,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import app.clothescast.core.data.sync.SyncedStore
 import app.clothescast.diag.DiagLog
+import com.mikelward.androidlog.safe
+import kotlin.reflect.KClass
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -55,9 +57,21 @@ internal class SettingsSyncedStore(private val dataStore: DataStore<Preferences>
             for ((id, value) in target) {
                 if (id in SYNCED_KEYS && (current[id] != value || id !in present)) put(prefs, id, value)
             }
-            // A newer build's settings: kept as they came, never applied here, so this device neither
-            // loses nor removes them (docs/settings-sync.md *Merge*).
-            setForeign(prefs, target.filterKeys { it !in SYNCED_KEYS })
+            // A newer build's settings, and a known setting sent as a type this build doesn't store it as:
+            // kept as they came, never applied here, so this device neither loses nor removes them
+            // (docs/settings-sync.md *Merge*).
+            val foreign = target.filter { (id, value) -> id !in SYNCED_KEYS || !fitsType(id, value) }
+            setForeign(prefs, foreign)
+            // For a mistyped one, the readable local value it stands over, so sync keeps sending the
+            // peer's value until the user changes this setting here ([entriesOf]).
+            val local = localEntriesOf(prefs.asMap())
+            val oldShadowed = shadowedOf(prefs.asMap())
+            setShadowed(
+                prefs,
+                foreign.keys.filter { it in SYNCED_KEYS }.associateWith { id ->
+                    oldShadowed[id]?.takeIf { current[id] == foreign[id] } ?: local[id].orEmpty()
+                },
+            )
             prefs[MARK] = mark
             applied = true
         }
@@ -74,11 +88,12 @@ internal class SettingsSyncedStore(private val dataStore: DataStore<Preferences>
     suspend fun adoptForeign() {
         dataStore.edit { prefs ->
             val foreign = foreignOf(prefs.asMap())
-            val known = foreign.filterKeys { it in SYNCED_KEYS }
+            val known = foreign.filter { (id, value) -> id in SYNCED_KEYS && fitsType(id, value) }
             if (known.isEmpty()) return@edit
             val present = prefs.asMap().keys.mapTo(HashSet()) { it.name }
             for ((id, value) in known) if (id !in present) put(prefs, id, value)
             setForeign(prefs, foreign - known.keys)
+            setShadowed(prefs, shadowedOf(prefs.asMap()) - known.keys)
             DiagLog.i(TAG, "Took in %s setting(s) synced by a newer build", known.size)
         }
     }
@@ -88,7 +103,13 @@ internal class SettingsSyncedStore(private val dataStore: DataStore<Preferences>
     override fun same(kind: String, a: String, b: String): Boolean = a == b
 
     private fun put(prefs: androidx.datastore.preferences.core.MutablePreferences, id: String, value: String) {
-        when (val typed = decode(value)) {
+        val typed = decode(value)
+        if (typed != null && SYNCED_TYPES[id] != typed::class) {
+            // Stored under this build's key type, it would make the settings unreadable.
+            DiagLog.d(TAG, "Synced setting %s has a type this build doesn't store; not applied", safe(id))
+            return
+        }
+        when (typed) {
             is Typed.Str -> prefs[stringPreferencesKey(id)] = typed.value
             is Typed.Bool -> prefs[booleanPreferencesKey(id)] = typed.value
             is Typed.Int32 -> prefs[intPreferencesKey(id)] = typed.value
@@ -144,32 +165,85 @@ internal class SettingsSyncedStore(private val dataStore: DataStore<Preferences>
         }
 
         /**
+         * For each known setting a peer sent as another type (held in [FOREIGN]), the encoded local value
+         * it was kept over ("" when there was none). While the local value is still that, sync sees the
+         * peer's value; once the user changes it, sync sees the change.
+         */
+        private val SHADOWED = stringPreferencesKey("settings_sync_shadowed_json")
+
+        private fun shadowedOf(prefs: Map<Preferences.Key<*>, Any>): Map<String, String> {
+            val text = prefs[SHADOWED] as? String ?: return emptyMap()
+            return try {
+                Json.decodeFromString(foreignSerializer, text)
+            } catch (e: SerializationException) {
+                // Only this class writes it; without it the local value shows, as before the peer's arrived.
+                DiagLog.w(TAG, "Shadowed synced settings unreadable (%s)", e.javaClass.simpleName)
+                emptyMap()
+            } catch (e: IllegalArgumentException) {
+                DiagLog.w(TAG, "Shadowed synced settings unreadable (%s)", e.javaClass.simpleName)
+                emptyMap()
+            }
+        }
+
+        private fun setShadowed(prefs: androidx.datastore.preferences.core.MutablePreferences, shadowed: Map<String, String>) {
+            if (shadowed.isEmpty()) prefs.remove(SHADOWED) else prefs[SHADOWED] = Json.encodeToString(foreignSerializer, shadowed.toSortedMap())
+        }
+
+        /**
          * The settings that follow the user to each signed-in device (maintainer, 2026-12-18: units,
          * formats and clothes rules sync; the schedule stays per device). Anything not listed stays.
          */
-        val SYNCED_KEYS: Set<String> = setOf(
+        val SYNCED_KEYS: Set<String> get() = SYNCED_TYPES.keys
+
+        /**
+         * Each synced setting with the type SettingsRepository stores it as. A peer's value of another
+         * type (a build where the setting changed type) is kept for that build, never written here,
+         * where it would make the settings unreadable.
+         */
+        internal val SYNCED_TYPES: Map<String, KClass<out Typed>> = buildMap {
+            fun put(type: KClass<out Typed>, vararg ids: String) = ids.forEach { put(it, type) }
             // Units, language and look.
-            "region", "temperature_unit", "wind_speed_unit", "distance_unit", "time_format",
-            "theme_mode", "color_palette", "home_section_order_json",
+            put(
+                Typed.Str::class,
+                "region", "temperature_unit", "wind_speed_unit", "distance_unit", "time_format",
+                "theme_mode", "color_palette", "home_section_order_json",
+            )
             // Clothes.
-            "clothes_rules_json", "default_top", "default_bottom", "rain_accessory",
-            "outfit_top_colors_json", "outfit_bottom_colors_json", "outfit_hands_colors_json",
-            "outfit_carried_colors_json", "outfit_outer_colors_json", "outfit_head_colors_json",
+            put(
+                Typed.Str::class,
+                "clothes_rules_json", "default_top", "default_bottom", "rain_accessory",
+                "outfit_top_colors_json", "outfit_bottom_colors_json", "outfit_hands_colors_json",
+                "outfit_carried_colors_json", "outfit_outer_colors_json", "outfit_head_colors_json",
+            )
             // What the forecast says (Format).
-            "clothes_mention_mode", "omit_temperature_range", "insight_range_format",
-            "insight_clothes_format", "insight_bottoms_format", "insight_accessories_format",
-            "insight_precip_time_format", "insight_period_preamble", "insight_wear_preamble",
-            "insight_delta_threshold_c", "insight_delta_format",
+            put(
+                Typed.Str::class,
+                "clothes_mention_mode", "insight_range_format",
+                "insight_clothes_format", "insight_bottoms_format", "insight_accessories_format",
+                "insight_precip_time_format", "insight_period_preamble", "insight_wear_preamble",
+                "insight_delta_format",
+            )
+            put(Typed.Bool::class, "omit_temperature_range")
+            put(Typed.Float64::class, "insight_delta_threshold_c")
             // Voice style (the engine and device voice belong to the device).
-            "gemini_voice", "tts_style", "voice_locale",
+            put(Typed.Str::class, "gemini_voice", "tts_style", "voice_locale")
             // Forecasters and alerts.
-            "forecast_models", "google_forecast", "forecaster_color_slots_json",
-            "weather_alerts", "weather_alerts_notify_level",
+            put(Typed.StrSet::class, "forecast_models")
+            put(Typed.Bool::class, "google_forecast", "weather_alerts")
+            put(Typed.Str::class, "forecaster_color_slots_json", "weather_alerts_notify_level")
             // Holidays (public holidays only, never the calendar).
-            "holiday_overrides", "holiday_country_home", "holiday_country_current",
-            "holiday_country_global", "holiday_country_funny", "holiday_country_christian",
-            "holiday_country_orthodox", "holiday_country_all", "holiday_country_overrides",
-        )
+            put(Typed.StrSet::class, "holiday_overrides", "holiday_country_overrides")
+            put(
+                Typed.Bool::class,
+                "holiday_country_home", "holiday_country_current",
+                "holiday_country_global", "holiday_country_funny", "holiday_country_christian",
+                "holiday_country_orthodox", "holiday_country_all",
+            )
+        }
+
+        /** Whether [value] decodes as the type this build stores setting [id] as. */
+        private fun fitsType(id: String, value: String): Boolean =
+            decode(value)?.let { SYNCED_TYPES[id] == it::class } ?: false
 
         /** The synced entries and the sync mark, as they change: what tells a user's edit from a sync's write. */
         fun observe(dataStore: DataStore<Preferences>): Flow<Pair<Map<String, String>, String?>> =
@@ -178,10 +252,26 @@ internal class SettingsSyncedStore(private val dataStore: DataStore<Preferences>
         private fun entriesOf(prefs: Preferences): Map<String, String> = entriesOf(prefs.asMap())
 
         private fun entriesOf(prefs: Map<Preferences.Key<*>, Any>): Map<String, String> {
+            val foreign = foreignOf(prefs)
+            val local = localEntriesOf(prefs)
+            val shadowed = shadowedOf(prefs).filterKeys { it in foreign }
             val out = sortedMapOf<String, String>()
             // A newer build's settings as they came; one this build now knows only until it's set here
             // (adoptForeign), so an update never reads as the setting removed.
-            out.putAll(foreignOf(prefs))
+            out.putAll(foreign - shadowed.keys)
+            // What's stored here, set or removed, is the setting...
+            out.putAll(local)
+            // ...except that a peer's value of another type stands for it while the local value is still
+            // the one it was kept over ([SHADOWED]).
+            for ((id, kept) in shadowed) {
+                if (local[id].orEmpty() == kept) out[id] = foreign.getValue(id)
+            }
+            return out
+        }
+
+        /** The synced settings as stored here, encoded. */
+        private fun localEntriesOf(prefs: Map<Preferences.Key<*>, Any>): Map<String, String> {
+            val out = HashMap<String, String>()
             for ((key, value) in prefs) {
                 if (key.name !in SYNCED_KEYS) continue
                 encode(value)?.let { out[key.name] = it }

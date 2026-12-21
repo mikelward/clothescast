@@ -535,6 +535,8 @@ class PreviewSnapshots {
     @Test fun confidence_high() = capture { ConfidenceHighPreview() }
     @Test fun confidence_medium() = capture { ConfidenceMediumPreview() }
     @Test fun confidence_low() = capture { ConfidenceLowPreview() }
+    @Test fun confidence_google_unavailable() = capture { ConfidenceGoogleUnavailablePreview() }
+    @Test fun confidence_google_unavailable_dark() = capture { ConfidenceGoogleUnavailableDarkPreview() }
     @Test fun confidence_medium_tap_to_show() = capture { ConfidenceMediumTapToShowPreview() }
     @Test fun confidence_medium_tap_to_hide() = capture { ConfidenceMediumTapToHidePreview() }
     @Test fun confidence_medium_precip_only() = capture { ConfidenceMediumPrecipOnlyPreview() }

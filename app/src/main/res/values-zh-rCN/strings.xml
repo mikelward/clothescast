@@ -356,6 +356,7 @@ label localizes.
     <string name="today_confidence_high">高置信度 — 主要模型一致</string>
     <string name="today_confidence_medium">中等置信度</string>
     <string name="today_confidence_low">低置信度 — 预报不一致</string>
+    <string name="today_google_forecast_unavailable">Google 的预报不可用</string>
 
     <string name="today_working">正在获取你的 ClothesCast…</string>
     <string name="today_failed_title">上次尝试失败</string>

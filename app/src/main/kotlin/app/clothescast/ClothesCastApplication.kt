@@ -22,6 +22,7 @@ import app.clothescast.core.data.weather.AlertsCoverage
 import app.clothescast.core.data.weather.AlertsLookup
 import app.clothescast.core.data.weather.ConfidenceFetchLogger
 import app.clothescast.core.data.weather.GoogleWeatherAccess
+import app.clothescast.core.data.weather.ExtraModelForecast
 import app.clothescast.core.data.weather.GoogleWeatherModelClient
 import app.clothescast.core.data.weather.OpenMeteoClient
 import app.clothescast.core.data.weather.ServedAlertsClient
@@ -509,7 +510,11 @@ class ClothesCastApplication : Application() {
                         // key edit racing this fetch can't cache the old key's
                         // series under the new key's fingerprint.
                         val (access, fingerprint) = googleWeatherAccessWithFingerprint()
-                        access?.let { fetchGoogleSeries(location, it, fingerprint) }
+                        access?.let {
+                            fetchGoogleSeries(location, it, fingerprint)
+                                ?.let(ExtraModelForecast::Available)
+                                ?: ExtraModelForecast.Failed
+                        }
                     }
                 },
             ),
@@ -655,8 +660,8 @@ class ClothesCastApplication : Application() {
      * background), the evening tomorrow pre-render — gets Google's vote, not just
      * surfaces the user happens to have open.
      *
-     * Returns null (Google sits out of the blend) on any fetch failure, exactly
-     * as before — best-effort, never fails the surrounding forecast.
+     * Returns null (Google sits out of the blend) on any fetch failure —
+     * best-effort, never fails the surrounding forecast.
      */
     private suspend fun fetchGoogleSeries(
         location: Location,

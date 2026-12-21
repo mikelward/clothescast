@@ -291,6 +291,7 @@ displayed label localizes.
     <string name="today_confidence_high">Yüksek güven — ana modeller hemfikir</string>
     <string name="today_confidence_medium">Orta güven</string>
     <string name="today_confidence_low">Düşük güven — tahminler farklılık gösteriyor</string>
+    <string name="today_google_forecast_unavailable">Google tahmini kullanılamıyor</string>
 
     <string name="today_working">ClothesCast\'ın alınıyor…</string>
     <string name="today_failed_title">Son deneme başarısız oldu</string>

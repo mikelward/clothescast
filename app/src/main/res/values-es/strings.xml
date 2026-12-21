@@ -360,6 +360,7 @@ zh-CN) is unchanged; only the displayed label localizes.
     <string name="today_confidence_high">Los pronósticos coinciden</string>
     <string name="today_confidence_medium">Los pronósticos difieren un poco</string>
     <string name="today_confidence_low">Los pronósticos difieren bastante</string>
+    <string name="today_google_forecast_unavailable">El pronóstico de Google no está disponible</string>
 
     <string name="today_working">Obteniendo tu ClothesCast…</string>
     <string name="today_failed_title">El último intento falló</string>

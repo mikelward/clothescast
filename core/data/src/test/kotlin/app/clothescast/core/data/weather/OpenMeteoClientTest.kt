@@ -426,7 +426,7 @@ class OpenMeteoClientTest {
                 }
             },
             extraModelHourly = {
-                ZonedHourlySeries(
+                availableForecast(
                     listOf(
                         PerModelHour(
                             time = LocalDateTime.of(2026, 4, 25, 12, 0),
@@ -455,6 +455,20 @@ class OpenMeteoClientTest {
         byModel.keys shouldContainAll
             listOf(GOOGLE_MODEL_ID, "ecmwf_ifs025", "icon_seamless", PerModelHourly.BEST_MATCH_MODEL_ID)
         byModel.getValue(GOOGLE_MODEL_ID).single().temperatureC shouldBe 27.0
+    }
+
+    @Test
+    fun `a failed Google request is flagged and the forecast still arrives`() = runTest {
+        val bundle = sideBandDownClient { ExtraModelForecast.Failed }.fetchForecast(london)
+
+        bundle.googleForecastFailed shouldBe true
+        bundle.today.hourly.single().temperatureC shouldBe 20.0
+    }
+
+    @Test
+    fun `Google is not flagged as failed when it answers or was not asked`() = runTest {
+        sideBandDownClient("Europe/London").fetchForecast(london).googleForecastFailed shouldBe false
+        sideBandDownClient { null }.fetchForecast(london).googleForecastFailed shouldBe false
     }
 
     @Test
@@ -494,7 +508,26 @@ class OpenMeteoClientTest {
      * A client whose multi-model side-band 500s, leaving best_match (a 20° hour
      * in Europe/London) plus a Google series (26°) reported in [googleZoneId].
      */
-    private fun sideBandDownClient(googleZoneId: String?): OpenMeteoClient {
+    private fun sideBandDownClient(googleZoneId: String?): OpenMeteoClient =
+        sideBandDownClient { googleForecast(googleZoneId) }
+
+    private fun googleForecast(zoneId: String?) = availableForecast(
+        listOf(
+            PerModelHour(
+                time = LocalDateTime.of(2026, 4, 25, 12, 0),
+                apparentTemperatureC = 26.0,
+                temperatureC = 26.0,
+                precipitationProbabilityPct = 80.0,
+                condition = WeatherCondition.RAIN,
+            ),
+        ),
+        zoneId,
+    )
+
+    private fun availableForecast(hours: List<PerModelHour>, zoneId: String?) =
+        ExtraModelForecast.Available(ZonedHourlySeries(hours, zoneId))
+
+    private fun sideBandDownClient(google: suspend (Location) -> ExtraModelForecast?): OpenMeteoClient {
         val primaryJson = """
             {
               "timezone": "Europe/London",
@@ -541,20 +574,7 @@ class OpenMeteoClientTest {
                     json(Json { ignoreUnknownKeys = true })
                 }
             },
-            extraModelHourly = {
-                ZonedHourlySeries(
-                    listOf(
-                        PerModelHour(
-                            time = LocalDateTime.of(2026, 4, 25, 12, 0),
-                            apparentTemperatureC = 26.0,
-                            temperatureC = 26.0,
-                            precipitationProbabilityPct = 80.0,
-                            condition = WeatherCondition.RAIN,
-                        ),
-                    ),
-                    zoneId = googleZoneId,
-                )
-            },
+            extraModelHourly = google,
         )
     }
 

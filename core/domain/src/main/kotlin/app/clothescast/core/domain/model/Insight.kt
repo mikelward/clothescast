@@ -152,7 +152,15 @@ data class Insight(
      * fetch failed, and on cached payloads predating this field.
      */
     val weekPerModelHourly: PerModelHourly? = null,
-)
+    /**
+     * Google's forecast was asked for and the request failed. Today says so in
+     * place of the confidence chip when that leaves too few models to compare.
+     */
+    val googleForecastFailed: Boolean = false,
+) {
+    /** Whether to say Google is unavailable where the confidence summary would be. */
+    val showsGoogleUnavailable: Boolean get() = confidence == null && googleForecastFailed
+}
 
 /**
  * One period's outfit, named by the date the period starts on and whether it's

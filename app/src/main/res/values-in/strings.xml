@@ -202,6 +202,7 @@ to values/strings.xml (English).
     <string name="today_confidence_high">Kepercayaan tinggi — model utama sepakat</string>
     <string name="today_confidence_medium">Kepercayaan sedang</string>
     <string name="today_confidence_low">Kepercayaan rendah — prakiraan tidak sepakat</string>
+    <string name="today_google_forecast_unavailable">Prakiraan Google tidak tersedia</string>
 
     <!-- Today status messages -->
     <string name="today_working">Memproses — mengambil ClothesCast Anda…</string>

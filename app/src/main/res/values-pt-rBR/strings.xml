@@ -366,6 +366,7 @@ zh-CN) is unchanged; only the displayed label localizes.
     <string name="today_confidence_high">Confiança alta — os principais modelos concordam</string>
     <string name="today_confidence_medium">Confiança média</string>
     <string name="today_confidence_low">Confiança baixa — as previsões discordam</string>
+    <string name="today_google_forecast_unavailable">Previsão do Google indisponível</string>
 
     <string name="today_working">Buscando seu ClothesCast…</string>
     <string name="today_failed_title">A última tentativa falhou</string>

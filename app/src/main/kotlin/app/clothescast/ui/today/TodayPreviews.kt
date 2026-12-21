@@ -813,6 +813,18 @@ internal fun ConfidenceLowPreview() {
     }
 }
 
+@Preview(name = "Confidence · Google unavailable", widthDp = 360)
+@Composable
+internal fun ConfidenceGoogleUnavailablePreview() {
+    Frame { GoogleForecastUnavailableCard() }
+}
+
+@Preview(name = "Confidence · Google unavailable · dark", widthDp = 360)
+@Composable
+internal fun ConfidenceGoogleUnavailableDarkPreview() {
+    Frame(darkTheme = true) { GoogleForecastUnavailableCard() }
+}
+
 // Tap-to-toggle hint variants — when the model-spread toggle is wired,
 // the confidence chip grows an extra "Tap to ..." line so the gesture
 // is discoverable. These previews lock both sides of the hint copy

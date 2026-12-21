@@ -585,6 +585,7 @@ object BugReport {
                 appendLine("  Confidence: ${it.level} (tempSpread=${it.tempSpreadC}°C, " +
                     "precipSpread=${it.precipSpreadPp}pp, ${it.modelsConsulted.size} models)")
             }
+            if (insight.googleForecastFailed) appendLine("  Google forecast: request failed")
             insight.outfit?.let { appendLine("  Outfit: ${it.top} + ${it.bottom}") }
             insight.nextOutfit?.let { appendLine("  Next outfit: ${it.top} + ${it.bottom}") }
             appendLine("  Has events: ${insight.hasEvents}")

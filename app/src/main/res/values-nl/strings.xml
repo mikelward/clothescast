@@ -330,6 +330,7 @@ the displayed label localizes.
     <string name="today_confidence_high">Hoge zekerheid — de belangrijkste modellen zijn het eens</string>
     <string name="today_confidence_medium">Gemiddelde zekerheid</string>
     <string name="today_confidence_low">Lage zekerheid — voorspellingen lopen uiteen</string>
+    <string name="today_google_forecast_unavailable">Google-voorspelling niet beschikbaar</string>
 
     <string name="today_working">Je ClothesCast wordt opgehaald…</string>
     <string name="today_failed_title">Laatste poging mislukt</string>

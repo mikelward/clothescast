@@ -202,6 +202,7 @@ vs "kemungkinan", "padam" vs "hapus").
     <string name="today_confidence_high">Keyakinan tinggi — model utama bersetuju</string>
     <string name="today_confidence_medium">Keyakinan sederhana</string>
     <string name="today_confidence_low">Keyakinan rendah — ramalan tidak sepakat</string>
+    <string name="today_google_forecast_unavailable">Ramalan Google tidak tersedia</string>
 
     <!-- Working / retrying / failed states -->
     <string name="today_working">Memproses — mengambil ClothesCast anda…</string>

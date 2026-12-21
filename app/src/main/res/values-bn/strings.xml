@@ -194,6 +194,7 @@ West Bengal vocabulary differences in a future PR.
     <string name="today_confidence_high">উচ্চ আস্থা — প্রধান মডেলগুলো একমত</string>
     <string name="today_confidence_medium">মাঝারি আস্থা</string>
     <string name="today_confidence_low">কম আস্থা — পূর্বাভাসে মতভেদ</string>
+    <string name="today_google_forecast_unavailable">Google-এর পূর্বাভাস পাওয়া যাচ্ছে না</string>
 
     <!-- Working / error states -->
     <string name="today_working">কাজ চলছে — আপনার ClothesCast আনা হচ্ছে…</string>

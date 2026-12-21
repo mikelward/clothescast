@@ -201,6 +201,7 @@ The rest of the UI falls through to values/strings.xml (English).
     <string name="today_confidence_high">Mataas na kumpiyansa — sumasang-ayon ang mga pangunahing modelo</string>
     <string name="today_confidence_medium">Katamtamang kumpiyansa</string>
     <string name="today_confidence_low">Mababang kumpiyansa — hindi nagkakasundo ang mga hula</string>
+    <string name="today_google_forecast_unavailable">Hindi available ang forecast ng Google</string>
 
     <!-- Status banners -->
     <string name="today_working">Nagtatrabaho — kinukuha ang iyong ClothesCast…</string>

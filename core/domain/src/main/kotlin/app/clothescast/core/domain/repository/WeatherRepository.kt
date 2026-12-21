@@ -72,6 +72,11 @@ data class ForecastBundle(
      * don't surface the field; consumers fall back to the device default.
      */
     val forecastZone: ZoneId? = null,
+    /**
+     * Google was asked for its forecast in this fetch and the request failed.
+     * False when it answered, and when it wasn't asked (off, or no key or sign-in).
+     */
+    val googleForecastFailed: Boolean = false,
 ) {
     init {
         require(yesterday.date.isBefore(today.date)) {

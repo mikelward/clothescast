@@ -295,6 +295,7 @@ class InsightCache(
         val tomorrow: DailyForecastDto? = null,
         val upcomingDays: List<DailyForecastDto> = emptyList(),
         val forecastZoneId: String? = null,
+        val googleForecastFailed: Boolean = false,
     ) {
         fun toDomain(): ForecastBundle = ForecastBundle(
             today = today.toDomain(),
@@ -305,6 +306,7 @@ class InsightCache(
             tomorrow = tomorrow?.toDomain(),
             upcomingDays = upcomingDays.map { it.toDomain() },
             forecastZone = forecastZoneId?.let { runCatching { ZoneId.of(it) }.getOrNull() },
+            googleForecastFailed = googleForecastFailed,
         )
     }
 
@@ -540,6 +542,7 @@ class InsightCache(
         tomorrow = tomorrow?.toDto(),
         upcomingDays = upcomingDays.map { it.toDto() },
         forecastZoneId = forecastZone?.id,
+        googleForecastFailed = googleForecastFailed,
     )
 
     private fun DailyForecast.toDto(): DailyForecastDto = DailyForecastDto(

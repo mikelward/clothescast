@@ -455,6 +455,16 @@ class InsightCacheTest {
     }
 
     @Test
+    fun `a failed Google request is remembered through the cache`() = runTest {
+        subject.store(
+            InsightCache.Slot.THIS_PERIOD,
+            sample.copy(bundle = bundle.copy(googleForecastFailed = true)),
+        )
+
+        subject.thisPeriod.first()?.bundle?.googleForecastFailed shouldBe true
+    }
+
+    @Test
     fun `upcomingDays round-trips through the cache`() = runTest {
         // 7-day forecast page reads bundle.upcomingDays via Insight; verify
         // the persistence layer carries the list intact across a restart.

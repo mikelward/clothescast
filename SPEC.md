@@ -319,8 +319,9 @@ family access*).
   can't be reached (no key, signed out), and goes back to the pick once it
   can; the stored pick never changes. If Google is reachable but its request
   fails (proxy down, quota spent, an API error), that fetch has one model and
-  the confidence chip hides until Google answers again; the forecast still
-  shows (maintainer, 2026-10-18). The proxy is the
+  "Google forecast unavailable" takes the confidence chip's place until Google
+  answers again (maintainer, 2026-12-21); the forecast still shows
+  (maintainer, 2026-10-18). The proxy is the
   `weather` function beside `tts` (same host), capped per account per day.
 - **Choosing the Gemini voice without a key of your own is the free-voice
   opt-in** (maintainer, 2026-10-18): no separate switch. A user who chose it

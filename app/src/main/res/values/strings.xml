@@ -353,6 +353,7 @@
     <string name="today_confidence_high">Forecasters agree</string>
     <string name="today_confidence_medium">Forecasters disagree a bit</string>
     <string name="today_confidence_low">Forecasters disagree a lot</string>
+    <string name="today_google_forecast_unavailable">Google forecast unavailable</string>
 
     <!-- Banner above the outfit row when ForecastConfidence.LOW. The compact
          ConfidenceChip inside the insight card still shows for all tiers; this

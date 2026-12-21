@@ -112,7 +112,7 @@ class GoogleForecastCache(
         if (age >= maxAge) {
             DiagLog.i(
                 TAG,
-                "Google forecast cache miss: %d min old, past the %d min limit",
+                "Google forecast cache miss: %s min old, past the %s min limit",
                 age.toMinutes(),
                 maxAge.toMinutes(),
             )

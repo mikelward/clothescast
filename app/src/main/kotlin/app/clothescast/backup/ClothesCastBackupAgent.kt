@@ -57,7 +57,7 @@ class ClothesCastBackupAgent : BackupAgent() {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
             alarmManager.set(AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime() + REARM_DELAY_MS, pending)
-            DiagLog.i(TAG, "Restore finished; delivery alarms re-arm in %d s", REARM_DELAY_MS / 1000)
+            DiagLog.i(TAG, "Restore finished; delivery alarms re-arm in %s s", REARM_DELAY_MS / 1000)
         }
     }
 }

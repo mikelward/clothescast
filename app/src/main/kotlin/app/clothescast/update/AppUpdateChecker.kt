@@ -13,6 +13,7 @@ import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
 import com.google.android.play.core.ktx.requestAppUpdateInfo
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -77,7 +78,10 @@ class AppUpdateChecker(private val context: Context) {
             return
         }
         val info = runCatching { manager.requestAppUpdateInfo() }
-            .onFailure { DiagLog.w(TAG, it, "requestAppUpdateInfo failed") }
+            .onFailure {
+                if (it is CancellationException) throw it
+                DiagLog.w(TAG, it, "requestAppUpdateInfo failed")
+            }
             .getOrNull()
         if (info == null) {
             _state.value = UpdateState.UpToDate

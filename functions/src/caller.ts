@@ -44,6 +44,16 @@ export function limitForPurpose(castLimit: TtsLimit, purpose: TtsPurpose): TtsLi
   return purpose === "preview" ? PREVIEW_DAILY_LIMIT : castLimit;
 }
 
+/**
+ * True for a Firebase Installations ID: 22 URL-safe base64 characters whose
+ * first is c-f (the FID's fixed 0111 prefix). Older app versions sent their
+ * FID as `X-Install-Id`, and it doubles as the quota doc id, so anything else
+ * is refused before it can reach Firestore.
+ */
+export function isInstallationId(raw: unknown): raw is string {
+  return typeof raw === "string" && /^[c-f][A-Za-z0-9_-]{21}$/.test(raw);
+}
+
 /** A daily cap, or no per-account count at all. */
 export type TtsLimit = number | "unlimited";
 

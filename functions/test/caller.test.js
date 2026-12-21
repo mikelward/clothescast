@@ -6,6 +6,7 @@ const {
   DEFAULT_DAILY_LIMIT,
   googleQuotaKey,
   googleSubject,
+  isInstallationId,
   ttsLimitFromClaim,
 } = require("../lib/caller");
 const { parseTtsSetting, withTtsSetting } = require("../lib/access");
@@ -135,4 +136,20 @@ test("previews get their own cap, unlimited stays unlimited", () => {
   assert.equal(limitForPurpose(50, "preview"), PREVIEW_DAILY_LIMIT);
   assert.equal(limitForPurpose("unlimited", "preview"), "unlimited");
   assert.equal(limitForPurpose("unlimited", "cast"), "unlimited");
+});
+
+test("an installation ID is accepted only in the Firebase Installations shape", () => {
+  assert.equal(isInstallationId("cXyZ0123456789_-abcdEF"), true);
+  assert.equal(isInstallationId("fAAAAAAAAAAAAAAAAAAAAA"), true);
+  for (const bad of [
+    "__abc__", "__x__", ".", "..", "a/b", "", "abc",
+    "aXyZ0123456789_-abcdEF", // first character outside c-f
+    "cXyZ0123456789_-abcdE", // 21 characters
+    "cXyZ0123456789_-abcdEFG", // 23 characters
+    "cXyZ0123456789_.abcdEF",
+    "c".repeat(128),
+    undefined, null, 42,
+  ]) {
+    assert.equal(isInstallationId(bad), false, JSON.stringify(bad));
+  }
 });

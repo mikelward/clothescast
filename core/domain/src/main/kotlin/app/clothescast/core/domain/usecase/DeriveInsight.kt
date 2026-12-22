@@ -15,9 +15,11 @@ import app.clothescast.core.domain.model.ForecastModel
 import app.clothescast.core.domain.model.PerModelHourly
 import app.clothescast.core.domain.model.PeriodOutfit
 import app.clothescast.core.domain.model.PrecipLikelihood
+import app.clothescast.core.domain.model.PrecipProbability
 import app.clothescast.core.domain.model.TriggeredOutfit
 import app.clothescast.core.domain.model.UserPreferences
 import app.clothescast.core.domain.model.WeatherCondition
+import app.clothescast.core.domain.model.isPrecipitation
 import app.clothescast.core.domain.model.representativeWindowCondition
 import app.clothescast.core.domain.repository.ForecastBundle
 import app.clothescast.core.domain.util.isWithin
@@ -802,15 +804,20 @@ internal fun DailyForecast.slicedForTonight(
     )
 }
 
+/**
+ * Gives an hour with no weather code the day's [fallback]. When that isn't
+ * precipitation but the hour has a chance of it, the hour is rain: labeling it
+ * with the dry code would lose that nobody said what falls, and the hour could
+ * then pass for the edge of a snowfall and suppress the rain gear.
+ */
 private fun List<HourlyForecast>.resolveUnknownConditions(fallback: WeatherCondition): List<HourlyForecast> =
     map { hour ->
         when {
             hour.condition != WeatherCondition.UNKNOWN -> hour
-            fallback != WeatherCondition.UNKNOWN -> hour.copy(condition = fallback)
-            hour.precipitationProbabilityPct >=
-                app.clothescast.core.domain.model.PrecipProbability.POSSIBLE_THRESHOLD ->
+            !fallback.isPrecipitation() &&
+                hour.precipitationProbabilityPct >= PrecipProbability.POSSIBLE_THRESHOLD ->
                 hour.copy(condition = WeatherCondition.RAIN)
-            else -> hour
+            else -> hour.copy(condition = fallback)
         }
     }
 

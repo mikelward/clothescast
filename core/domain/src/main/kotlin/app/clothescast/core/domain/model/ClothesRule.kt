@@ -33,7 +33,17 @@ data class ClothesRule(
     val item: Garment,
     val condition: Condition,
 ) {
-    fun appliesTo(forecast: DailyForecast): Boolean = condition.matches(forecast)
+    /**
+     * Whether the rule fires on [forecast]. Rain gear answers to the chance of
+     * rain alone, so snow at 80% beside drizzle at 10% doesn't call for the rain
+     * jacket; anything else keyed on the chance of precipitation counts both.
+     */
+    fun appliesTo(forecast: DailyForecast): Boolean =
+        if (item.isRainGear && condition is PrecipitationProbabilityAbove) {
+            forecast.rainProbabilityMaxPct() >= condition.percent
+        } else {
+            condition.matches(forecast)
+        }
 
     sealed interface Condition {
         fun matches(forecast: DailyForecast): Boolean

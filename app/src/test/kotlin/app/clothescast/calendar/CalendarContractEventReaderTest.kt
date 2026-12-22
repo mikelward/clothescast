@@ -119,6 +119,25 @@ class CalendarContractEventReaderTest {
     }
 
     @Test
+    fun `an invitation the user declined is not an event, an accepted one is`(): Unit = runBlocking {
+        provider.calendars[32L] = "user@gmail.com"
+        fun dinner(title: String, status: Int) = FakeInstance(
+            calendarId = 32L,
+            title = title,
+            beginMillis = date.atTime(20, 0).toInstant(ZoneOffset.UTC).toEpochMilli(),
+            endMillis = date.atTime(22, 0).toInstant(ZoneOffset.UTC).toEpochMilli(),
+            location = "Example Restaurant",
+            selfAttendeeStatus = status,
+        )
+        provider.instances += dinner("Declined dinner", CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED)
+        provider.instances += dinner("Accepted dinner", CalendarContract.Attendees.ATTENDEE_STATUS_ACCEPTED)
+
+        val events = CalendarContractEventReader(context).eventsForDay(date, zone)
+
+        events.map { it.title } shouldBe listOf("Accepted dinner")
+    }
+
+    @Test
     fun `timed event crossing midnight keeps its end on the next date`(): Unit = runBlocking {
         // The projection carries dates, so a 21:00 gig ending at 00:30 the
         // next day reads as a plain interval with end > start on the next
@@ -435,6 +454,7 @@ data class FakeInstance(
     val status: Int = CalendarContract.Instances.STATUS_CONFIRMED,
     val availability: Int = CalendarContract.Instances.AVAILABILITY_BUSY,
     val eventType: Int? = null,
+    val selfAttendeeStatus: Int = CalendarContract.Attendees.ATTENDEE_STATUS_NONE,
 )
 
 /**
@@ -512,6 +532,7 @@ class FakeCalendarProvider : ContentProvider() {
         CalendarContract.Instances.STATUS -> inst.status
         CalendarContract.Instances.AVAILABILITY -> inst.availability
         CalendarContract.Instances.CALENDAR_ID -> inst.calendarId
+        CalendarContract.Instances.SELF_ATTENDEE_STATUS -> inst.selfAttendeeStatus
         "eventType" -> inst.eventType
         else -> null
     }

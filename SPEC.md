@@ -551,7 +551,7 @@ flow the worker subscribes to.
 - **Tonight: only when events** — when on, the worker skips the
   evening run's notification, phone TTS, **and cast** if the calendar
   has no events in the evening window. Default off. Cache and widget
-  are still updated.
+  are still updated. An invitation you declined isn't an event.
 
 #### Voice / TTS
 

@@ -21,8 +21,10 @@ import io.ktor.http.URLProtocol
 import io.ktor.http.path
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import java.time.DateTimeException
 import java.time.LocalDateTime
 import java.time.LocalDate
+import java.time.ZoneId
 
 internal const val OPEN_METEO_HOST = "api.open-meteo.com"
 
@@ -131,7 +133,7 @@ class OpenMeteoClient(
         val multi = multiModel.await()
         val googleResult = googleModel?.await()
         val googleHours = (googleResult as? ExtraModelForecast.Available)?.series?.let { google ->
-            if (google.zoneId != null && google.zoneId != response.timezone) {
+            if (google.zoneId != null && !sameZone(google.zoneId, response.timezone)) {
                 // The zones themselves stay out of the log: they name a region.
                 confidenceLogger.log(
                     "Google series is in a different time zone from this forecast; " +
@@ -322,4 +324,19 @@ class OpenMeteoClient(
                 )
             }.body()
         }
+}
+
+/**
+ * Whether two zone names keep the same time. Compared by their rules, not their
+ * spelling: two services can give one zone its old and new names
+ * ("Asia/Calcutta", "Asia/Kolkata").
+ */
+private fun sameZone(a: String, b: String): Boolean {
+    if (a == b) return true
+    return try {
+        ZoneId.of(a).rules == ZoneId.of(b).rules
+    } catch (_: DateTimeException) {
+        // A name this device doesn't know can't be shown to match, and the caller logs the mismatch.
+        false
+    }
 }

@@ -504,6 +504,14 @@ class OpenMeteoClientTest {
         bundle.perModelHourly?.byModel?.keys.orEmpty() shouldNotContain GOOGLE_MODEL_ID
     }
 
+    @Test
+    fun `a Google series that spells the zone another way joins the blend`() = runTest {
+        // GB is Europe/London's old name, as Asia/Calcutta is Asia/Kolkata's.
+        val bundle = sideBandDownClient(googleZoneId = "GB").fetchForecast(london)
+
+        bundle.today.hourly[0].temperatureC shouldBe ((20.0 + 2 * 26.0) / 3 plusOrMinus 1e-6)
+    }
+
     /**
      * A client whose multi-model side-band 500s, leaving best_match (a 20° hour
      * in Europe/London) plus a Google series (26°) reported in [googleZoneId].

@@ -13,6 +13,7 @@ import app.clothescast.core.domain.model.BottomsFormat
 import app.clothescast.core.domain.model.ClothesFormat
 import app.clothescast.core.domain.model.ClothesRule
 import app.clothescast.core.domain.model.PreambleVisibility
+import app.clothescast.core.domain.model.SystemZoneClock
 import app.clothescast.core.domain.model.WindSpeedUnit
 import app.clothescast.core.domain.model.HolidayCatalog
 import app.clothescast.core.domain.model.HolidayTheme
@@ -498,10 +499,10 @@ class TodayViewModel(
     /**
      * Source of "today" for the holiday resolver. Held as a [Clock] (not
      * `() -> LocalDate`) so tests can pin a specific instant while production
-     * uses the system zone. Defaulted to system clock so callers that don't
+     * uses the zone the device is in now. Defaulted to system clock so callers that don't
      * care about deterministic dates can omit it.
      */
-    private val clock: Clock = Clock.systemDefaultZone(),
+    private val clock: Clock = SystemZoneClock,
     /**
      * Resolves today's date + the user's enabled-holidays set into a
      * [HolidayTheme]. Defaulted to a fresh resolver reading the full v1

@@ -1,6 +1,7 @@
 package app.clothescast.core.domain.repository
 
 import app.clothescast.core.domain.model.Location
+import app.clothescast.core.domain.model.SystemZoneClock
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Clock
@@ -30,7 +31,7 @@ class CachingWeatherRepository(
     // The date-rollover check reads the current date in the cached bundle's
     // own forecast zone via clock.instant(); the clock's zone only matters
     // as the fallback for legacy bundles that don't carry a zone.
-    private val clock: Clock = Clock.systemDefaultZone(),
+    private val clock: Clock = SystemZoneClock,
     private val ttl: Duration = Duration.ofHours(1),
     private val locationGridDegrees: Double = 0.01,
     /**

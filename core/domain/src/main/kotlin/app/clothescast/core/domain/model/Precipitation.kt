@@ -170,7 +170,9 @@ internal data class SelectedPrecipCondition(
  *  1. Considers hours with `precipitationProbabilityPct >=`
  *     [PrecipProbability.POSSIBLE_THRESHOLD] (10%). Non-precipitating codes at
  *     those hours are coerced to [WeatherCondition.RAIN] (matching the single-
- *     number consensus rule so a high-POP overcast hour still reads as rain).
+ *     number consensus rule so a high-POP overcast hour still reads as rain),
+ *     or to [WeatherCondition.SNOW] when snow is all the window's codes call
+ *     for: an overcast hour at the edge of a snowfall is a chance of snow.
  *  2. Groups by condition, taking each condition's peak probability and hour.
  *  3. Collapses `DRIZZLE` and `RAIN` when both are present: `RAIN` subsumes
  *     `DRIZZLE` when `RAIN` is at least as likely; when `DRIZZLE` is `LIKELY`
@@ -184,10 +186,10 @@ internal fun selectPrecipConditions(
     fallbackCondition: WeatherCondition,
 ): List<SelectedPrecipCondition> {
     val byCondition = LinkedHashMap<WeatherCondition, SelectedPrecipCondition>()
+    val onlySnow = hourly.onlySnowForecast(fallbackCondition)
     for (hour in hourly) {
         if (hour.precipitationProbabilityPct < PrecipProbability.POSSIBLE_THRESHOLD) continue
-        val raw = if (hour.condition == WeatherCondition.UNKNOWN) fallbackCondition else hour.condition
-        val normalized = if (raw.isPrecipitation()) raw else WeatherCondition.RAIN
+        val normalized = hour.precipCondition(fallbackCondition, onlySnow)
         val existing = byCondition[normalized]
         if (existing == null || hour.precipitationProbabilityPct > existing.maxProbabilityPct) {
             val likelihood = if (hour.precipitationProbabilityPct >= PrecipProbability.LIKELY_THRESHOLD) {
@@ -218,6 +220,31 @@ internal fun selectPrecipConditions(
     return byCondition.values
         .sortedWith(compareBy<SelectedPrecipCondition> { it.likelihood.ordinal }.thenByDescending { it.condition.precipSeverity() })
         .take(2)
+}
+
+/** Whether snow is the only precipitation forecast in the hours that clear [PrecipProbability.POSSIBLE_THRESHOLD]. */
+private fun List<HourlyForecast>.onlySnowForecast(fallbackCondition: WeatherCondition): Boolean {
+    val forecast = filter { it.precipitationProbabilityPct >= PrecipProbability.POSSIBLE_THRESHOLD }
+        .map { if (it.condition == WeatherCondition.UNKNOWN) fallbackCondition else it.condition }
+        .filter { it.isPrecipitation() }
+    return forecast.isNotEmpty() && forecast.all { it.isFrozenPrecipitation() }
+}
+
+/**
+ * What this hour's chance of precipitation is a chance of. A dry code takes the
+ * window's snow when [onlySnow], else rain; an hour with no code at all isn't
+ * known to be part of the snowfall, so it stays rain.
+ */
+private fun HourlyForecast.precipCondition(
+    fallbackCondition: WeatherCondition,
+    onlySnow: Boolean,
+): WeatherCondition {
+    val raw = if (condition == WeatherCondition.UNKNOWN) fallbackCondition else condition
+    return when {
+        raw.isPrecipitation() -> raw
+        onlySnow && condition != WeatherCondition.UNKNOWN -> WeatherCondition.SNOW
+        else -> WeatherCondition.RAIN
+    }
 }
 
 /**
@@ -253,8 +280,9 @@ internal fun DailyForecast.isSnowOnlyPrecipitation(): Boolean {
 }
 
 /**
- * Highest precipitation probability among snow hours in this forecast window,
- * or `null` when no snow is present (falling back to
+ * Highest precipitation probability among snow hours in this forecast window
+ * (the hours [selectPrecipConditions] counts as snow, so the snow rules and the
+ * summary go by one number), or `null` when no snow is present (falling back to
  * [DailyForecast.precipitationProbabilityMaxPct] when no hourly series is
  * present and [DailyForecast.condition] is snow). Returning `null` when snow is
  * absent preserves the snow-presence check even for a 0% threshold rule.
@@ -263,10 +291,23 @@ internal fun DailyForecast.snowProbabilityMaxPct(): Double? {
     if (hourly.isEmpty()) {
         return if (condition.isFrozenPrecipitation()) precipitationProbabilityMaxPct else null
     }
+    val onlySnow = hourly.onlySnowForecast(condition)
     return hourly
-        .filter { hour ->
-            val resolved = if (hour.condition == WeatherCondition.UNKNOWN) condition else hour.condition
-            resolved.isFrozenPrecipitation()
-        }
+        .filter { it.precipCondition(condition, onlySnow).isFrozenPrecipitation() }
         .maxOfOrNull { it.precipitationProbabilityPct }
+}
+
+/**
+ * Highest precipitation probability among the hours that aren't snow: the
+ * chance of rain the rain gear answers to. It's
+ * [DailyForecast.precipitationProbabilityMaxPct] unless snow is forecast, and 0
+ * when snow is all there is.
+ */
+internal fun DailyForecast.rainProbabilityMaxPct(): Double {
+    if (snowProbabilityMaxPct() == null) return precipitationProbabilityMaxPct
+    val onlySnow = hourly.onlySnowForecast(condition)
+    return hourly
+        .filterNot { it.precipCondition(condition, onlySnow).isFrozenPrecipitation() }
+        .maxOfOrNull { it.precipitationProbabilityPct }
+        ?: 0.0
 }

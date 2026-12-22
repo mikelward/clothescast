@@ -3,6 +3,7 @@ package app.clothescast.core.domain.model
 import app.clothescast.core.domain.usecase.EvaluateClothesRules
 import app.clothescast.core.domain.usecase.RenderInsightSummary
 import app.clothescast.core.domain.usecase.slicedForToday
+import app.clothescast.core.domain.usecase.slicedForTonight
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -281,5 +282,83 @@ class PrecipConditionSelectionTest {
         val items = evaluateClothes(sliced, rules).items
         assertTrue("umbrella" in items)
         assertTrue("rain-jacket" in items)
+    }
+
+    @Test
+    fun snowRule_goesByTheSameChanceOfSnowAsTheSummary() {
+        val today = dayWith(
+            listOf(
+                hour(8, 20.0, WeatherCondition.SNOW, feelsLikeC = 0.0),
+                hour(9, 80.0, WeatherCondition.CLOUDY, feelsLikeC = 0.0),
+            ),
+        ).slicedForToday(LocalTime.of(7, 0), LocalTime.of(19, 0))
+        val rules = listOf(ClothesRule(Garment.BEANIE, ClothesRule.SnowProbabilityAbove(50.0)))
+
+        val precip = renderSummary(today, today, emptyList(), emptyList()).precip!!
+        assertEquals(WeatherCondition.SNOW, precip.condition)
+        assertEquals(PrecipLikelihood.LIKELY, precip.likelihood)
+        assertTrue("beanie" in evaluateClothes(today, rules).items)
+    }
+
+    @Test
+    fun hourWithNoWeatherCodeBesideSnow_staysRainOnAnOvercastDay() {
+        val today = dayWith(
+            hourly = listOf(
+                hour(8, 55.0, WeatherCondition.SNOW, feelsLikeC = 1.0),
+                hour(14, 90.0, WeatherCondition.UNKNOWN, feelsLikeC = 4.0),
+            ),
+            condition = WeatherCondition.CLOUDY,
+        )
+        val windows = listOf(
+            today.slicedForToday(LocalTime.of(7, 0), LocalTime.of(19, 0)),
+            today.slicedForTonight(LocalTime.of(8, 0), LocalTime.of(7, 0), emptyList()),
+        )
+        for (window in windows) {
+            val precip = renderSummary(window, window, emptyList(), emptyList()).precip!!
+            assertEquals(WeatherCondition.SNOW, precip.condition)
+            assertEquals(WeatherCondition.RAIN, precip.secondaryCondition)
+            val items = evaluateClothes(window, ClothesRule.DEFAULTS).items
+            assertTrue("umbrella" in items)
+            assertTrue("rain-jacket" in items)
+        }
+    }
+
+    @Test
+    fun overcastHourBesideSnow_isAChanceOfSnow_notRain() {
+        val today = dayWith(
+            listOf(
+                hour(8, 20.0, WeatherCondition.CLOUDY, feelsLikeC = 0.0),
+                hour(9, 80.0, WeatherCondition.SNOW, feelsLikeC = -1.0),
+            ),
+        ).slicedForToday(LocalTime.of(7, 0), LocalTime.of(19, 0))
+
+        val precip = renderSummary(today, today, emptyList(), emptyList()).precip!!
+        assertEquals(WeatherCondition.SNOW, precip.condition)
+        assertNull(precip.secondaryCondition)
+
+        val items = evaluateClothes(today, ClothesRule.DEFAULTS).items
+        assertTrue("umbrella" !in items)
+        assertTrue("rain-jacket" !in items)
+        assertTrue("beanie" in items)
+
+        val outfit = OutfitSuggestion.fromForecast(today, ClothesRule.DEFAULTS)
+        assertNull(outfit.carried)
+        assertNull(outfit.outer)
+    }
+
+    @Test
+    fun likelySnowWithPossibleDrizzle_bringsUmbrellaButNoRainJacket() {
+        val today = dayWith(
+            listOf(
+                hour(9, 80.0, WeatherCondition.SNOW, feelsLikeC = -1.0),
+                hour(16, 10.0, WeatherCondition.DRIZZLE, feelsLikeC = 3.0),
+            ),
+        ).slicedForToday(LocalTime.of(7, 0), LocalTime.of(19, 0))
+
+        val items = evaluateClothes(today, ClothesRule.DEFAULTS).items
+        assertTrue("umbrella" in items)
+        assertTrue("rain-jacket" !in items)
+        assertTrue("beanie" in items)
+        assertNull(OutfitSuggestion.fromForecast(today, ClothesRule.DEFAULTS).outer)
     }
 }

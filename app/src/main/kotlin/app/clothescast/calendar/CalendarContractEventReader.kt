@@ -151,6 +151,7 @@ class CalendarContractEventReader(
             CalendarContract.Instances.STATUS,
             CalendarContract.Instances.AVAILABILITY,
             CalendarContract.Instances.CALENDAR_ID,
+            CalendarContract.Instances.SELF_ATTENDEE_STATUS,
         )
         // Try with the `eventType` column appended. Google Calendar writes a
         // non-default integer here when the user explicitly creates a "Birthday"
@@ -210,6 +211,7 @@ class CalendarContractEventReader(
             val statusIdx = cursor.getColumnIndex(CalendarContract.Instances.STATUS)
             val availabilityIdx = cursor.getColumnIndex(CalendarContract.Instances.AVAILABILITY)
             val calendarIdIdx = cursor.getColumnIndex(CalendarContract.Instances.CALENDAR_ID)
+            val selfStatusIdx = cursor.getColumnIndex(CalendarContract.Instances.SELF_ATTENDEE_STATUS)
             val eventTypeIdx = cursor.getColumnIndex(EVENT_TYPE_COLUMN)
 
             while (cursor.moveToNext()) {
@@ -219,6 +221,13 @@ class CalendarContractEventReader(
                 // Google's holiday and birthday calendars sync as FREE and we'd
                 // miss exactly the rows the classifier is supposed to recognise.
                 if (statusIdx >= 0 && cursor.getInt(statusIdx) == CalendarContract.Instances.STATUS_CANCELED) continue
+                // An invitation the user declined isn't their plan. The provider still
+                // returns it; hiding it is left to each calendar app.
+                if (selfStatusIdx >= 0 &&
+                    cursor.getInt(selfStatusIdx) == CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED
+                ) {
+                    continue
+                }
 
                 val title = cursor.takeIf { titleIdx >= 0 }?.getString(titleIdx)?.takeIf { it.isNotBlank() }
                     ?: continue

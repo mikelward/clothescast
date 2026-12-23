@@ -58,7 +58,6 @@ class ConditionsStripSnapshotTest {
         cells: List<ConditionsCell>,
         widthPx: Int,
         darkTheme: Boolean,
-        name: String = testName.methodName,
     ) {
         val strip = renderConditionsStripBitmap(
             context = ctx,
@@ -80,7 +79,9 @@ class ConditionsStripSnapshotTest {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
             out.toByteArray()
         }
-        File("$outputDir/$name.png")
+        // Named after the test, one image per test: CI deletes any snapshot whose
+        // name matches no @Test method, so it would never be committed.
+        File("$outputDir/${testName.methodName}.png")
             .also { it.parentFile?.mkdirs() }
             .writeBytes(png)
     }
@@ -131,26 +132,28 @@ class ConditionsStripSnapshotTest {
     // Each level's icon at the head of the strip, as an official alert in
     // force draws it: shape and tint per level, no label.
     @Test
-    fun conditions_strip_alerts_light() {
-        for (level in listOf(AlertLevel.YELLOW, AlertLevel.ORANGE, AlertLevel.RED)) {
-            write(
-                listOf(alert(level), thermo("4–9°C", 9.0), rain("80%", 0.80f), wind("65 km/h", 65.0)),
-                widthPx = 720,
-                darkTheme = false,
-                name = "conditions_strip_alert_${level.name.lowercase()}_light",
-            )
-        }
-    }
+    fun conditions_strip_alert_yellow_light() = writeAlert(AlertLevel.YELLOW, darkTheme = false)
 
     @Test
-    fun conditions_strip_alerts_dark() {
-        for (level in listOf(AlertLevel.YELLOW, AlertLevel.ORANGE, AlertLevel.RED)) {
-            write(
-                listOf(alert(level), thermo("4–9°C", 9.0), rain("80%", 0.80f), wind("65 km/h", 65.0)),
-                widthPx = 720,
-                darkTheme = true,
-                name = "conditions_strip_alert_${level.name.lowercase()}_dark",
-            )
-        }
+    fun conditions_strip_alert_orange_light() = writeAlert(AlertLevel.ORANGE, darkTheme = false)
+
+    @Test
+    fun conditions_strip_alert_red_light() = writeAlert(AlertLevel.RED, darkTheme = false)
+
+    @Test
+    fun conditions_strip_alert_yellow_dark() = writeAlert(AlertLevel.YELLOW, darkTheme = true)
+
+    @Test
+    fun conditions_strip_alert_orange_dark() = writeAlert(AlertLevel.ORANGE, darkTheme = true)
+
+    @Test
+    fun conditions_strip_alert_red_dark() = writeAlert(AlertLevel.RED, darkTheme = true)
+
+    private fun writeAlert(level: AlertLevel, darkTheme: Boolean) {
+        write(
+            listOf(alert(level), thermo("4–9°C", 9.0), rain("80%", 0.80f), wind("65 km/h", 65.0)),
+            widthPx = 720,
+            darkTheme = darkTheme,
+        )
     }
 }

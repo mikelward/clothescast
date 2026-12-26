@@ -2,10 +2,10 @@
     "libraries": [
         {
             "uniqueId": "androidx.activity:activity",
-            "artifactVersion": "1.13.0",
+            "artifactVersion": "1.13.1",
             "name": "Activity",
             "description": "Provides the base Activity subclass and the relevant hooks to build a composable structure on top.",
-            "website": "https://developer.android.com/jetpack/androidx/releases/activity#1.13.0",
+            "website": "https://developer.android.com/jetpack/androidx/releases/activity#1.13.1",
             "developers": [
                 {
                     "name": "The Android Open Source Project"
@@ -27,10 +27,10 @@
         },
         {
             "uniqueId": "androidx.activity:activity-compose",
-            "artifactVersion": "1.13.0",
+            "artifactVersion": "1.13.1",
             "name": "Activity Compose",
             "description": "Compose integration with Activity",
-            "website": "https://developer.android.com/jetpack/androidx/releases/activity#1.13.0",
+            "website": "https://developer.android.com/jetpack/androidx/releases/activity#1.13.1",
             "developers": [
                 {
                     "name": "The Android Open Source Project"
@@ -52,10 +52,10 @@
         },
         {
             "uniqueId": "androidx.activity:activity-ktx",
-            "artifactVersion": "1.13.0",
+            "artifactVersion": "1.13.1",
             "name": "Activity Kotlin Extensions",
             "description": "Kotlin extensions for 'activity' artifact",
-            "website": "https://developer.android.com/jetpack/androidx/releases/activity#1.13.0",
+            "website": "https://developer.android.com/jetpack/androidx/releases/activity#1.13.1",
             "developers": [
                 {
                     "name": "The Android Open Source Project"
@@ -3725,7 +3725,7 @@
         },
         {
             "uniqueId": "com.google.zxing:core",
-            "artifactVersion": "3.5.4",
+            "artifactVersion": "3.6.0",
             "name": "ZXing Core",
             "description": "Core barcode encoding/decoding library",
             "website": "https://github.com/zxing/zxing/core",
@@ -3775,7 +3775,7 @@
         },
         {
             "uniqueId": "com.mikelward.androidlog:logging-android",
-            "artifactVersion": "5.2.119",
+            "artifactVersion": "5.2.120",
             "name": "androidlog logging-android",
             "description": "The Android sinks and bug-report transport for androidlog.",
             "website": "https://github.com/mikelward/androidlog",
@@ -3793,7 +3793,7 @@
         },
         {
             "uniqueId": "com.mikelward.androidlog:logging-core",
-            "artifactVersion": "5.2.119",
+            "artifactVersion": "5.2.120",
             "name": "androidlog logging-core",
             "description": "The privacy floor and ring buffer, testable without Android.",
             "website": "https://github.com/mikelward/androidlog",
@@ -3811,7 +3811,7 @@
         },
         {
             "uniqueId": "com.mikelward.androidzoom:zoom-compose",
-            "artifactVersion": "1.0.24",
+            "artifactVersion": "1.0.26",
             "name": "androidzoom zoom-compose",
             "description": "Text-size state, pinch-to-resize and scaled density for Compose.",
             "website": "https://github.com/mikelward/androidzoom",
@@ -3829,7 +3829,7 @@
         },
         {
             "uniqueId": "com.mikelward.androidzoom:zoom-core",
-            "artifactVersion": "1.0.24",
+            "artifactVersion": "1.0.26",
             "name": "androidzoom zoom-core",
             "description": "The text-size range and pinch math, testable without Android.",
             "website": "https://github.com/mikelward/androidzoom",

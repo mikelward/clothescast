@@ -315,7 +315,7 @@ jobs:
           cache-read-only: ${{ github.event_name != 'push' }}
 
       # Robolectric's Android runtime (android-all-instrumented, ~200 MB per
-      # SDK level) is fetched from Maven Central into ~/.m2 on first use,
+      # SDK level) is fetched from Maven Central on first use,
       # which setup-gradle's cache doesn't cover: every run downloaded it
       # again, and a failed fetch failed the job before any test ran. Kept
       # here by Robolectric's version, saved only from main pushes
@@ -335,10 +335,12 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Restore Robolectric's Android runtime
+        # Kept in the checkout, not ~/.m2: self-hosted runners share a home, and one job
+        # unpacking the runtime there crashes another job's tests as they load it.
         id: robolectric-cache
         uses: actions/cache/restore@v4
         with:
-          path: ~/.m2/repository/org/robolectric
+          path: .m2/repository/org/robolectric
           key: robolectric-${{ runner.os }}-${{ steps.robolectric.outputs.version }}
 
       - name: Decode google-services.json from secret
@@ -405,6 +407,9 @@ jobs:
 
       - name: Run unit tests
         id: gradle
+        env:
+          # Where Robolectric looks for its Android runtime (restored above).
+          JAVA_TOOL_OPTIONS: -Dmaven.repo.local=${{ github.workspace }}/.m2/repository
         run: |
           set -o pipefail
           ./gradlew :core:domain:test :core:data:test :app:testDebugUnitTest --stacktrace --info 2>&1 | tee /tmp/jvm-tests.log
@@ -418,7 +423,7 @@ jobs:
         if: success() && github.event_name == 'push' && steps.robolectric-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
-          path: ~/.m2/repository/org/robolectric
+          path: .m2/repository/org/robolectric
           key: robolectric-${{ runner.os }}-${{ steps.robolectric.outputs.version }}
 
       - name: Upload test reports

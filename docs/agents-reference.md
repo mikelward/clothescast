@@ -88,15 +88,16 @@ and gitignored, so never commit it.
   **Re-date this list when you refresh it.** Undated figures drifted out of
   true once and cost an agent a wrong "significant regression" call against a
   run that was in fact slightly faster than baseline.
-- **Snapshot diff comment.** On every same-repo PR run, the "Post snapshot
-  image diffs as a PR comment" step in `ci.yml` diffs `app/snapshots/` against
-  the merge-base and upserts one `<!-- ui-snapshot-diffs -->`-marked comment
-  embedding each affected image, SHA-pinned, before/after side by side for
-  modified files. It exists because the GitHub mobile app shows "Binary files
-  not rendered" for PNG diffs (the bot's `ci: regenerate UI snapshots` commits
-  included), while markdown-embedded images render. Hand-posted comments
-  suffered typo'd / stale-SHA URLs and are retired; a fork PR, where CI can't
-  comment, still gets one by hand in the same format:
+- **Screenshot comment.** On every same-repo PR run, the `post-screenshot-diff`
+  job in `ci.yml` calls `mikelward/ci-screenshots`, which compares
+  `app/snapshots/` with the merge-base and keeps one
+  `<!-- screenshot-diff -->` comment up to date, showing each changed image as
+  before / after / diff. The images sit on Cloudflare R2 for 7 days, because
+  GitHub's mobile app shows "Binary files not rendered" for PNG diffs. `repo
+  setup` puts the R2 settings in the `ci-screenshots` environment; without
+  them the comment is a table of changed pixels linking to Files changed.
+  Don't post images by hand on a same-repo PR. A fork PR, where CI can't
+  comment, still gets them by hand:
   `![label](https://github.com/<owner>/<repo>/raw/<sha>/<path>.png)`, before +
   after labeled by SHA for modified files, just the new image for added ones.
 

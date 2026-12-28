@@ -35,6 +35,8 @@ rules:
         # merges, per that repo's own "pilot before merge" convention —
         # switches to @main once it has.
         "mikelward/ci-commit-artifact/.github/workflows/commit-artifact.yml": ref-pin
+        # The screenshot comment's reusable workflow, tracked the same way.
+        "mikelward/ci-screenshots/.github/workflows/post-screenshot-diff.yml": ref-pin
         # Official actions may pin to a tag, as every workflow here does.
         # Hash-pinning them instead is a deliberate open question, tracked
         # the same way mikelward/codex-review tracks it for itself.
@@ -63,14 +65,14 @@ rules:
       # none that runs its code holds a secret, a write token, or an
       # environment -- see the comment at the top of ci.yml.
       - ci.yml
-  # `secrets-inherit` is deliberately NOT configured here. The three callers
+  # `secrets-inherit` is deliberately NOT configured here. The four callers
   # that pass `secrets: inherit` on purpose -- the weekly batches in
-  # gradle-update.yml and npm-update.yml, and the snapshot commit-back in
-  # ci.yml -- carry an inline `# zizmor: ignore[secrets-inherit]` on that
-  # one line, with the reasoning beside it: the called workflow's
+  # gradle-update.yml and npm-update.yml, and the snapshot commit-back and
+  # the screenshot comment in ci.yml -- carry an inline
+  # `# zizmor: ignore[secrets-inherit]` on that one line, with the reasoning beside it: the called workflow's
   # publish/commit job reads its credential from an environment
-  # (`gradle-update`, `npm-update`, `ci-commit-artifact`), and an
-  # environment secret reaches a called workflow no other way, while the
+  # (`gradle-update`, `npm-update`, `ci-commit-artifact`, `ci-screenshots`),
+  # and an environment secret reaches a called workflow no other way, while the
   # `secrets:` block zizmor prefers delivers the credential to the runner of
   # every job in the called workflow, the untrusted update job included. A
   # file entry here would also excuse a NEW `secrets: inherit` on any other

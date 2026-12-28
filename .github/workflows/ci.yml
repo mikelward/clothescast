@@ -733,163 +733,35 @@ jobs:
     # rather than a file entry.
     secrets: inherit # zizmor: ignore[secrets-inherit]
 
-  # Clothescast-specific PR comment (embedded before/after images) — nothing
-  # this generic belongs in the hub. Runs in its own clean job for the same
-  # reason commit-snapshots does: this checkout reflects whatever
-  # commit-snapshots just pushed (checking out the branch NAME always gets
-  # the current tip), so no clone tricks or isolated fetches are needed
-  # either — nothing untrusted has run in this job's process at all.
-  snapshot-diff-comment:
-    name: Post UI snapshot image diffs
+  # Posts a before / after / diff image of every added, changed or removed
+  # snapshot in one auto-updated PR comment (`<!-- screenshot-diff -->`), with
+  # the images on Cloudflare R2. Without the R2 settings, or when an upload
+  # fails, it falls back to a table of changed pixels linking to Files changed.
+  # Kept out of `finalize` below, so an R2 outage never blocks a merge.
+  post-screenshot-diff:
+    name: post-screenshot-diff
     needs: [unit-tests, commit-snapshots]
     if: >-
       needs.unit-tests.result == 'success' &&
       needs.commit-snapshots.result == 'success' &&
       github.event_name == 'pull_request_target' &&
       github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: write
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          # Full history — needed for merge-base against the base branch,
-          # and cheap on a job this light (no Gradle run).
-          fetch-depth: 0
-          # Pinned to the exact commit commit-snapshots validated/pushed —
-          # never the mutable branch name. If the branch advanced between
-          # that job finishing and this checkout starting, resolving the
-          # branch name would fetch the newer, untested tip and this job
-          # would post a diff comment describing changes this run never
-          # rendered, with nothing to say so if the replacement run then
-          # fails or is cancelled.
-          ref: ${{ needs.commit-snapshots.outputs.commit-sha }}
-          # Refused under pull_request_target when it is the PR's head
-          # without this. Safe: this job runs nothing from the checkout, only
-          # git diff over it.
-          allow-unsafe-pr-checkout: true
-          persist-credentials: false
-
-      - name: Post snapshot image diffs as a PR comment
-        # The GitHub mobile app shows "Binary files not rendered" for any
-        # binary diff, so PNG changes in the Files tab — including the
-        # snapshot-regen bot's commits — are invisible from a phone. This
-        # step upserts a single marker-tagged PR comment embedding every
-        # added / changed / removed snapshot inline, with image URLs pinned
-        # to commit SHAs (before → the PR merge-base, after → the branch
-        # head incl. any regen commit commit-snapshots just pushed).
-        # Markdown-embedded images render fine in the mobile app even though
-        # file diffs don't.
-        #
-        # Upsert (PATCH the existing marker comment) rather than re-post so
-        # repeated pushes don't pile up comments; when a later push reverts
-        # every snapshot change, the stale comment is rewritten to say so
-        # instead of being left describing a diff that no longer exists.
-        #
-        # continue-on-error: a transient GitHub API failure must not turn a
-        # passing job red over a convenience comment — the PNGs are already
-        # committed to the branch and in the ui-preview-snapshots artifact.
-        # Every API call below still checks its own status and raises a
-        # ::warning::, so "no diff comment appeared" always has a reason in
-        # the job log rather than being swallowed here.
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          set -euo pipefail
-          marker='<!-- ui-snapshot-diffs -->'
-          base_sha=$(git merge-base HEAD "origin/${GITHUB_BASE_REF}")
-          head_sha=$(git rev-parse HEAD)
-
-          # --no-renames keeps statuses to a single-path A/M/D shape (a
-          # rename would otherwise emit R100 with two tab-separated paths).
-          mapfile -t entries < <(git diff --name-status --no-renames \
-            "$base_sha" HEAD -- app/snapshots/ | grep -E '^[AMD]' || true)
-
-          # The lookup can't fail open the way the PATCH/POST below can. Its
-          # result picks update-vs-create, so an error swallowed into an empty
-          # id doesn't lose the comment — it posts a *duplicate*, and every
-          # later run duplicates again. So on any lookup failure, skip the
-          # comment entirely rather than guessing: skipping costs one run's
-          # diff, guessing wrong leaves a pile. `--paginate` for the same
-          # reason — past 100 comments the marker falls off page one and
-          # reads as a genuine no-match. With --paginate the jq filter runs
-          # per page, so emit ids as lines and take the first rather than
-          # indexing into one page's array.
-          if ! ids=$(gh api --paginate \
-            "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments?per_page=100" \
-            --jq ".[] | select((.user.type == \"Bot\") and ((.body // \"\") | contains(\"$marker\"))) | .id"); then
-            echo "::warning::Could not list PR comments; skipping the snapshot-diff comment rather than risking a duplicate. The snapshots are committed to the branch and in the ui-preview-snapshots artifact."
-            exit 0
-          fi
-          existing="${ids%%$'\n'*}"
-
-          if [ ${#entries[@]} -eq 0 ]; then
-            if [ -n "$existing" ]; then
-              # A previous push changed snapshots and a later one reverted
-              # them — rewrite the comment so it doesn't lie.
-              revert_body="$marker"$'\n'"**UI snapshot diffs:** all snapshot changes reverted — no differences vs merge-base as of \`${head_sha:0:7}\`."
-              if gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${existing}" \
-                -f body="$revert_body" > /dev/null; then
-                echo "No snapshot changes; updated stale diff comment ${existing}."
-              else
-                echo "::warning::Could not rewrite the stale snapshot-diff comment ${existing}; it still describes a diff that no longer exists."
-              fi
-            else
-              echo "No added/changed/removed snapshots vs merge-base; skipping comment."
-            fi
-            exit 0
-          fi
-
-          raw="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}"
-          body="$marker"$'\n'"## UI snapshot diffs"$'\n\n'
-          body+="Auto-posted by CI. After images pinned to \`${head_sha:0:7}\`, before images to the merge-base \`${base_sha:0:7}\`."$'\n'
-          count=0
-          for entry in "${entries[@]}"; do
-            status="${entry%%$'\t'*}"
-            path="${entry#*$'\t'}"
-            name=$(basename "$path")
-            count=$((count+1))
-            # GitHub caps comment bodies at 65536 chars; 20 entries of
-            # URL-heavy markdown stays comfortably under it.
-            if [ "$count" -gt 20 ]; then
-              body+=$'\n'"_…truncated: more than 20 snapshot changes; see the \`ui-preview-snapshots\` artifact or browse \`app/snapshots/\` at \`${head_sha:0:7}\`._"
-              break
-            fi
-            case "$status" in
-              A)
-                body+=$'\n'"**Added — \`${name}\`**"$'\n\n'"<img src=\"${raw}/${head_sha}/${path}\" width=\"320\">"$'\n'
-                ;;
-              D)
-                body+=$'\n'"**Removed — \`${name}\`** (was)"$'\n\n'"<img src=\"${raw}/${base_sha}/${path}\" width=\"320\">"$'\n'
-                ;;
-              *)
-                body+=$'\n'"**Changed — \`${name}\`**"$'\n\n'"| Before | After |"$'\n'"| --- | --- |"$'\n'"| <img src=\"${raw}/${base_sha}/${path}\" width=\"320\"> | <img src=\"${raw}/${head_sha}/${path}\" width=\"320\"> |"$'\n'
-                ;;
-            esac
-          done
-
-          # A failed PATCH/POST can fail open — nothing is duplicated, the
-          # comment just doesn't appear — but it must still say why, or the
-          # only symptom is a reviewer wondering where the visual diff went.
-          if [ -n "$existing" ]; then
-            if gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${existing}" \
-              -f body="$body" > /dev/null; then
-              echo "Updated snapshot-diff comment ${existing}."
-            else
-              echo "::warning::Could not update snapshot-diff comment ${existing}; the snapshots are committed to the branch and in the ui-preview-snapshots artifact."
-            fi
-          else
-            if gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
-              -f body="$body" > /dev/null; then
-              echo "Posted new snapshot-diff comment."
-            else
-              echo "::warning::Could not post the snapshot-diff comment; the snapshots are committed to the branch and in the ui-preview-snapshots artifact."
-            fi
-          fi
-
+    uses: mikelward/ci-screenshots/.github/workflows/post-screenshot-diff.yml@main
+    with:
+      snapshot-dir: app/snapshots/
+      # The exact commit commit-snapshots validated or pushed, never the
+      # branch name, which could have moved on to a head this run never
+      # rendered.
+      head-sha: ${{ needs.commit-snapshots.outputs.commit-sha }}
+      base-ref: ${{ github.event.pull_request.base.ref }}
+      pr-number: ${{ github.event.pull_request.number }}
+    # The R2 settings live in the `ci-screenshots` environment, which only the
+    # called workflow's own job declares; `repo setup` (mikelward/repo) puts
+    # them there, and `inherit` is the only way they reach it.
+    secrets: inherit # zizmor: ignore[secrets-inherit]
 
   # npm-update.yml's own checks (`npm ci`, `npm run build`) run on the
   # update job's untrusted runner, before the PR exists — evidence the

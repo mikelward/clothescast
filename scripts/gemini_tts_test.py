@@ -76,12 +76,18 @@ class PromptTest(unittest.TestCase):
         other = gemini_tts.kotlin_string_const(SOURCE, "GEMINI_TTS_STYLE_FORECASTER_EN")
         self.assertIn("anchor", us)
         self.assertNotIn("anchor", other)
-        for tag, expected in (("en-US", us), ("en-GB", other), ("en-AU", other), ("en-IN", other)):
+        for tag, expected in (("en-US", us), ("en-AU", other), ("en-IN", other)):
             with self.subTest(tag=tag):
                 self.assertEqual(gemini_tts.delivery_style(SOURCE, "WEATHER_FORECASTER", tag),
                                  f"{expected}\n\n{INTONATION}")
                 self.assertEqual(gemini_tts.language_code_for(SOURCE, "WEATHER_FORECASTER", tag), tag)
         self.assertEqual(gemini_tts.language_code_for(SOURCE, "WEATHER_FORECASTER", "en-AU-u-mu-celsius"), "en-AU")
+
+    def test_a_british_forecast_adds_its_accent_line_to_the_code(self):
+        other = gemini_tts.kotlin_string_const(SOURCE, "GEMINI_TTS_STYLE_FORECASTER_EN")
+        self.assertEqual(gemini_tts.delivery_style(SOURCE, "WEATHER_FORECASTER", "en-GB"),
+                         f"{other}\n\nSpeak with a Standard British accent.\n\n{INTONATION}")
+        self.assertEqual(gemini_tts.language_code_for(SOURCE, "WEATHER_FORECASTER", "en-GB"), "en-GB")
 
     def test_other_languages_and_personas_keep_their_lines_and_send_no_code(self):
         de = gemini_tts.delivery_style(SOURCE, "WEATHER_FORECASTER", "de-AT")
@@ -95,8 +101,8 @@ class PromptTest(unittest.TestCase):
             return gemini_tts.delivery_style(SOURCE, "WEATHER_FORECASTER", *args, **kwargs)
 
         self.assertEqual(style("en-GB", "Warm.", "Be Scottish.", "Fall."), "Warm.\n\nBe Scottish.\n\nFall.")
-        self.assertEqual(style("en-GB", "Warm."), f"Warm.\n\n{INTONATION}")
-        self.assertEqual(style("en-GB", "Warm.", intonation=""), "Warm.")
+        self.assertEqual(style("en-AU", "Warm."), f"Warm.\n\n{INTONATION}")
+        self.assertEqual(style("en-AU", "Warm.", intonation=""), "Warm.")
         self.assertEqual(style("de-DE", accent="", intonation=""),
                          gemini_tts.directive_for(SOURCE, "WEATHER_FORECASTER", "de-DE").strip())
 

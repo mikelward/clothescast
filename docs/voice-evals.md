@@ -158,13 +158,15 @@ style text, every word pulls somewhere:
 **An en-GB forecast came out American** (reported 2026-12-28): Algenib on
 the app's request, `en-GB` code included, with only "Today, it will be cold."
 to say. Algenib was never heard on L, and the falling-intonation line was
-added after this listen. To find which matters, each a set of eight:
+added after this listen. en-GB now adds "Speak with a Standard British
+accent.", the wording en-GB settled on for 2.5 ("Accent clarity-trim eval"
+below), and keeps the code. The en-AU trouble with accent words didn't involve this one.
+To hear it against the old request:
 
 ```bash
 gb() { python3 scripts/compare-tts-models.py --models flash-lite --voices Algenib --rolls 8 --text "Today, it will be cold." --out "/tmp/gb/$@"; }
-gb shipped
-gb no-intonation --intonation ""
-gb british --accent "Speak in British English."
+gb code-only --accent ""
+gb standard-british
 python3 scripts/rate-tts-clips.py /tmp/gb/
 ```
 

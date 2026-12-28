@@ -125,9 +125,9 @@ def delivery_style(
 ) -> str:
     """
     The `speechMetadata.style` the app sends, as GeminiTtsClient.synthesize
-    builds it: an English forecast's short presenter line (its accent is in
-    the language code), or else the style's directive followed by the
-    forecaster's accent line or a persona's bare language hint. The
+    builds it: an English forecast's short presenter line, or else the
+    style's directive, followed by the forecaster's accent line (among the
+    Englishes only en-GB has one) or a persona's bare language hint. The
     falling-intonation line closes every style. Pass `directive`, `accent` or
     `intonation` to try a different one in its place; an empty `accent` or
     `intonation` drops the line.
@@ -136,8 +136,7 @@ def delivery_style(
         intonation = kotlin_string_const(source, "GEMINI_TTS_STATEMENT_INTONATION")
     english = english_forecaster_style(source, style, tag)
     if accent is None:
-        accent = (None if english is not None
-                  else accent_directive(source, tag) if style == "WEATHER_FORECASTER"
+        accent = (accent_directive(source, tag) if style == "WEATHER_FORECASTER"
                   else language_hint(source, tag))
     if directive is None:
         directive = english if english is not None else directive_for(source, style, tag)

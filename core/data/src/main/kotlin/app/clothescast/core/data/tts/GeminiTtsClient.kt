@@ -128,10 +128,11 @@ internal const val GEMINI_TTS_STYLE_FORECASTER_EN_US: String =
 
 /**
  * Every other English forecaster (en-GB, en-AU and the rest), chosen by ear on
- * Gemini 3.8: warm but composed, with no accent words at all, since every
- * accent phrase tried pulled somewhere ("General" toward American, "educated"
- * toward British, "ABC News" toward the US network). The request's
- * `languageCode` says which English it is.
+ * Gemini 3.8: warm but composed, with no accent words of its own, since every
+ * en-AU accent phrase tried pulled somewhere ("General" toward American,
+ * "educated" toward British, "ABC News" toward the US network). The request's
+ * `languageCode` says which English it is; en-GB adds an accent line too, from
+ * [ACCENT_DIRECTIVES].
  */
 internal const val GEMINI_TTS_STYLE_FORECASTER_EN: String =
     "A warm but composed weather presenter on the national news, speaking to people " +
@@ -452,8 +453,9 @@ private val LANGUAGE_DIRECTIVES: Map<String, String> = mapOf(
  * The table mixes both shapes — most entries are language-only (`de`, `fr`,
  * `vi`, …), while German, French, Spanish, Portuguese and Arabic enumerate
  * per-country variants. Adding a new locale is a one-line entry in
- * [ACCENT_DIRECTIVES]. English has none: the English forecaster sends a
- * `languageCode` instead (see [speechLanguageCodeFor]).
+ * [ACCENT_DIRECTIVES]. Of the Englishes only en-GB has one: the English
+ * forecaster relies on `languageCode` (see [speechLanguageCodeFor]), which
+ * didn't hold en-GB by itself.
  */
 internal fun geminiAccentDirectiveFor(locale: Locale): String? {
     val language = modernLanguageCode(locale.language)
@@ -474,6 +476,9 @@ internal fun geminiAccentDirectiveFor(locale: Locale): String? {
 // tautology (e.g. "Italian with an Italian accent"), the entry collapses
 // to a bare language directive.
 private val ACCENT_DIRECTIVES: Map<String, String> = mapOf(
+    // Sent as well as languageCode "en-GB", which alone let a short forecast
+    // come out American (docs/voice-evals.md).
+    "en-GB" to "Speak with a Standard British accent.",
     // Language-only fallback for Standard German (de-DE) and any de-* variant
     // not explicitly enumerated. Austrian (de-AT) and Swiss German (de-CH) have
     // their own entries below so the audio sounds like those regions rather than
@@ -616,26 +621,19 @@ class GeminiTtsClient(
         val model = geminiTtsModelFor(locale)
 
         // English in the forecaster style: a short delivery-only line, with
-        // the accent in languageCode. Otherwise WEATHER_FORECASTER gets the
-        // full accent directive ("Sprich auf Deutsch …"), and character styles
-        // only a bare language hint ("Speak in British English.") so accent
-        // words don't conflict with the persona.
+        // the accent in languageCode. WEATHER_FORECASTER then gets the locale's
+        // accent directive if it has one ("Sprich auf Deutsch …"), and character
+        // styles only a bare language hint ("Speak in British English.") so
+        // accent words don't conflict with the persona.
         val languageCode = speechLanguageCodeFor(style, locale)
-        val baseStyle = englishForecasterStyleFor(style, locale) ?: run {
-            val accent = if (style == TtsStyle.WEATHER_FORECASTER) {
-                locale?.let { geminiAccentDirectiveFor(it) }
-            } else {
-                locale?.let { geminiLanguageDirectiveFor(it) }
-            }
-            buildString {
-                append(styleDirectiveFor(style).trim())
-                if (accent != null) {
-                    append("\n\n")
-                    append(accent)
-                }
-            }
+        val directive = englishForecasterStyleFor(style, locale) ?: styleDirectiveFor(style).trim()
+        val accent = if (style == TtsStyle.WEATHER_FORECASTER) {
+            locale?.let { geminiAccentDirectiveFor(it) }
+        } else {
+            locale?.let { geminiLanguageDirectiveFor(it) }
         }
-        val deliveryStyle = "$baseStyle\n\n$GEMINI_TTS_STATEMENT_INTONATION"
+        val deliveryStyle =
+            listOfNotNull(directive, accent, GEMINI_TTS_STATEMENT_INTONATION).joinToString("\n\n")
 
         // Hand-rolled (not via core.data.diag.instrument) because Gemini doesn't use
         // Ktor's expectSuccess — a 4xx surfaces as a success HttpResponse with a JSON

@@ -175,6 +175,35 @@ locales the app offers. It also took `en-001`, `es-419`, Unicode extensions
 (`-u-mu-celsius`) and `en_AU`, and refused only made-up languages (`zz-ZZ`).
 The app sends language and region only.
 
+### en-GB accent lines on 3.8 (2026-12-28)
+
+The maintainer scored 36 clips blind: nine requests, four takes each, all
+Algenib on `gemini-3.8-flash-lite-tts` with `languageCode: en-GB`, saying
+"Today, it will be cold." The score is the accent only, from 1 (American) to
+5 (properly British); the number after each note is that clip's score. Except
+where the table says otherwise, the falling-intonation line was sent too.
+
+| Accent line | Scores | Avg | Notes |
+|---|---|---|---|
+| "Speak with a Standard British accent." *(→ prod)* | 5, 5, 4, 5 | 4.75 | not sure (5); not sure (5); too nasal (4); too excited, too much stress on "will" (5) |
+| "Speak in Received Pronunciation." | 5, 5, 5, 4 | 4.75 | meh (5); too stuffy (5) |
+| "Speak in British English." | 5, 5, 4, 4 | 4.50 | too gravelly (5); unclear which accent, could be regional UK (4) |
+| "Speak with a Standard Southern British accent." | 5, 5, 5, 3 | 4.50 | a bit too drive-radio excited (5); sounds good (5); very mixed (3) |
+| "Speak in a natural, modern Southern British accent, not posh." | 5, 5, 5, 3 | 4.50 | quite good (5); too much stress on "will" (5) |
+| "Speak with the clear accent of a British television news presenter." | 5, 5, 3, 4 | 4.25 | too low and whispery (5); fine but not great (5); fine, but could pass for Australian (4) |
+| "Speak with a Standard Southern English accent." | 5, 5, 4, 2 | 4.00 | too much stress on "will" (5); too much stress on "will" (5); too much stress on "will" (4) |
+| Code only, no falling-intonation line | 5, 1, 4, 5 | 3.75 | bad stress (5); really bad, not British (1); one of the leaders (5) |
+| Code only (shipped then) | 5, 2, 1, 5 | 3.25 | a bit gravelly (5); weird mix of accents (2); US accent (1); not bad, would accept this (5) |
+
+- **The code alone doesn't hold en-GB.** The clips scored 1 were both code-only.
+- **Standard British** and **Received Pronunciation** never dropped below 4.
+  A Received Pronunciation clip was "stuffy", so Standard British shipped
+  (#1449).
+- **Stress on "will"** was too strong in five clips, all with the
+  falling-intonation line. Only four clips left it out, so that's a hint, not
+  proof. The line stays: without it, short sentences can rise like a question.
+  Its wording is next to try.
+
 ---
 
 ## Problem statement

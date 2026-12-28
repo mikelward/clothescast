@@ -155,6 +155,19 @@ style text, every word pulls somewhere:
   language code. F showed the code alone can shift an accent, so each gets its
   own listen first.
 
+**An en-GB forecast came out American** (reported 2026-12-28): Algenib on
+the app's request, `en-GB` code included, with only "Today, it will be cold."
+to say. Algenib was never heard on L, and the falling-intonation line was
+added after this listen. To find which matters, each a set of eight:
+
+```bash
+gb() { python3 scripts/compare-tts-models.py --models flash-lite --voices Algenib --rolls 8 --text "Today, it will be cold." --out "/tmp/gb/$@"; }
+gb shipped
+gb no-intonation --intonation ""
+gb british --accent "Speak in British English."
+python3 scripts/rate-tts-clips.py /tmp/gb/
+```
+
 **Language codes are safe.** Gemini accepted `languageCode` for all 58 voice
 locales the app offers. It also took `en-001`, `es-419`, Unicode extensions
 (`-u-mu-celsius`) and `en_AU`, and refused only made-up languages (`zz-ZZ`).

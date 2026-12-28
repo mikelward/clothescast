@@ -116,6 +116,7 @@ def main() -> int:
     parser.add_argument("--text", help="forecast to read; required for a non-English locale")
     parser.add_argument("--directive", help="try this directive instead of the app's")
     parser.add_argument("--accent", help="try this accent line instead of the app's; '' drops it")
+    parser.add_argument("--intonation", help="try this closing intonation line instead of the app's; '' drops it")
     parser.add_argument("--models", nargs="+", default=["flash-lite", "flash"],
                         help="'flash-lite', 'flash' or full model ids (default both)")
     parser.add_argument("--rolls", type=int, default=2, help="clips per combination, to hear variance")
@@ -130,7 +131,8 @@ def main() -> int:
         return 2
     try:
         cases = build_cases(args)
-        styles = {c: gemini_tts.delivery_style(source, c.style, c.locale, args.directive, args.accent) for c in cases}
+        styles = {c: gemini_tts.delivery_style(source, c.style, c.locale, args.directive, args.accent, args.intonation)
+                  for c in cases}
     except ValueError as exc:
         print(exc, file=sys.stderr)
         return 2

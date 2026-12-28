@@ -21,6 +21,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import gemini_tts  # noqa: E402
 
 SOURCE = gemini_tts.client_source()
+INTONATION = gemini_tts.kotlin_string_const(SOURCE, "GEMINI_TTS_STATEMENT_INTONATION")
 SETTINGS_KT = (
     gemini_tts.REPO / "core/domain/src/main/kotlin/app/clothescast/core/domain/model/Settings.kt"
 ).read_text(encoding="utf-8")
@@ -68,7 +69,7 @@ class PromptTest(unittest.TestCase):
         style = gemini_tts.delivery_style(SOURCE, "VAMPIRE", "en-GB")
         self.assertIn("vampire count", style)
         self.assertIn("'Goood eeevening'", style)
-        self.assertTrue(style.endswith("texture.\n\nSpeak in British English."))
+        self.assertTrue(style.endswith(f"texture.\n\nSpeak in British English.\n\n{INTONATION}"))
 
     def test_an_english_forecast_is_the_short_presenter_line_with_its_accent_in_the_code(self):
         us = gemini_tts.kotlin_string_const(SOURCE, "GEMINI_TTS_STYLE_FORECASTER_EN_US")
@@ -77,22 +78,26 @@ class PromptTest(unittest.TestCase):
         self.assertNotIn("anchor", other)
         for tag, expected in (("en-US", us), ("en-GB", other), ("en-AU", other), ("en-IN", other)):
             with self.subTest(tag=tag):
-                self.assertEqual(gemini_tts.delivery_style(SOURCE, "WEATHER_FORECASTER", tag), expected)
+                self.assertEqual(gemini_tts.delivery_style(SOURCE, "WEATHER_FORECASTER", tag),
+                                 f"{expected}\n\n{INTONATION}")
                 self.assertEqual(gemini_tts.language_code_for(SOURCE, "WEATHER_FORECASTER", tag), tag)
         self.assertEqual(gemini_tts.language_code_for(SOURCE, "WEATHER_FORECASTER", "en-AU-u-mu-celsius"), "en-AU")
 
     def test_other_languages_and_personas_keep_their_lines_and_send_no_code(self):
         de = gemini_tts.delivery_style(SOURCE, "WEATHER_FORECASTER", "de-AT")
         self.assertIn("national news service", de)
-        self.assertTrue(de.endswith("österreichischen Akzent."))
+        self.assertTrue(de.endswith(f"österreichischen Akzent.\n\n{INTONATION}"))
         self.assertIsNone(gemini_tts.language_code_for(SOURCE, "WEATHER_FORECASTER", "de-AT"))
         self.assertIsNone(gemini_tts.language_code_for(SOURCE, "PIRATE", "en-GB"))
 
-    def test_a_tried_directive_or_accent_replaces_the_apps(self):
-        style = gemini_tts.delivery_style(SOURCE, "WEATHER_FORECASTER", "en-GB", "Warm.", "Be Scottish.")
-        self.assertEqual(style, "Warm.\n\nBe Scottish.")
-        self.assertEqual(gemini_tts.delivery_style(SOURCE, "WEATHER_FORECASTER", "en-GB", "Warm."), "Warm.")
-        self.assertEqual(gemini_tts.delivery_style(SOURCE, "WEATHER_FORECASTER", "de-DE", accent=""),
+    def test_a_tried_line_replaces_the_apps(self):
+        def style(*args, **kwargs):
+            return gemini_tts.delivery_style(SOURCE, "WEATHER_FORECASTER", *args, **kwargs)
+
+        self.assertEqual(style("en-GB", "Warm.", "Be Scottish.", "Fall."), "Warm.\n\nBe Scottish.\n\nFall.")
+        self.assertEqual(style("en-GB", "Warm."), f"Warm.\n\n{INTONATION}")
+        self.assertEqual(style("en-GB", "Warm.", intonation=""), "Warm.")
+        self.assertEqual(style("de-DE", accent="", intonation=""),
                          gemini_tts.directive_for(SOURCE, "WEATHER_FORECASTER", "de-DE").strip())
 
     def test_language_hint_mirrors_the_app_fallback(self):

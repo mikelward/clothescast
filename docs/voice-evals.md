@@ -229,6 +229,24 @@ clip was flagged but not scored (–), and is left out of the average.
 - Best liked: a settling-close take, "warm and trustworthy", though its other
   takes scored 2 to 4.
 
+### Falling-intonation run-off on 3.8 (2026-12-28)
+
+The top two wordings again, same setup, five fresh takes of each sentence, 20
+clips. The maintainer thought this round was marked a little more harshly.
+
+| Intonation line | "…cold." | "…Rain." | Avg | Question | "Will" |
+|---|---|---|---|---|---|
+| Current line *(prod)* | 3, 5, 3, 4, 5 | 5, 5, 2, 1, 5 | 3.80 | 1 of 10 | 1 of 10 |
+| Current line + "Stress the weather words, never small words such as "will"." | 2, 5, 3, 3, 4 | 4, 3, 3, 5, 3 | 3.50 | 3 of 10 | 2 of 10 |
+
+- **The current line stays.** Asking for stress on the weather words didn't
+  help: it got more "will" flags, not fewer.
+- **Neither is reliable.** Takes of the current line ran from 1 to 5.
+- **Question flags again only came with "Rain."**: four of ten clips here, and
+  none on "Today, it will be cold."
+- **Pace:** a "very good" take would ideally be "a touch slower", and two more
+  were "a bit fast" or "a little rushed".
+
 ---
 
 ## Problem statement

@@ -59,6 +59,7 @@ def main() -> None:
     parser.add_argument("--locale", default="en-GB", help="Voice locale (default: en-GB).")
     parser.add_argument("--directive", help="Style directive in place of the app's.")
     parser.add_argument("--accent", help="Accent or language line in place of the app's. Pass '' to omit.")
+    parser.add_argument("--intonation", help="Closing intonation line in place of the app's. Pass '' to omit.")
     parser.add_argument("--voice", help=f"Gemini voice name (default: the style's pinned voice, else {default_voice}).")
     parser.add_argument("--text", default=DEFAULT_TEXT, help="Text to speak, read verbatim.")
     parser.add_argument("--model", help="Gemini TTS model id (default: the one the app picks for --locale).")
@@ -73,7 +74,8 @@ def main() -> None:
 
     style_name = args.style.upper()
     try:
-        style = gemini_tts.delivery_style(source, style_name, args.locale, args.directive, args.accent)
+        style = gemini_tts.delivery_style(source, style_name, args.locale, args.directive, args.accent,
+                                          args.intonation)
     except ValueError as exc:
         raise SystemExit(str(exc)) from None
     voice = args.voice or gemini_tts.pinned_voice(source, style_name) or default_voice

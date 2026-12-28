@@ -312,10 +312,10 @@ class GeminiTtsClientTest {
 
     @Test
     fun `an English forecast names its English in languageCode, not in accent words`() = runTest {
-        // On Gemini 3.8 every accent phrase tried pulled somewhere else
+        // On Gemini 3.8 every en-AU accent phrase tried pulled somewhere else
         // ("General" toward American, "educated" toward British); the
         // language code held the accent with none (docs/voice-evals.md).
-        for (tag in listOf("en-GB", "en-AU", "en-CA", "en-ZA", "en-IN")) {
+        for (tag in listOf("en-AU", "en-CA", "en-ZA", "en-IN")) {
             var capturedBody: String? = null
             val client = GeminiTtsClient(
                 httpClient = mockClient(SUCCESS_BODY) {
@@ -335,6 +335,27 @@ class GeminiTtsClientTest {
                 body.shouldNotContain("accent")
             }
         }
+    }
+
+    @Test
+    fun `a British forecast asks for a British accent as well as sending the code`() = runTest {
+        // The code alone let "Today, it will be cold." come out American.
+        var capturedBody: String? = null
+        val client = GeminiTtsClient(
+            httpClient = mockClient(SUCCESS_BODY) {
+                capturedBody = (it.body as io.ktor.http.content.OutgoingContent.ByteArrayContent)
+                    .bytes()
+                    .toString(Charsets.UTF_8)
+            },
+            callPlanner = directPlanner("test-key"),
+        )
+
+        client.synthesize(text = "hello", locale = Locale.UK)
+
+        val body = checkNotNull(capturedBody)
+        styleOf(body) shouldBe "${GEMINI_TTS_STYLE_FORECASTER_EN}\n\n" +
+            "Speak with a Standard British accent.\n\n$GEMINI_TTS_STATEMENT_INTONATION"
+        speechConfigOf(body)["languageCode"]!!.jsonPrimitive.content shouldBe "en-GB"
     }
 
     @Test

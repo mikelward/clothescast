@@ -202,7 +202,32 @@ where the table says otherwise, the falling-intonation line was sent too.
 - **Stress on "will"** was too strong in five clips, all with the
   falling-intonation line. Only four clips left it out, so that's a hint, not
   proof. The line stays: without it, short sentences can rise like a question.
-  Its wording is next to try.
+  The next section tries other wordings.
+
+### en-GB falling-intonation wording on 3.8 (2026-12-28)
+
+A second blind round: 32 clips, all Algenib with the Standard British line and
+`languageCode: en-GB`. Half say "Today, it will be cold." and half "Today, it
+will be cool to cold. Rain.", four takes of each per wording. The score is
+overall, from 1 (wouldn't want it) to 5 (would happily hear it every morning),
+with flags for sounding like a question and for too much stress on "will". One
+clip was flagged but not scored (–), and is left out of the average.
+
+| Intonation line | "…cold." | "…Rain." | Avg | Question | "Will" |
+|---|---|---|---|---|---|
+| Current line *(prod)* | 4, –, 5, 4.5 | 4, 4.5, 5, 3 | 4.29 | 2 of 8 | 2 of 8 |
+| Current line + "Stress the weather words, never small words such as "will"." | 4, 4, 4, 5 | 2, 5, 4, 3 | 3.88 | 1 of 8 | 2 of 8 |
+| "Each sentence settles to a falling close, short ones included." | 3, 4, 5, 2 | 3, 3, 3, 3 | 3.25 | 4 of 8 | 3 of 8 |
+| "Read every sentence as a plain statement that ends on a falling tone, even a single word such as "Rain."" | 1, 5, 2, 4 | 2, 2, 5, 3 | 3.00 | 2 of 8 | 1 of 8 |
+
+- **The current line stays:** no rewording beat it. It still isn't reliable,
+  and the takes of one request vary more than the wordings do.
+- **"Rain." is the weak spot.** All nine question flags were on the 16 clips
+  that end in it, whatever the wording, and none on "Today, it will be cold."
+- **The accent still slips sometimes.** One take was American and one had "a
+  little West Country", both on the plain-statement line.
+- Best liked: a settling-close take, "warm and trustworthy", though its other
+  takes scored 2 to 4.
 
 ---
 

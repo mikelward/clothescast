@@ -525,4 +525,49 @@ class DeliveryGatesTest {
         )
         withBridge.needsSynth shouldBe true
     }
+
+    @Test
+    fun `on a call — synth only runs for MQTT, which isn't held back`() {
+        fun gates(mqtt: Boolean) = computeDeliveryGates(
+            prefs = basePrefs.copy(ttsEngine = TtsEngine.GEMINI, castRouteId = "route-1"),
+            period = ForecastPeriod.TODAY,
+            insightHasEvents = false,
+            geminiAvailable = true,
+            mqttPublishable = mqtt,
+        ).whileOnCall()
+
+        gates(mqtt = false).needsSynth shouldBe false
+        gates(mqtt = true).needsSynth shouldBe true
+    }
+
+    @Test
+    fun `after a call — only what was held back is delivered, and MQTT doesn't publish again`() {
+        val gates = computeDeliveryGates(
+            prefs = basePrefs.copy(
+                ttsEngine = TtsEngine.GEMINI,
+                castRouteId = "route-1",
+                castSkipPhoneSpeech = true,
+                mqttSkipPhoneSpeech = true,
+            ),
+            period = ForecastPeriod.TODAY,
+            insightHasEvents = false,
+            geminiAvailable = true,
+            mqttPublishable = true,
+        )
+
+        with(gates.limitedTo(cast = false, speech = true)) {
+            phoneTtsConfigured shouldBe true
+            willCast shouldBe false
+            castSuppressesPhone shouldBe false
+            mqttPublishable shouldBe false
+            mqttSuppressesPhone shouldBe false
+            needsSynth shouldBe true
+        }
+        with(gates.limitedTo(cast = true, speech = false)) {
+            phoneTtsConfigured shouldBe false
+            willCast shouldBe true
+            needsSynth shouldBe true
+        }
+        gates.limitedTo(cast = false, speech = false).needsSynth shouldBe false
+    }
 }

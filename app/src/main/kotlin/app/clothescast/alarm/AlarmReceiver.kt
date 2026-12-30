@@ -12,16 +12,19 @@ import app.clothescast.core.domain.model.UserPreferences
 import app.clothescast.core.domain.model.playsSpeech
 import app.clothescast.core.domain.model.postsNotification
 import app.clothescast.core.domain.usecase.isMqttPublishable
+import app.clothescast.tts.PhoneCalls
 import app.clothescast.work.FetchAndNotifyWorker
 import kotlinx.coroutines.flow.first
+import java.time.LocalDateTime
 
 /**
- * Fires when an insight alarm goes off. Two actions arrive on this receiver:
+ * Fires when an insight alarm goes off. Three actions arrive on this receiver:
  *
  *  - [ACTION_FIRE]         — the morning ([ForecastPeriod.TODAY]) alarm
  *  - [ACTION_FIRE_TONIGHT] — the evening ([ForecastPeriod.TONIGHT]) alarm
+ *  - [ACTION_DELIVER_HELD] — a forecast held back for a call; see [deliverHeld]
  *
- * The receiver reads preferences once and then routes:
+ * For the first two the receiver reads preferences once and then routes:
  *  1. Slot disabled → cancel the alarm, do nothing else.
  *  2. SILENT delivery (no notification, no audio, no MQTT, no cast) →
  *     enqueue the worker as a normal background refresh and re-arm. No
@@ -41,6 +44,7 @@ class AlarmReceiver : BroadcastReceiver() {
         val period = when (intent.action) {
             ACTION_FIRE -> ForecastPeriod.TODAY
             ACTION_FIRE_TONIGHT -> ForecastPeriod.TONIGHT
+            ACTION_DELIVER_HELD -> return deliverHeld(context, intent)
             else -> return
         }
         // Stamped by DailyAlarmScheduler at schedule time; the alarm-fire timestamp
@@ -83,6 +87,8 @@ class AlarmReceiver : BroadcastReceiver() {
                     return@launch
                 }
 
+                // This forecast supersedes one still held back for a call.
+                HeldDeliveryScheduler.cancel(appCtx)
                 val workId = FetchAndNotifyWorker.enqueueOneShot(
                     appCtx,
                     period = period,
@@ -131,6 +137,45 @@ class AlarmReceiver : BroadcastReceiver() {
                     }
                     scheduler.schedule(schedule, period)
                 }.onFailure { DiagLog.e(TAG, it, "Fallback re-arm failed for %s", period) }
+            }
+        }
+    }
+
+    /**
+     * Delivers a forecast held back for a call, once the call has ended; until
+     * then, checks again in a minute. Gives up when the forecast's window has
+     * ended or its slot was turned off.
+     */
+    private fun deliverHeld(context: Context, intent: Intent) {
+        val held = HeldDelivery.decode(intent.getStringExtra(HeldDeliveryScheduler.EXTRA_HELD))
+        if (held == null) {
+            DiagLog.w(TAG, "Held-forecast alarm fired with no forecast; ignoring.")
+            return
+        }
+        ReceiverWork.launch(goAsync()) {
+            val appCtx = context.applicationContext
+            val app = appCtx as ClothesCastApplication
+            try {
+                val prefs = app.settingsRepository.preferences.first()
+                if (!held.isCurrent(prefs, LocalDateTime.now())) {
+                    DiagLog.i(TAG, "Held %s forecast is out of date or turned off; dropping it.", held.period)
+                    return@launch
+                }
+                if (PhoneCalls(appCtx).isActive()) {
+                    HeldDeliveryScheduler.arm(appCtx, held)
+                    return@launch
+                }
+                DiagLog.i(TAG, "Call ended; delivering the held %s forecast.", held.period)
+                val workId = FetchAndNotifyWorker.enqueueHeld(appCtx, held)
+                if (needsForegroundSurface(prefs, held.period)) {
+                    tryStartService(appCtx, held.period, prefs, workId.toString())
+                }
+            } catch (t: Throwable) {
+                // The worker makes the same checks, and holds the forecast
+                // again if there's still a call.
+                DiagLog.e(TAG, t, "Held-forecast alarm failed for %s; leaving it to the worker", held.period)
+                runCatching { FetchAndNotifyWorker.enqueueHeld(appCtx, held) }
+                    .onFailure { DiagLog.e(TAG, it, "Held worker enqueue failed for %s", held.period) }
             }
         }
     }
@@ -206,6 +251,7 @@ class AlarmReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_FIRE = "app.clothescast.alarm.FIRE"
         const val ACTION_FIRE_TONIGHT = "app.clothescast.alarm.FIRE_TONIGHT"
+        const val ACTION_DELIVER_HELD = "app.clothescast.alarm.DELIVER_HELD"
         private const val TAG = "AlarmReceiver"
     }
 }

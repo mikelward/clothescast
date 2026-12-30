@@ -62,7 +62,7 @@ vico = "3.4.0"
 # Roborazzi renders @Preview composables to PNG via Robolectric — no emulator
 # needed, runs in :app's JVM unit tests job. The CI step uploads the PNGs as a
 # workflow artifact for human review on every PR (no diff gate, by intent).
-roborazzi = "1.82.0"
+roborazzi = "1.83.0"
 robolectric = "4.18.1"
 junit4 = "4.13.2"
 # Play in-app updates: AppUpdateManager + the FLEXIBLE flow (background download

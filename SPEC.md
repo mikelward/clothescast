@@ -854,6 +854,27 @@ alignment means HA's "speak the prose when the wardrobe opens"
 automation fires *with* the phone notification, not 30 seconds
 ahead of it.
 
+### During a call
+
+A scheduled forecast never interrupts a call (maintainer, 2026-12-30: delay it,
+don't drop it). While the user is on a phone or internet call, or one is
+ringing, the notification, phone speech and Cast are held back. When the call
+ends they're delivered, usually within a minute.
+
+- Cache, widgets and MQTT still update during the call; they don't interrupt.
+- Calls are recognized from the device's audio mode, which needs no permission.
+- A call that starts while the phone is speaking stops it, and the forecast is
+  spoken again from the start afterward.
+- A held forecast is dropped if its window ends first, if a newer scheduled
+  forecast or a tapped Play replaces it, if its slot is turned off, or if the
+  phone restarts.
+- Tapped Play and voice previews are the user asking for it now, so Play still
+  posts its notification and casts. Their speech waits up to five minutes for
+  the call to end, then gives up; nothing is ever spoken over a call.
+
+The wait is a one-minute exact alarm, not a worker that sleeps: see
+[docs/schedule-lifecycle.md](docs/schedule-lifecycle.md).
+
 ### Behaviour matrix
 
 Common configurations and what fires per run. `N` = phone notification,

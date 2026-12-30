@@ -98,7 +98,32 @@ data class DeliveryGates(
      * playback time and exposes no buffer.
      */
     val needsSynth: Boolean,
-)
+) {
+    /**
+     * These gates for a run that starts while the user is on a call. The
+     * notification, cast and phone speech wait for the call to end, in a run of
+     * their own, so MQTT is the only thing left that wants a buffer now.
+     */
+    fun whileOnCall(): DeliveryGates = copy(needsSynth = needsSynth && mqttPublishable)
+
+    /**
+     * These gates narrowed to what an earlier run held back for a call. MQTT
+     * already went out then, so it neither publishes nor speaks for the phone.
+     */
+    fun limitedTo(cast: Boolean, speech: Boolean): DeliveryGates {
+        val castNow = willCast && cast
+        val speakNow = phoneTtsConfigured && speech
+        return copy(
+            phoneTtsConfigured = speakNow,
+            willCast = castNow,
+            castWillHaveAudio = castWillHaveAudio && cast,
+            castSuppressesPhone = castSuppressesPhone && cast,
+            mqttPublishable = false,
+            mqttSuppressesPhone = false,
+            needsSynth = needsSynth && !emptyEveningSkip && (castNow || speakNow),
+        )
+    }
+}
 
 /**
  * Compute [DeliveryGates] from a single preferences snapshot.

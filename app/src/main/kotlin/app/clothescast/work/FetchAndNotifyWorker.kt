@@ -23,6 +23,8 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import app.clothescast.ClothesCastApplication
+import app.clothescast.alarm.HeldDelivery
+import app.clothescast.alarm.HeldDeliveryScheduler
 import app.clothescast.alarm.ScheduledDeliveryService
 import app.clothescast.core.domain.model.DailyHistoryEntry
 import app.clothescast.core.domain.model.postsNotification
@@ -65,6 +67,7 @@ import app.clothescast.location.hasBackgroundLocationPermission
 import app.clothescast.location.hasCoarseLocationPermission
 import app.clothescast.tts.GeminiTtsSpeaker
 import app.clothescast.tts.InsightTtsUtterance
+import app.clothescast.tts.PhoneCalls
 import app.clothescast.tts.insightTtsUtterance
 import app.clothescast.tts.resolveHolidayVoice
 import app.clothescast.tts.withSpeechAudioFocus
@@ -215,6 +218,9 @@ class FetchAndNotifyWorker(
                 ?: ForecastPeriod.TODAY
             return playInsight(prefs, requestedPeriod)
         }
+
+        // The rest of a scheduled run that a call held back.
+        inputData.getString(KEY_HELD)?.let { return deliverHeld(prefs, HeldDelivery.decode(it)) }
 
         // Cache-only path triggered by the Settings / onboarding location
         // toggle. Resolves the device fix and writes it back via setLocation,
@@ -578,6 +584,37 @@ class FetchAndNotifyWorker(
             DiagLog.e(TAG, t, "Play fetch failed for %s.", requestedPeriod)
             Result.success(workDataOf(KEY_SKIP_TELEMETRY to true))
         }
+    }
+
+    /**
+     * Delivers what an earlier scheduled run held back because the user was on
+     * a call, from the forecast that run cached. Never fetches: the point is to
+     * deliver *that* forecast, and the cache holds it unless something newer
+     * replaced it — in which case the user has the newer one already.
+     */
+    private suspend fun deliverHeld(prefs: UserPreferences, held: HeldDelivery?): Result {
+        val done = Result.success(workDataOf(KEY_SKIP_TELEMETRY to true))
+        if (held == null || !held.isCurrent(prefs, LocalDateTime.now())) {
+            DiagLog.i(TAG, "Held forecast is out of date or turned off; dropping it.")
+            return done
+        }
+        markFetchComplete()
+        try {
+            val insight = app.insightCache.thisPeriod.first()
+                ?.takeIf { it.period == held.period }
+                ?.let { app.deriveInsight(it, prefs, diagLog = { line -> DiagLog.i(TAG, "%s", line) }).insight }
+                ?.takeIf { it.forDate.toString() == held.forDate }
+            if (insight == null) {
+                DiagLog.w(TAG, "Held %s forecast is no longer cached; dropping it.", held.period)
+                return done
+            }
+            deliver(insight, prefs, formatProse(insight, prefs), held = held)
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (t: Throwable) {
+            DiagLog.e(TAG, t, "Delivering the held %s forecast failed.", held.period)
+        }
+        return done
     }
 
     /**
@@ -1256,13 +1293,23 @@ class FetchAndNotifyWorker(
      *   Defaults to false so scheduled runs and the Schedule "Play now"
      *   preview (which deliberately simulates the configured mode) honour
      *   the delivery mode exactly as before.
+     * @param held set when this run delivers what an earlier one held back for
+     *   a call; limits it to the destinations still owed.
      */
     private suspend fun deliver(
         insight: Insight,
         prefs: UserPreferences,
         prose: String,
         forceNotifyAndSpeak: Boolean = false,
+        held: HeldDelivery? = null,
     ) {
+        // A scheduled run holds the notification, cast and speech back while
+        // the user is on a call; a tapped Play is them asking for it now, and
+        // only its speech waits (see withSpeechAudioFocus).
+        val holdsForCalls = !inputData.getBoolean(KEY_PLAY, false)
+        val calls = PhoneCalls(applicationContext)
+        val onCallAtStart = holdsForCalls && calls.isActive()
+
         // Apply today's holiday theme on top of the user's persisted outfit
         // colours (see resolveThemedOutfitColors). Destructured here so the
         // existing call sites below read the same locals as before; the same
@@ -1298,6 +1345,8 @@ class FetchAndNotifyWorker(
             mqttPublishable = isMqttPublishable(prefs),
             forcePhoneSpeech = forceNotifyAndSpeak,
         )
+            .let { if (held != null) it.limitedTo(cast = held.cast, speech = held.speech) else it }
+            .let { if (onCallAtStart) it.whileOnCall() else it }
         noticeGeminiSignInIfNeeded(
             prefs,
             ownGeminiKey,
@@ -1374,6 +1423,12 @@ class FetchAndNotifyWorker(
 
             awaitDeliveryAlignment()
 
+            // A run that began on a call holds even if the call has just ended:
+            // it skipped the synth the cast and speech would have used.
+            val onCall = onCallAtStart || (holdsForCalls && calls.isActive())
+            val notifyWanted = held?.notification ?: true
+            val castWanted = gates.willCast && !gates.emptyEveningSkip
+
             // Guard the launch body: a child `launch` failing inside a
             // supervisorScope doesn't fail the scope — its exception goes to
             // the (unset) CoroutineExceptionHandler and would kill the
@@ -1382,6 +1437,7 @@ class FetchAndNotifyWorker(
             // the permission check and the post), and best-effort-per-
             // destination is this scope's documented policy.
             val notifyJob = launch {
+                if (onCall || !notifyWanted) return@launch
                 runCatching { postPeriodNotification(insight, prefs, prose, topColors, topStrokes, handsColors, outerColors, gates, forceNotify = forceNotifyAndSpeak) }
                     .onFailure { t ->
                         if (t is CancellationException) throw t
@@ -1395,7 +1451,7 @@ class FetchAndNotifyWorker(
             // when willCast is false or the cast has no real audio
             // (image-only fallback), phone speech fires immediately.
             val castDeferred: Deferred<CastInsightController.CastWorkerOutcome>? =
-                if (gates.willCast && !gates.emptyEveningSkip) async {
+                if (castWanted && !onCall) async {
                     castDestination(insight, prefs, wav = wav, png = png)
                 } else null
 
@@ -1430,10 +1486,13 @@ class FetchAndNotifyWorker(
             // build, the cast-outcome await's rethrow) run outside
             // playPhoneSpeaker's internal guards, and an unhandled child
             // failure here would down the process, not just this destination.
-            val phoneSpeakerJob = launch {
+            // True when a call kept the phone from speaking.
+            val speechHeld = async {
                 runCatching {
                     playPhoneSpeaker(
                         insight, prefs, gates, pcm,
+                        onCall = onCall,
+                        holdsForCalls = holdsForCalls,
                         wav = wav,
                         castDeferred = castDeferred,
                         mqttDeferred = mqttDeferred,
@@ -1442,11 +1501,21 @@ class FetchAndNotifyWorker(
                 }.onFailure { t ->
                     if (t is CancellationException) throw t
                     DiagLog.w(TAG, t, "Phone speaker playback failed.")
-                }
+                }.getOrDefault(false)
             }
 
             notifyJob.join()
-            phoneSpeakerJob.join()
+            val owed = HeldDelivery.of(
+                period = insight.period,
+                forDate = insight.forDate,
+                notification = onCall && notifyWanted && !gates.emptyEveningSkip &&
+                    prefs.deliveryModeFor(insight.period).postsNotification,
+                cast = onCall && castWanted,
+                speech = speechHeld.await(),
+                alarmScheduledAtMs = inputData.getLong(KEY_ALARM_SCHEDULED_AT_MS, 0L),
+                alarmFiredAtMs = inputData.getLong(KEY_ALARM_FIRED_AT_MS, 0L),
+            )
+            if (!owed.isEmpty) HeldDeliveryScheduler.arm(applicationContext, owed)
             val mqttOutcome = mqttDeferred.await()
             // Only persist a cast outcome when we actually attempted
             // one — same condition that gates castDeferred above.
@@ -1757,6 +1826,11 @@ class FetchAndNotifyWorker(
             Triple(outcome.reason, null, null)
     }
 
+    private fun UserPreferences.deliveryModeFor(period: ForecastPeriod) = when (period) {
+        ForecastPeriod.TODAY -> deliveryMode
+        ForecastPeriod.TONIGHT -> tonightDeliveryMode
+    }
+
     private fun postPeriodNotification(
         insight: Insight,
         prefs: UserPreferences,
@@ -1772,10 +1846,7 @@ class FetchAndNotifyWorker(
             DiagLog.i(TAG, "Tonight insight has no events and notify-only-on-events is on; skipping notification.")
             return
         }
-        val mode = when (insight.period) {
-            ForecastPeriod.TODAY -> prefs.deliveryMode
-            ForecastPeriod.TONIGHT -> prefs.tonightDeliveryMode
-        }
+        val mode = prefs.deliveryModeFor(insight.period)
         // forceNotify: the Today screen's Play button posts the notification
         // even on SILENT / TTS-only — an explicit tap means "show it now."
         val canNotify = forceNotify || mode.postsNotification
@@ -1807,22 +1878,27 @@ class FetchAndNotifyWorker(
      * phone speaker (the smart display is the speaker for this run).
      * Image-only casts don't suppress phone speech — the display
      * isn't doing the audio.
+     *
+     * Returns true when a scheduled run ([holdsForCalls]) still owes the user
+     * this speech because of a call, including one that cut it off.
      */
     private suspend fun playPhoneSpeaker(
         insight: Insight,
         prefs: UserPreferences,
         gates: app.clothescast.core.domain.usecase.DeliveryGates,
         pcm: PcmAudio?,
+        onCall: Boolean,
+        holdsForCalls: Boolean,
         wav: ByteArray?,
         castDeferred: Deferred<CastInsightController.CastWorkerOutcome>?,
         mqttDeferred: Deferred<MqttPublishOutcome?>,
         theme: HolidayTheme?,
-    ) {
+    ): Boolean {
         if (gates.emptyEveningSkip) {
             DiagLog.i(TAG, "Tonight insight has no events and notify-only-on-events is on; skipping TTS.")
-            return
+            return false
         }
-        if (!gates.phoneTtsConfigured) return
+        if (!gates.phoneTtsConfigured) return false
 
         // Cast suppression: only when this cast is genuinely playing
         // audio (willCast AND a synth buffer exists). An image-only
@@ -1836,7 +1912,7 @@ class FetchAndNotifyWorker(
             val castOutcome = castDeferred.await()
             if (castOutcome is CastInsightController.CastWorkerOutcome.Success) {
                 DiagLog.i(TAG, "Phone speech suppressed — smart display is playing the forecast.")
-                return
+                return false
             }
         }
 
@@ -1853,12 +1929,14 @@ class FetchAndNotifyWorker(
             val mqttOutcome = mqttDeferred.await()
             if (mqttOutcome is MqttPublishOutcome.Success) {
                 DiagLog.i(TAG, "Phone speech suppressed — MQTT bridge published the forecast.")
-                return
+                return false
             }
         }
 
+        if (onCall) return true
+
         val utterance = ttsUtterance(insight, prefs, theme)
-        withSpeechAudioFocus(applicationContext) {
+        val spoken = withSpeechAudioFocus(applicationContext, waitForCall = !holdsForCalls) {
             if (prefs.ttsEngine == TtsEngine.GEMINI && pcm != null) {
                 runCatching {
                     GeminiTtsSpeaker(
@@ -1883,6 +1961,7 @@ class FetchAndNotifyWorker(
                 DiagLog.w(TAG, t, "Device TTS failed; insight is still posted as notification.")
             }
         }
+        return !spoken && holdsForCalls
     }
 
     /**
@@ -2351,6 +2430,9 @@ class FetchAndNotifyWorker(
          */
         internal const val KEY_PLAY = "play"
 
+        /** A [HeldDelivery], as JSON, on the run that delivers it; see [enqueueHeld]. */
+        internal const val KEY_HELD = "held"
+
         /**
          * Set true via [enqueuePlay] when the on-demand play should post the
          * notification *and* speak regardless of the period's delivery mode
@@ -2413,6 +2495,29 @@ class FetchAndNotifyWorker(
         }
 
         /**
+         * Delivers [held] now that the call is over. Same queue as the
+         * scheduled runs, so Stop, the Today screen and a newer alarm treat it
+         * as one. No network constraint: the forecast is already cached, and
+         * without a connection the phone falls back to its own voice.
+         */
+        internal fun enqueueHeld(context: Context, held: HeldDelivery): java.util.UUID {
+            val request = OneTimeWorkRequestBuilder<FetchAndNotifyWorker>()
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.SECONDS)
+                .setInputData(
+                    workDataOf(
+                        KEY_HELD to held.encode(),
+                        KEY_PERIOD to held.period.name,
+                        KEY_ALARM_SCHEDULED_AT_MS to held.alarmScheduledAtMs,
+                        KEY_ALARM_FIRED_AT_MS to held.alarmFiredAtMs,
+                    )
+                )
+                .build()
+            WorkManager.getInstance(context)
+                .enqueueUniqueWork(UNIQUE_WORK_NAME, ExistingWorkPolicy.REPLACE, request)
+            return request.id
+        }
+
+        /**
          * Play the [period] insight via the full delivery fan-out — the Today
          * screen's Play button and the Schedule settings "Play now" buttons.
          * Replays a fresh same-day cached snapshot when one exists, else
@@ -2452,6 +2557,8 @@ class FetchAndNotifyWorker(
                 )
                 .build()
 
+            // The user is getting the forecast now, so don't repeat it after a call.
+            if (forceNotifyAndSpeak) HeldDeliveryScheduler.cancel(context)
             WorkManager.getInstance(context)
                 .enqueueUniqueWork(UNIQUE_WORK_NAME_PLAY, ExistingWorkPolicy.REPLACE, request)
         }

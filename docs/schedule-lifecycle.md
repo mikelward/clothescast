@@ -207,6 +207,24 @@ place (same notification id, content updates atomically) for the new
 `workId`. The old worker has already been canceled at the WorkManager
 layer by REPLACE, so it never reaches another promotion check.
 
+## Held for a call
+
+`deliver()` checks `PhoneCalls` (the audio mode) when it starts and again after
+the alignment wait. If the user is on a call it skips the notification, Cast and
+phone speech, still publishes MQTT, and hands what it owes to
+`HeldDeliveryScheduler` as a `HeldDelivery`. Speech that a call cuts off is owed
+the same way. The run then finishes, so no "Delivering" notification lingers.
+
+The scheduler arms one exact alarm (request code `0xADA5`) a minute out, back to
+`AlarmReceiver` with `ACTION_DELIVER_HELD`. Each fire drops the forecast if it's
+no longer current, re-arms if the call is still on, or else enqueues a worker
+carrying `KEY_HELD` and starts the Service as for any alarm. That worker
+delivers only what's owed, from the cached forecast, without fetching.
+
+It's an alarm because WorkManager stops a worker after about ten minutes, and
+because the exact-alarm exemption is what allows the `mediaPlayback` foreground
+service that background speech needs. A new scheduled fire cancels a held one.
+
 ## Fallback
 
 `AlarmReceiver` calls `ContextCompat.startForegroundService` and treats both

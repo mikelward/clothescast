@@ -135,6 +135,7 @@
             <intent-filter>
                 <action android:name="app.clothescast.alarm.FIRE" />
                 <action android:name="app.clothescast.alarm.FIRE_TONIGHT" />
+                <action android:name="app.clothescast.alarm.DELIVER_HELD" />
             </intent-filter>
         </receiver>
 

@@ -29,16 +29,17 @@ clicking anything in the Play Console.
 `.github/workflows/production-notes.yml` drafts the "What's new" for a future
 production release. Once a build has gone 24 hours without a newer one, it
 comments a draft on the issue "Draft release notes for production (trial)".
-It has no Play credential and releases nothing.
+It releases nothing.
 
 A draft covers every commit since the last production version, in at most five
-bullets, fixes first, and lists what it left out. A GitHub release that isn't
-marked as a prerelease counts as a production version. Until there is one, the
-draft starts from the newest build at least two weeks older.
+bullets, fixes first, and lists what it left out. Each run asks Google Play which
+version is in production, so a release made by hand in Play Console counts too,
+from the start of its rollout. If that changes, the run corrects the draft it
+already posted. If Play doesn't answer, the run fails and posts nothing.
 
-To see a draft without waiting or posting:
+To see a draft without waiting or posting, name the production version yourself:
 
-    GITHUB_REPOSITORY=mikelward/clothescast python3 scripts/production_notes.py print
+    GITHUB_REPOSITORY=mikelward/clothescast python3 scripts/production_notes.py print --production 2015
 
 ## Prerequisites
 

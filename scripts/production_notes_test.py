@@ -25,8 +25,8 @@ def commits(*subjects, paths=APP):
     return [notes.Commit(subject, paths) for subject in subjects]
 
 
-def build(version, days_ago, production=False):
-    return notes.Build(version, NOW - timedelta(days=days_ago), production)
+def build(version, days_ago):
+    return notes.Build(version, NOW - timedelta(days=days_ago))
 
 
 class DraftNotes(unittest.TestCase):
@@ -76,18 +76,14 @@ class DraftNotes(unittest.TestCase):
         self.assertEqual(len(exact.text), 500)
 
 
-class BaseBuild(unittest.TestCase):
-    def test_starts_from_the_last_production_version(self):
-        builds = [build(9, 0), build(8, 1), build(7, 2, production=True), build(3, 30, production=True)]
-        self.assertEqual(notes.base_build(builds, builds[0]).version, 7)
-
-    def test_stands_in_the_newest_build_two_weeks_older(self):
+class StandInBuild(unittest.TestCase):
+    def test_is_the_newest_build_two_weeks_older(self):
         builds = [build(9, 1), build(8, 14), build(7, 15), build(3, 30)]
-        self.assertEqual(notes.base_build(builds, builds[0]).version, 7)
+        self.assertEqual(notes.stand_in_build(builds, builds[0]).version, 7)
 
     def test_has_none_when_every_build_is_recent(self):
         builds = [build(9, 1), build(8, 2)]
-        self.assertIsNone(notes.base_build(builds, builds[0]))
+        self.assertIsNone(notes.stand_in_build(builds, builds[0]))
 
 
 class CodeBlock(unittest.TestCase):
@@ -130,20 +126,20 @@ class EndToEnd(unittest.TestCase):
         path = next(part for part in command if part.startswith("repos/"))
         if stdin is not None:
             sent = json.loads(stdin)
+            if "/issues/comments/" in path:
+                self.assertIn("PATCH", command)
+                next(c for c in self.comments if path.endswith(f"/{c['id']}"))["body"] = sent["body"]
+                return ""
             if path.endswith("/comments"):
-                self.comments.append({"body": sent["body"], "login": notes.BOT})
+                self.comments.append({"id": 100 + len(self.comments), "body": sent["body"], "login": notes.BOT})
                 return ""
             self.issues.append({"number": 5, "title": sent["title"], "login": notes.BOT})
             return "5\n"
         if "/releases" in path:
             items = [
-                {
-                    "tag_name": f"v{b.version}",
-                    "published_at": b.published.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                    "prerelease": not b.production,
-                }
+                {"tag_name": f"v{b.version}", "published_at": b.published.strftime("%Y-%m-%dT%H:%M:%SZ")}
                 for b in self.releases
-            ] + [{"tag_name": "nightly", "published_at": "2026-01-01T00:00:00Z", "prerelease": False}]
+            ] + [{"tag_name": "nightly", "published_at": "2026-01-01T00:00:00Z"}]
         else:
             items = self.comments if "/comments" in path else self.issues
         return "".join(json.dumps(item) + "\n" for item in items)
@@ -165,6 +161,24 @@ class EndToEnd(unittest.TestCase):
         self.assertIn("since version 1, standing in for a production version", body)
         self.assertNotIn("Explain wind", body)
 
+    def test_corrects_a_draft_that_started_from_the_wrong_version(self):
+        self.commit("Add sync", "app/d")
+        self.git("tag", "v6")
+        self.releases.insert(0, build(6, 2))
+        self.run_script("post")
+        self.assertIn("since version 1", self.comments[0]["body"])
+        self.assertIn("Corrected", self.run_script("post", "--production", "4"))
+        self.assertEqual(len(self.comments), 1)
+        self.assertIn("since production version 4", self.comments[0]["body"])
+        self.assertNotIn("Show wind", self.comments[0]["body"])
+        self.assertIn("already has a draft", self.run_script("post", "--production", "4"))
+
+    def test_a_longer_version_number_is_a_different_draft(self):
+        self.comments.append({"id": 1, "body": "<!-- production-notes v40 since v1 -->", "login": notes.BOT})
+        self.issues.append({"number": 5, "title": notes.ISSUE_TITLE, "login": notes.BOT})
+        self.run_script("post")
+        self.assertEqual(len(self.comments), 2)
+
     def test_ignores_someone_elses_issue_with_the_same_title(self):
         self.issues.append({"number": 3, "title": notes.ISSUE_TITLE, "login": "stranger"})
         self.run_script("post")
@@ -178,20 +192,19 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(len(self.comments), 1)
 
     def test_printing_posts_nothing(self):
-        self.assertIn("• Show wind", self.run_script("print", "--since", "1"))
+        self.assertIn("• Show wind", self.run_script("print", "--production", "1"))
         self.assertEqual((self.issues, self.comments), ([], []))
 
     def test_says_when_there_is_nothing_to_draft(self):
-        self.releases[0] = build(4, 2, production=True)
-        self.assertIn("already in production", self.run_script("post"))
+        self.assertIn("already on version 4", self.run_script("post", "--production", "4"))
         self.releases = []
         self.assertIn("No build", self.run_script("post"))
         self.assertEqual(self.comments, [])
 
     def test_fails_on_an_unknown_version(self):
         with self.assertRaises(SystemExit) as failure:
-            self.run_script("print", "--since", "99")
-        self.assertIn("99", str(failure.exception))
+            self.run_script("print", "--production", "3")
+        self.assertIn("version 3", str(failure.exception))
 
     def test_a_failed_command_stops_the_run(self):
         with self.assertRaises(SystemExit) as failure:

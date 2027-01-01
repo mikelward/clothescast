@@ -5,13 +5,13 @@ Play's internal track gets notes for one build at a time. Production users skip 
 theirs cover every commit since the last production version: what changed for them, most important
 first, in at most five bullets and 500 characters.
 
-This is a trial: it never contacts Google Play and releases nothing. A GitHub release that isn't
-marked as a prerelease stands for a production version. Until there is one, a draft covers the two
-weeks before the newest build.
+This is a trial: it releases nothing. play_production_version.py finds the production version, for
+--production. Without one, a draft covers the two weeks before the newest build.
 
-    production_notes.py print [--since 2000] [--head 2056]   Print a draft.
-    production_notes.py post  [--since 2000] [--now]         Comment it on the issue, once per
-                                                             version, after a day with no newer build.
+    production_notes.py print [--production 2015] [--head 2056]
+        Print a draft.
+    production_notes.py post [--production 2015] [--now]
+        Comment it on the issue, once per version, after a day with no newer build.
 
 Needs `gh` signed in, GITHUB_REPOSITORY, and a complete clone with tags. Standard library only.
 """
@@ -49,7 +49,6 @@ class Commit(NamedTuple):
 class Build(NamedTuple):
     version: int
     published: datetime
-    production: bool
 
 
 class Draft(NamedTuple):
@@ -111,14 +110,9 @@ def draft_notes(commits: list) -> Draft:
     return Draft(bullets, left_out)
 
 
-def base_build(builds: list, head: Build) -> Optional[Build]:
-    """The version production users would be coming from, or a stand-in until there is one."""
-    earlier = [build for build in builds if build.version < head.version]
-    production = [build for build in earlier if build.production]
-    if production:
-        return max(production)
-    stand_in = [build for build in earlier if head.published - build.published >= TRIAL_RANGE]
-    return max(stand_in, default=None)
+def stand_in_build(builds: list, head: Build) -> Optional[Build]:
+    """The build to start from while nothing is in production."""
+    return max((build for build in builds if head.published - build.published >= TRIAL_RANGE), default=None)
 
 
 def run(*command: str, stdin: Optional[str] = None) -> str:
@@ -137,14 +131,10 @@ def read_builds(repository: str) -> list:
     """Every published build. Each has a GitHub release tagged v<versionCode>."""
     releases = api_lines(
         f"repos/{repository}/releases?per_page=100",
-        ".[] | select(.draft | not) | {tag_name, published_at, prerelease} | @json",
+        ".[] | select(.draft | not) | {tag_name, published_at} | @json",
     )
     return [
-        Build(
-            int(release["tag_name"][1:]),
-            datetime.fromisoformat(release["published_at"].replace("Z", "+00:00")),
-            not release["prerelease"],
-        )
+        Build(int(release["tag_name"][1:]), datetime.fromisoformat(release["published_at"].replace("Z", "+00:00")))
         for release in releases
         if re.fullmatch(r"v[0-9]+", release["tag_name"])
     ]
@@ -176,18 +166,23 @@ def code_block(text: str) -> str:
     return f"{fence}text\n{text}\n{fence}"
 
 
-def marker(version: int) -> str:
-    return f"<!-- production-notes v{version} -->"
+def marker(head: Build, base: Build) -> str:
+    """Starts a draft's comment. A later run finds it by version, and redoes it if the start moved."""
+    return f"{version_marker(head)} since v{base.version} -->"
 
 
-def comment_for(draft: Draft, base: Build, head: Build) -> str:
+def version_marker(head: Build) -> str:
+    return f"<!-- production-notes v{head.version}"
+
+
+def comment_for(draft: Draft, base: Build, head: Build, in_production: bool) -> str:
     source = (
         f"since production version {base.version}"
-        if base.production
+        if in_production
         else f"since version {base.version}, standing in for a production version"
     )
     parts = [
-        marker(head.version),
+        marker(head, base),
         f"**Version {head.version}**, {source}. {len(draft.text)} of {MAX_CHARACTERS} characters.",
         "",
         code_block(draft.text),
@@ -197,8 +192,8 @@ def comment_for(draft: Draft, base: Build, head: Build) -> str:
     return "\n".join(parts)
 
 
-def post(repository: str, version: int, body: str) -> None:
-    """Comment `body` on the trial's issue, unless that version already has a draft there."""
+def post(repository: str, head: Build, base: Build, body: str) -> None:
+    """Comment `body` on the trial's issue, or correct that version's draft if it started elsewhere."""
     issues = api_lines(
         f"repos/{repository}/issues?state=open&per_page=100&creator={BOT.replace('[', '%5B').replace(']', '%5D')}",
         ".[] | {number, title, login: .user.login} | @json",
@@ -220,19 +215,26 @@ def post(repository: str, version: int, body: str) -> None:
     else:
         comments = api_lines(
             f"repos/{repository}/issues/{number}/comments?per_page=100",
-            ".[] | {body, login: .user.login} | @json",
+            ".[] | {id, body, login: .user.login} | @json",
         )
-        if any(c["login"] == BOT and c["body"].startswith(marker(version)) for c in comments):
-            print(f"Version {version} already has a draft on issue #{number}")
+        # The space keeps version 20 from matching 205.
+        drafts = [c for c in comments if c["login"] == BOT and c["body"].startswith(version_marker(head) + " ")]
+        if any(c["body"].startswith(marker(head, base)) for c in drafts):
+            print(f"Version {head.version} already has a draft on issue #{number}")
+            return
+        if drafts:
+            path = f"repos/{repository}/issues/comments/{drafts[0]['id']}"
+            run("gh", "api", "-X", "PATCH", path, "--input", "-", stdin=json.dumps({"body": body}))
+            print(f"Corrected the draft for version {head.version} on issue #{number}")
             return
     run("gh", "api", f"repos/{repository}/issues/{number}/comments", "--input", "-", stdin=json.dumps({"body": body}))
-    print(f"Posted the draft for version {version} on issue #{number}")
+    print(f"Posted the draft for version {head.version} on issue #{number}")
 
 
 def main(arguments: list, now: datetime) -> None:
     parser = argparse.ArgumentParser(description="Draft the release notes for production.")
     parser.add_argument("command", choices=["print", "post"])
-    parser.add_argument("--since", type=int, help="version to start after, instead of the last production one")
+    parser.add_argument("--production", type=int, help="version in production, which the draft starts after")
     parser.add_argument("--head", type=int, help="version to describe, instead of the newest")
     parser.add_argument("--now", action="store_true", help="don't wait for a day with no newer build")
     options = parser.parse_args(arguments)
@@ -246,10 +248,10 @@ def main(arguments: list, now: datetime) -> None:
     if options.command == "post" and not options.now and now - head.published < QUIET:
         print(f"Version {head.version} was published at {head.published:%Y-%m-%d %H:%M} UTC; waiting for 24 quiet hours")
         return
-    if head.production:
-        print(f"Version {head.version} is already in production")
+    if options.production and options.production >= head.version:
+        print(f"Production is already on version {options.production}")
         return
-    base = find_build(builds, options.since) if options.since else base_build(builds, head)
+    base = find_build(builds, options.production) if options.production else stand_in_build(builds, head)
     if base is None:
         print(f"No production version, and none two weeks older than {head.version}, to start from")
         return
@@ -258,10 +260,10 @@ def main(arguments: list, now: datetime) -> None:
     if not draft.bullets:
         print(f"Nothing users would notice between versions {base.version} and {head.version}")
         return
-    body = comment_for(draft, base, head)
+    body = comment_for(draft, base, head, in_production=bool(options.production))
     print(body)
     if options.command == "post":
-        post(repository, head.version, body)
+        post(repository, head, base, body)
 
 
 if __name__ == "__main__":

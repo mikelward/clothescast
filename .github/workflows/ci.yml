@@ -284,7 +284,9 @@ jobs:
       - name: Test the production release notes
         # production-notes.yml only runs from main, so a regression would
         # otherwise first show in a posted draft.
-        run: python3 scripts/production_notes_test.py
+        run: |
+          python3 scripts/production_notes_test.py
+          python3 scripts/play_production_version_test.py
 
       - name: Set up JDK 21
         uses: actions/setup-java@v5

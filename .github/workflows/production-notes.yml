@@ -1,19 +1,13 @@
 name: production-notes
 
 # Drafts the "What's new" for a production release, once a build has gone a day without a newer
-# one, and comments it on an issue for the maintainer to judge. A trial: it holds no Play
-# credential and releases nothing. See docs/play-store-internal-testing.md.
+# one, and comments it on an issue for the maintainer to judge. A trial: it asks Play
+# which version is in production, and releases nothing. See docs/play-store-internal-testing.md.
 
 on:
   schedule:
     - cron: "23 */3 * * *"
   workflow_dispatch:
-    inputs:
-      since:
-        description: Version to start after (blank = the last production one)
-        type: string
-        required: false
-        default: ""
 
 # Two runs at once could each open the issue.
 concurrency:
@@ -28,6 +22,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # The Play service account is in this environment, which admits only main.
+    environment: production
     permissions:
       contents: read
       issues: write
@@ -37,13 +33,21 @@ jobs:
           # The draft covers the commits between two release tags.
           fetch-depth: 0
           persist-credentials: false
+      - name: Find the version in production
+        id: play
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          # Assigned first, so that a failure stops the step.
+          version=$(python3 scripts/play_production_version.py)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Draft the notes
         env:
           GH_TOKEN: ${{ github.token }}
-          SINCE: ${{ inputs.since }}
+          PRODUCTION: ${{ steps.play.outputs.version }}
         run: |
           arguments=()
-          if [ -n "$SINCE" ]; then arguments+=(--since "$SINCE"); fi
+          if [ -n "$PRODUCTION" ]; then arguments+=(--production "$PRODUCTION"); fi
           # Running it by hand asks for a draft now.
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then arguments+=(--now); fi
           python3 scripts/production_notes.py post "${arguments[@]}"

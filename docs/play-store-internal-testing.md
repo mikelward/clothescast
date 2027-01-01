@@ -24,6 +24,22 @@ clicking anything in the Play Console.
   `app-debug-apk` CI artifact that outlived it has been removed too. Anyone
   who wants a build by hand builds one locally — see `README.md`.
 
+## Production release notes (trial)
+
+`.github/workflows/production-notes.yml` drafts the "What's new" for a future
+production release. Once a build has gone 24 hours without a newer one, it
+comments a draft on the issue "Draft release notes for production (trial)".
+It has no Play credential and releases nothing.
+
+A draft covers every commit since the last production version, in at most five
+bullets, fixes first, and lists what it left out. A GitHub release that isn't
+marked as a prerelease counts as a production version. Until there is one, the
+draft starts from the newest build at least two weeks older.
+
+To see a draft without waiting or posting:
+
+    GITHUB_REPOSITORY=mikelward/clothescast python3 scripts/production_notes.py print
+
 ## Prerequisites
 
 - The Play Console app listing exists (you've created the app in Play Console
